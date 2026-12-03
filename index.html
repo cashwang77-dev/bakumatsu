@@ -179,7 +179,7 @@ return{init,jingle,toggle,get muted(){return muted},
   splash:()=>sfx((o,t)=>nz(t,.6,ng(t,.02,.2,.5,o),'bandpass',1200,.8)),bell:()=>sfx((o,t)=>DR.k(o,t,1))}}})();
 const SE=MUS.SE;
 // ===== 高畫質美術（img/），未載入時沿用程序繪圖 =====
-const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=15'}return i.complete&&i.naturalWidth?i:null}
+const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=17'}return i.complete&&i.naturalWidth?i:null}
 ['title','tosa','night','sea','fire','room','castle','mount','port','dawn','plain','forest','war'].forEach(k=>ld('cut_'+k+'.jpg'));
 ['plain','forest','mount','fire','war','inside','night','town'].forEach(k=>ld('bbg_'+k+'.jpg'));
 ['ryoma','ryo','naka'].forEach(k=>ld('face_'+k+'.png'));['ryoma','ryo','naka','sam','sam2','old','man','wom','girl','monk','sold','sat','west','shin','noble','lord','big','assas'].forEach(k=>ld('spr_'+k+'.png'));
@@ -196,25 +196,33 @@ function passHint(c){if(window.BOTQ||window.FLOW||G.F.path||MAP.k!=='world')retu
 // 大地圖：Gemini 材質（無縫128px，每格取32px）＋物件
 ['grass','water','road','plank'].forEach(k=>ld('wt_'+k+'.png'));'tree mtn snow castle town vil volc camp pass'.split(' ').forEach(k=>ld('wo_'+k+'.png'));'castle town vil volc camp pass'.split(' ').forEach(k=>ld('wi_'+k+'.png'));
 ['goto','katsura','keiki','kishu','saigo','shungaku'].forEach(k=>ld('bust_'+k+'.png'));
-const WT={},WT2={};
-function wtx(n){if(WT2[n])return WT2[n];const i=ld('wt_'+n+'.png');if(!i)return null;return WT2[n]=mk(256,128,g=>{g.drawImage(i,0,0);g.drawImage(i,128,0)})}
-function wtex(n,x,y,o=0){const k=n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const t=wtx(n);if(!t)return null;return WT[k]=mk(32,32,g=>g.drawImage(t,(x&3)*32+o,(y&3)*32,32,32,0,0,32,32))}
+const WT={},WT2={},TR=3;function mkT(f){return mk(32*TR,32*TR,g=>{g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.scale(TR,TR);f(g)})}
+function wtx(n){if(WT2[n])return WT2[n];const i=ld('wt_'+n+'.png');if(!i)return null;const q=i.width;return WT2[n]=mk(2*q,q,g=>{g.drawImage(i,0,0);g.drawImage(i,q,0)})}
+function wtex(n,x,y,o=0){const k=n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const t=wtx(n);if(!t)return null;const q=t.height/128;return WT[k]=mkT(g=>g.drawImage(t,((x&3)*32+o)*q,(y&3)*32*q,32*q,32*q,0,0,32,32))}
 function wobj(n,x,y,gate){const k='o'+n+(x&3)+','+(y&3)+(gate?'g':'');if(WT[k])return WT[k];const b=wtex('grass',x,y),i=ld('wo_'+n+'.png');if(!b||!i)return null;
- return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0);g.drawImage(i,0,0);if(gate){px(g,'#3a2414',3,14,3,16);px(g,'#3a2414',26,14,3,16);px(g,'#e8d4a0',2,17,28,3);px(g,'#a88850',2,19,28,1);for(const x of[8,15,22]){px(g,'#fff',x,20,2,6);px(g,'#ccc',x+1,23,1,3)}}})}
-function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if(c==='^')return wobj(y<9||hh(x,y)<.15?'snow':'mtn',x,y);if(c==='f')return wobj('tree',x,y);
- if(c==='=')return wtex('road',x,y);if(c==='-')return wtex('plank',x,y);if(c>='A'&&c<='N')return wtex('grass',x,y);
+ return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,0,0,32,32);if(gate){px(g,'#3a2414',3,14,3,16);px(g,'#3a2414',26,14,3,16);px(g,'#e8d4a0',2,17,28,3);px(g,'#a88850',2,19,28,1);for(const x of[8,15,22]){px(g,'#fff',x,20,2,6);px(g,'#ccc',x+1,23,1,3)}}})}
+function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if((c==='^'||c==='f')&&ld('wo_tree.png'))return wtex('grass',x,y);if(c==='^')return wobj(y<9||hh(x,y)<.15?'snow':'mtn',x,y);if(c==='f')return wobj('tree',x,y);
+ if(c==='=')return roadE(wtex('road',x,y),x,y,(a,b)=>{const q=tileAt(a,b);return q&&!'=-~'.includes(q)&&!(q>='A'&&q<='N')&&!DENT[q]},'w'+(x&3)+(y&3));if(c==='-')return wtex('plank',x,y);if(c>='A'&&c<='N')return wtex('grass',x,y);
  if(DENT[c])return c==='1'?wobj(DENT[c].ic,x,y,!G.F.path):wtex('grass',x,y);return wtex('grass',x,y)}
 // 城鎮／室內：Gemini 材質與物件
 'pave dirt ishi paddy floor roof wall kabe tat0 tat1'.split(' ').forEach(k=>ld('tt_'+k+'.png'));
 'willow chaya stall kosatsu hinomi torii nobori boat gate fence sakura lantern well barrel pine bonsai'.split(' ').forEach(k=>ld('to_'+k+'.png'));
-function ttx(n,x,y){const k='t'+n+(x&3)+','+(y&3);if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;return WT[k]=mk(32,32,g=>g.drawImage(i,(x&3)*32,(y&3)*32,32,32,0,0,32,32))}
-function t1(n){const k='t1'+n;if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;return WT[k]=mk(32,32,g=>g.drawImage(i,0,0,32,32))}
-function tor2(b,bk,rt){const k='tor2'+bk+rt;if(WT[k])return WT[k];const i=ld('to_torii.png');if(!b||!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0,32,32);g.imageSmoothingEnabled=false;g.drawImage(i,rt?-32:0,0,64,32)})}
-function tob(n,b,bk){const k='to'+n+bk;if(WT[k])return WT[k];const i=ld('to_'+n+'.png');if(!b||!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,0,0)})}
+function ttx(n,x,y){const k='t'+n+(x&3)+','+(y&3);if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;const q=i.width/4;return WT[k]=mkT(g=>g.drawImage(i,(x&3)*q,(y&3)*q,q,q,0,0,32,32))}
+function t1(n){const k='t1'+n;if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;return WT[k]=mkT(g=>g.drawImage(i,0,0,32,32))}
+function tor2(b,bk,rt){const k='tor2'+bk+rt;if(WT[k])return WT[k];const i=ld('to_torii.png');if(!b||!i)return null;return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,rt?-32:0,0,64,32)})}
+function tob(n,b,bk){const k='to'+n+bk;if(WT[k])return WT[k];const i=ld('to_'+n+'.png');if(!b||!i)return null;return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,0,0,32,32)})}
 function troof(col,x,y,top,bot){const k='tr'+col+(x&3)+(y&3)+top+bot;if(WT[k])return WT[k];const b=ttx('roof',x,y);if(!b)return null;
- return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0);g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,32,32);g.globalCompositeOperation='source-over';if(top){px(g,shade(col,1.5),0,0,32,3);px(g,'rgba(0,0,0,.35)',0,3,32,1)}if(bot){px(g,'rgba(0,0,0,.5)',0,27,32,5);px(g,shade(col,1.3),0,26,32,1)}})}
-function tTile(c,x,y,an,m){const t=m.t,R=m.rows,st=()=>t.vil?ttx('dirt',x,y):ttx('pave',x,y),gr=()=>wtex('grass',x,y),sk=(t.vil?'d':'p')+(x&3)+(y&3),gk='g'+(x&3)+(y&3);
- switch(c){case '~':return wtex('water',x,y,an*16);case '=':return wtex('plank',x,y);case 'T':return tob('pine',gr(),gk);case 'g':return gr();case ',':return st();case '.':return ttx('dirt',x,y);
+ return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,32,32);g.globalCompositeOperation='source-over';if(top){px(g,shade(col,1.5),0,0,32,3);px(g,'rgba(0,0,0,.35)',0,3,32,1)}if(bot){px(g,'rgba(0,0,0,.5)',0,27,32,5);px(g,shade(col,1.3),0,26,32,1)}})}
+const TALL={T:['pine',54],s:['sakura',56],Y:['willow',54],H:['hinomi',64],l:['lantern',38],n:['nobori',50],W:['well',42],Z:['kosatsu',44],U:['chaya',44],V:['stall',44],c:['fence',36]};
+function tallImg(n){const k='tl'+n;if(WT[k])return WT[k];const i=ld('to_'+n+'.png');if(!i)return null;return WT[k]=i}
+// 道路邊緣：鄰接草地的一側疊上漸層草邊
+const GRL='gTsYlnZWHUVc';
+function roadE(b,x,y,R,bk){const nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,c])=>(typeof R==='function'?R(x+a,y+c):GRL.includes((R[y+c]||'')[x+a]||'g'))?1:0),mk_=nb.join('');if(mk_==='0000')return b;
+ const k='re'+bk+mk_;if(WT[k])return WT[k];const gt=wtex('grass',x,y);if(!b||!gt)return null;
+ return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);const t=mk(96,96,h=>{h.drawImage(gt,0,0,96,96);h.globalCompositeOperation='destination-in';
+  const S=[[0,0,0,24],[96,0,72,0],[0,96,0,72],[0,0,24,0]];let any=0;h.fillStyle='rgba(0,0,0,0)';const a=mk(96,96,q=>{nb.forEach((v,i)=>{if(!v)return;const[x0,y0,x1,y1]=S[i],gr_=q.createLinearGradient(x0,y0,x1,y1);gr_.addColorStop(0,'rgba(0,0,0,.95)');gr_.addColorStop(.45,'rgba(0,0,0,.5)');gr_.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr_;q.fillRect(0,0,96,96)})});h.drawImage(a,0,0)});g.drawImage(t,0,0,32,32)})}
+function tTile(c,x,y,an,m){const t=m.t,R=m.rows,st=()=>roadE(t.vil?ttx('dirt',x,y):ttx('pave',x,y),x,y,R,(t.vil?'d':'p')+(x&3)+(y&3)),gr=()=>wtex('grass',x,y),sk=(t.vil?'d':'p')+(x&3)+(y&3),gk='g'+(x&3)+(y&3);
+ if(TALL[c]&&ld('to_'+TALL[c][0]+'.png'))return gr();switch(c){case '~':return wtex('water',x,y,an*16);case '=':return wtex('plank',x,y);case 'T':return tob('pine',gr(),gk);case 'g':return gr();case ',':return st();case '.':return roadE(ttx('dirt',x,y),x,y,R,'d'+(x&3)+(y&3));
   case 'r':return troof(t.roof,x,y,(R[y-1]||'')[x]!=='r',(R[y+1]||'')[x]!=='r');case 'R':return troof('#3a3a48',x,y,(R[y-1]||'')[x]!=='R',(R[y+1]||'')[x]!=='R');
   case 'w':return t1('wall');case 'k':return t1('kabe');case 'Q':return ttx('ishi',x,y);case 'f':return ttx('paddy',x,y);
   case 'Y':return tob('willow',gr(),gk);case 'U':return tob('chaya',gr(),gk);case 'V':return tob('stall',gr(),gk);case 'Z':return tob('kosatsu',gr(),gk);case 'H':return tob('hinomi',gr(),gk);
@@ -234,14 +242,16 @@ function wfi(fr,d,m,p){return m&&m.t<16?(p&&fr[8+d]||fr[d*2+1]):fr[d*2]}
 function npcPos(n){if(!n.mv)return[n.x,n.y];const p=n.mv.t/32;return[n.mv.fx+(n.x-n.mv.fx)*p,n.mv.fy+(n.y-n.mv.fy)*p]}
 // 大地圖城鎮/據點圖示：裁掉透明邊後放大到約 1.6 格，疊在地圖上
 function wIcon(n){return ld('wi_'+n+'.png')}
-function wIconDraw(ox,oy){const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
+const y_snow=(x,y)=>y<9||hh(x,y)<.15;
+function wIconDraw(ox,oy){const ps=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
  for(let ty=ty0-1;ty<ty0+16;ty++)for(let tx=tx0-1;tx<tx0+18;tx++){const c=tileAt(tx,ty);let n=null;
+  if(c==='f'||c==='^'){const im=ld('wo_'+(c==='f'?'tree':y_snow(tx,ty)?'snow':'mtn')+'.png');if(im){const z=c==='f'?42:46,j=(hh(tx,ty,3)-.5)*6;X.drawImage(im,tx*32-ox+16-z/2+j,ty*32-oy+33-z*126/128,z,z)}continue}
   if(c>='A'&&c<='N')n=TOWNS[c.charCodeAt(0)-65].ic;else if(DENT[c]&&c!=='1')n=DENT[c].ic;if(!n)continue;const im=wIcon(n);if(!im)continue;
-  const S=n==='castle'?54:48,s=S/Math.max(im.width,im.height),w=im.width*s,h=im.height*s;X.drawImage(im,tx*32-ox+16-w/2,ty*32-oy+30-h,w,h)}}
+  const S=n==='castle'?54:48,s=S/Math.max(im.width,im.height),w=im.width*s,h=im.height*s;X.drawImage(im,tx*32-ox+16-w/2,ty*32-oy+30-h,w,h)}X.imageSmoothingEnabled=ps}
 // 迷宮：Gemini 材質 dt_* 與物件 do_*
 'rock basalt ash grass dirt burnt spring moss trail'.split(' ').forEach(k=>ld('dt_'+k+'.png'));'chest open tent barr cannon fire exit rock bales'.split(' ').forEach(k=>ld('do_'+k+'.png'));
-function dtx(n,x,y,o=0){const k='d'+n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const i=ld('dt_'+n+'.png');if(!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(i,((x&3)*32+o)%128,(y&3)*32,32,32,0,0,32,32);if(o)g.drawImage(i,((x&3)*32+o)%128-128,(y&3)*32,32,32,0,0,32,32)})}
-function dob(n,b,bk,fl){const k='do'+n+bk+(fl?'f':'');if(WT[k])return WT[k];const i=ld('do_'+n+'.png');if(!b||!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0,32,32);if(fl){g.translate(32,0);g.scale(-1,1)}g.drawImage(i,0,0)})}
+function dtx(n,x,y,o=0){const k='d'+n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const i=ld('dt_'+n+'.png');if(!i)return null;const q=i.width/128;return WT[k]=mkT(g=>{const sx=((x&3)*32+o)%128;g.drawImage(i,sx*q,(y&3)*32*q,Math.min(32,128-sx)*q,32*q,0,0,Math.min(32,128-sx),32);if(sx>96)g.drawImage(i,0,(y&3)*32*q,(sx-96)*q,32*q,128-sx,0,sx-96,32)})}
+function dob(n,b,bk,fl){const k='do'+n+bk+(fl?'f':'');if(WT[k])return WT[k];const i=ld('do_'+n+'.png');if(!b||!i)return null;return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);if(fl){g.translate(32,0);g.scale(-1,1)}g.drawImage(i,0,0,32,32)})}
 function dTile(c,x,y,an,m){const th=m.d.th,gn={mtn:'grass',volc:'ash',war:'dirt',fire:'burnt'}[th]||'dirt',G0=()=>dtx(gn,x,y),bk=gn+(x&3)+(y&3);
  switch(c){case '%':return dtx(th==='volc'?'basalt':th==='mtn'?'rock':'moss',x,y);case 'T':return tob('pine',G0(),'D'+bk);case '~':return wtex('water',x,y,an*16);
   case 'o':return dtx('spring',x,y,an*8);case 'J':return dob(G.op[G.loc+':'+x+','+y]?'open':'chest',G0(),bk);case 'v':return dob('tent',G0(),bk);case 'y':return dob('barr',G0(),bk);
@@ -623,6 +633,7 @@ function drawField(){const m=MAP,room=m.k==='room';let cx=G.x*32,cy=G.y*32;if(MV
  X.fillStyle='#000';X.fillRect(0,0,W,H);const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
  for(let ty=ty0;ty<ty0+15;ty++)for(let tx=tx0;tx<tx0+Math.ceil(W/32)+1;tx++){const c=tileAt(tx,ty),im=timg(c,tx,ty),sx=tx*32-ox,sy=ty*32-oy;if(im)X.drawImage(im,sx,sy,32,32);
   if(m.k==='world'&&c==='~'){X.fillStyle='rgba(230,240,255,'+(.45+.2*((T>>4)&1))+')';const L=(a,b)=>tileAt(a,b)!=='~';if(L(tx,ty-1))X.fillRect(sx,sy,32,3);if(L(tx,ty+1))X.fillRect(sx,sy+29,32,3);if(L(tx-1,ty))X.fillRect(sx,sy,3,32);if(L(tx+1,ty))X.fillRect(sx+29,sy,3,32)}}
+ if(m.k==='town'){const ps=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;for(let ty=ty0;ty<ty0+17;ty++)for(let tx=tx0-1;tx<tx0+Math.ceil(W/32)+2;tx++){const c=tileAt(tx,ty),tl=TALL[c];if(!tl)continue;const im=tallImg(tl[0]);if(!im)continue;const z=tl[1];X.drawImage(im,tx*32-ox+16-z/2,ty*32-oy+32-z*126/128,z,z)}X.imageSmoothingEnabled=ps}
  const wf=(T>>4)&1;if(m.k==='world')wIconDraw(ox,oy);
  if(m.k==='town')m.t.doors.forEach(([dx,dy],i)=>{const x=dx*32-ox+16,y=dy*32-oy-12,s=dsign(m.t,i);if(!s||x<-20||x>W+18||y<-20||y>470)return;X.fillStyle='#f4ead0';X.fillRect(x-12,y-12,24,22);X.strokeStyle='#3a2410';X.lineWidth=2;X.strokeRect(x-12,y-12,24,22);txt(s,x,y-9,'#3a2410',16,'center')});
  if(m.k==='world'){const lab=(n,x,y)=>{const px_=x*32-ox+16,py=y*32-oy+31;X.font='12px '+FONT;const w=X.measureText(n).width+6;X.fillStyle='rgba(0,0,0,.6)';X.fillRect(px_-w/2,py-2,w,15);txt(n,px_,py,'#fff',12,'center')};
