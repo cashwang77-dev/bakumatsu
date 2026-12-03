@@ -166,6 +166,21 @@ return{init,jingle,toggle,get muted(){return muted},
   pon:()=>sfx((o,t)=>{DR.p(o,t,1);DR.p(o,t+.16,.6)}),boo:()=>sfx((o,t)=>{DR.t(o,t,.8);I.koto(o,t,hz('E2'),.5,.8)}),
   splash:()=>sfx((o,t)=>nz(t,.6,ng(t,.02,.2,.5,o),'bandpass',1200,.8)),bell:()=>sfx((o,t)=>DR.k(o,t,1))}}})();
 const SE=MUS.SE;
+// ===== 高畫質美術（img/），未載入時沿用程序繪圖 =====
+const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n}return i.complete&&i.naturalWidth?i:null}
+['title','tosa','night','sea','fire','room','castle','mount','port','dawn','plain','forest','war'].forEach(k=>ld('cut_'+k+'.jpg'));
+['plain','forest','mount','fire','war','inside','night','town'].forEach(k=>ld('bbg_'+k+'.jpg'));
+['ryoma','ryo','naka'].forEach(k=>ld('spr_'+k+'.png'));
+'dog wolf mamushi bandit hanri ronin tori ashigaru joi pirate inoshishi kuma shinsen mimawari hohei shikaku otte torigashira kokura yamanushi hijikata sasaki chiba oyabun'.split(' ').forEach(k=>ld('foe_'+k+'.png'));
+function pic(n){return ld('cut_'+n+'.jpg')||_pic(n)}
+function bbg(n){return ld('bbg_'+n+'.jpg')||_bbg(n)}
+function fimg(k){return ld('foe_'+k+'.png')||_fimg(k)}
+const SPR2={};function spr(k){if(SPR2[k])return SPR2[k];const i=IM['spr_'+k+'.png']&&ld('spr_'+k+'.png');if(!i)return _spr(k);const fr={};for(let f=0;f<8;f++)fr[f]=mk(32,32,g=>g.drawImage(i,f*32,0,32,32,0,0,32,32));return SPR2[k]=fr}
+// 未開通的韮之峠：山＋注連繩柵欄
+function gateT(){return tile('gate',g=>{g.drawImage(mtnT(0),0,0);px(g,'#4a2e18',2,8,2,8);px(g,'#4a2e18',12,8,2,8);px(g,'#7a5030',2,8,1,8);px(g,'#7a5030',12,8,1,8);px(g,'#d8c090',1,9,14,2);px(g,'#a88850',1,10,14,1);for(const x of[4,8,11]){px(g,'#fff',x,11,1,3);px(g,'#ddd',x+1,12,1,2)}px(g,'#c02020',7,4,2,3);px(g,'#fff',7,5,2,1)})}
+let _hintT=0;
+function passHint(c){if(window.BOTQ||window.FLOW||G.F.path||MAP.k!=='world')return;if(c!=='1'&&c!=='^')return;const t=Date.now();if(t-_hintT<6000)return;_hintT=t;
+ run(async()=>say(c==='1'?'韮之峠的山路被封住了，沒有熟悉山路的人帶路過不去。\n去檮原請那須俊平帶路吧。（出城往西北走）':'山勢險峻，無法翻越。\n聽說檮原的那須俊平熟悉山中小徑……'))}
 // ===== 像素美術 =====
 function dmap(g,map,pal,ox=0,oy=0,flip=false){map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=pal[row[x]];if(c)px(g,c,ox+(flip?row.length-1-x:x),oy+y)}})}
 function hex6(c){return c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c}
@@ -257,7 +272,7 @@ function bands(g,y0,y1,cols){const n=cols.length,h=(y1-y0)/n;cols.forEach((c,i)=
 function ship(g,x,y,c='#111',smoke){px(g,c,x,y,70,10);px(g,c,x+6,y+10,58,5);px(g,c,x+20,y-34,2,34);px(g,c,x+44,y-30,2,30);px(g,c,x+30,y-18,8,18);if(smoke){px(g,'#444',x+30,y-26,10,8);px(g,'#555',x+36,y-36,14,10)}}
 function pine(g,x,y,c){px(g,c,x+3,y,2,14);px(g,c,x-3,y+2,14,4);px(g,c,x-6,y+6,10,3);px(g,c,x+2,y+8,12,3)}
 function roofs(g,y,c,wall){for(let x=-10;x<256;x+=46){const h=hh(x,y)*14|0;px(g,c,x,y-h,40,10);px(g,shade(c,1.3),x,y-h,40,2);px(g,wall,x+4,y-h+10,32,30);px(g,'#4a2e18',x+4,y-h+28,32,12)}}
-const PIC={};function pic(n){if(PIC[n])return PIC[n];return PIC[n]=mk(256,224,g=>{
+const PIC={};function _pic(n){if(PIC[n])return PIC[n];return PIC[n]=mk(256,224,g=>{
  if(n==='title'||n==='tosa'){bands(g,0,140,['#0a0a24','#141436','#1c1c4a','#2a2a5c']);for(let i=0;i<40;i++)px(g,'#fff',hh(i,1)*256|0,hh(i,2)*120|0);px(g,'#f8f0c8',222,10,20,20);px(g,'#0a0a24',218,6,10,10);bands(g,140,224,['#16264a','#1a2e58','#20386a']);for(let i=0;i<30;i++)px(g,'#5070b0',hh(i,5)*256|0,150+hh(i,6)*70|0,6,1);
   if(n==='title'){ship(g,30,136,'#06060e',1);px(g,'#06060e',190,108,40,32);px(g,'#06060e',184,104,52,5);px(g,'#06060e',196,92,28,12);px(g,'#06060e',192,88,36,4);px(g,'#06060e',204,80,12,8)}else{px(g,'#3a3020',0,190,256,34);pine(g,20,150,'#0a140a');pine(g,220,146,'#0a140a');px(g,'#111',120,170,6,20)}}
  else if(n==='sea'){bands(g,0,120,['#4a88d8','#6aa0e0','#8ab8e8','#b0d0f0']);bands(g,120,224,['#1e4ea8','#2458b4','#2a62c0']);for(let i=0;i<40;i++)px(g,'#80a8f0',hh(i,7)*256|0,124+hh(i,8)*100|0,8,1);ship(g,90,128,'#2a1a10');px(g,'#f0ece0',84,96,30,26);px(g,'#f0ece0',122,92,24,30);px(g,'#f0ece0',148,100,18,22)}
@@ -270,7 +285,7 @@ const PIC={};function pic(n){if(PIC[n])return PIC[n];return PIC[n]=mk(256,224,g=
  else if(n==='mount'){bands(g,0,120,['#f0a070','#f8c088','#fad8a8']);px(g,'#fff0c0',180,40,26,26);for(const[x,h,c]of[[-20,90,'#6a5a7a'],[60,120,'#4a3a5a'],[150,80,'#5a4a6a']]){for(let i=0;i<h;i++)px(g,c,x+i,170-i,Math.max(0,(h-i)*2-i),1)}bands(g,170,224,['#2a3a2a','#1a2a1a']);px(g,'#ddd',104,46,20,8);px(g,'#bbb',112,36,14,10)}
  else if(n==='port'){bands(g,0,110,['#5a9ae0','#7ab0e8','#a0c8f0']);bands(g,110,224,['#2458b4','#1e4ea8']);for(let i=0;i<30;i++)px(g,'#80a8f0',hh(i,7)*256|0,114+hh(i,8)*100|0,8,1);px(g,'#3a5a3a',0,70,256,40);for(let x=10;x<256;x+=40){px(g,'#f0ece0',x,60,24,20);px(g,'#8a3a2a',x-2,56,28,6)}ship(g,140,150,'#2a1a10',1);px(g,'#5a3a2a',0,180,90,44)}
  else{bands(g,0,224,['#222','#333'])}})}
-const BBG={};function bbg(n){return BBG[n]||(BBG[n]=mk(256,100,g=>{
+const BBG={};function _bbg(n){return BBG[n]||(BBG[n]=mk(256,100,g=>{
  const S={plain:['#6aa8e8','#88bcec','#4aa244','#3d8c38'],forest:['#4a7ab8','#5a8ac4','#1d5a26','#164a1e'],town:['#7ab0e0','#9ac4ea','#b89868','#a08050'],night:['#0c0c20','#16162e','#2a3a2a','#1e2a1e'],war:['#5a2010','#8a3a18','#5a4a30','#4a3a24'],sea:['#5a98e0','#7ab0e8','#2458b4','#1e4ea8'],mount:['#8a9ab8','#a8b4c8','#7a6a4a','#6a5a3a'],inside:['#4a2e18','#5a3a20','#c8bc74','#b8ac64'],fire:['#3a0a06','#8a2a0a','#4a3020','#3a2418']}[n]||[];
  bands(g,0,60,[S[0],S[1]]);bands(g,60,100,[S[2],S[3]]);
  if(n==='forest')for(let x=0;x<256;x+=20)pine(g,x+4,34,'#123a18');
@@ -307,7 +322,7 @@ const PAL={ryoma:{h:'#2a1a10',s:'#f0c090',b:'#3a3a52',k:'#5a4a3a',f:'#2a1a10'},r
  monk:{h:'#e8c098',s:'#e8c098',b:'#8a6a2a',k:'#8a6a2a',y:'#8a2a1a'},shin:{h:'#111',s:'#e8b888',b:'#6a9ad0',k:'#2a2a2a',w:'#fff'},
  noble:{h:'#111',s:'#f8e0c8',b:'#f0f0f0',k:'#8a2a4a',y:'#c8a040',a:'#111'},lord:{h:'#111',s:'#f4d4b0',b:'#4a2a6a',k:'#3a2a4a',y:'#e0c060'},big:{h:'#111',s:'#c89060',b:'#3a3a2a',k:'#2a2a20'},
  assas:{h:'#0a0a0a',s:'#e8c098',b:'#111118',k:'#111118',a:'#111118'}};
-const SPR={};function spr(k){return SPR[k]||(SPR[k]=dChar(PAL[k]||PAL.man))}
+const SPR={};function _spr(k){return SPR[k]||(SPR[k]=dChar(PAL[k]||PAL.man))}
 const MEM={ryoma:{n:'龍馬',hp:34,mp:6,atk:9,def:4,spd:6,g:[[6,9],[1,3],[2,3],[0,1],[1,2]],wp:'木刀',ar:'著流',ac:''},
  ryo:{n:'阿龍',hp:24,mp:12,atk:5,def:3,spd:9,g:[[4,6],[2,4],[1,2],[0,1],[2,3]],wp:'短刀',ar:'小袖',ac:''},
  naka:{n:'中岡',hp:42,mp:4,atk:12,def:6,spd:5,g:[[7,10],[0,2],[2,4],[1,2],[1,1]],wp:'打刀',ar:'稽古胴',ac:''}};
@@ -349,7 +364,7 @@ const FO={dog:{n:'野犬',hp:10,atk:8,def:1,spd:5,exp:2,g:3,lk:{beast:1,h:'#a070
  yamanushi:{n:'霧島山之主',hp:430,atk:38,def:16,spd:10,exp:380,g:200,boss:1,lk:{beast:1,tusk:1,h:'#4a2a1a',e:'#ff4020'},sk:[['big',.3,'挾著火山灰猛撞！'],['all',.15,'地動山搖！']]},
  hijikata:{n:'新選組副長',hp:520,atk:48,def:20,spd:16,exp:520,g:400,boss:1,lk:{h:'#0a0a0a',s:'#f0c49a',b:'#6a9ad0',k:'#1a1a1a',w:'#fff'},sk:[['big',.28,'「局中法度，不容退後！」'],['stun',.12,'鬼氣逼人，動彈不得！']]},
  sasaki:{n:'見廻組刺客頭',hp:560,atk:52,def:22,spd:18,exp:0,g:0,boss:1,lk:{h:'#0a0a0a',s:'#e8c098',b:'#111118',k:'#111118',a:'#111118'},sk:[['big',.3,'「坂本先生，好久不見。」刀光一閃！'],['all',.15,'刺客們同時殺入！']]}};
-const FIMG={};function fimg(k){return FIMG[k]||(FIMG[k]=dFoe(Object.assign({sw:FO[k].sw,gun:FO[k].gun},FO[k].lk)))}
+const FIMG={};function _fimg(k){return FIMG[k]||(FIMG[k]=dFoe(Object.assign({sw:FO[k].sw,gun:FO[k].gun},FO[k].lk)))}
 const ENC=[['dog','dog','mamushi'],['wolf','bandit','mamushi','dog'],['wolf','bandit','hanri'],['hanri','ronin','tori','bandit'],['ronin','tori','joi'],['joi','pirate','ronin','tori'],['joi','pirate','shinsen','ronin'],['shinsen','mimawari','pirate'],['shinsen','mimawari','hohei'],['mimawari','hohei','shinsen']];
 // ===== 城鎮 =====
 const TOWNS=[
@@ -487,7 +502,7 @@ function walk(x,y){const c=tileAt(x,y),k=MAP.k;
 // ===== 移動 =====
 function fieldUpdate(){if(MV){MV.t+=4;if(MV.t>=32){MV=null;arrive()}return}
  if(busy||handler||SCN!=='field')return;for(const k of['u','d','l','r'])if(held[k]){tryMove(DK[k]);break}}
-function tryMove(d){G.dir=d;const nx=G.x+DX[d],ny=G.y+DY[d];if(!walk(nx,ny))return;
+function tryMove(d){G.dir=d;const nx=G.x+DX[d],ny=G.y+DY[d];if(!walk(nx,ny))return passHint(tileAt(nx,ny));
  G.trail.unshift([G.x,G.y,d]);G.trail.length=Math.min(G.trail.length,4);G.x=nx;G.y=ny;MV={d,t:0}}
 function encounter(tb,bg,r){if(G.cool>0){G.cool--;return}if(window.NOENC||Math.random()>=r)return;
  run(async()=>{const n=Math.min(G.ch<=1&&MAP.k==='world'?R(1,2):R(1,3),G.P.length+1),ks=[];for(let i=0;i<n;i++)ks.push(rnd(tb));await battle(ks,{bg})})}
@@ -527,7 +542,7 @@ const DTH={mtn:['#5a9a44','#7a6a50'],war:['','#6a5a40'],volc:['#7a6656','#5a4a40
 function gnd(th,x,y){if(th==='mtn')return grassT(gv(x,y),DTH.mtn[0]);if(th==='volc')return tile('vg'+(gv(x,y)),g=>speck(g,'#7a6656',['#6a5646','#8a7666','#5a4a3a'],gv(x,y)*4+6,gv(x,y)+11));return dirtT(th==='fire'?2:hh(x,y)<.8?0:1)}
 function timg(c,x,y){const m=MAP,an=(T>>5)&1;
  if(m.k==='world'){if(c==='~')return waterT(an);if(c==='^')return mtnT(y<9||hh(x,y)<.15);if(c==='f')return TREE();if(c==='=')return roadT();if(c==='-')return bridgeT();
-  if(c>='A'&&c<='N')return icon(TOWNS[c.charCodeAt(0)-65].ic);if(DENT[c])return c==='1'&&!G.F.path?mtnT(0):icon(DENT[c].ic);return grassT(gv(x,y))}
+  if(c>='A'&&c<='N')return icon(TOWNS[c.charCodeAt(0)-65].ic);if(DENT[c])return c==='1'&&!G.F.path?gateT():icon(DENT[c].ic);return grassT(gv(x,y))}
  if(c==='X')return null;if(c==='~')return waterT(an);if(c==='=')return bridgeT();if(c==='T')return TREE();
  if(m.k==='town'){const t=m.t;switch(c){case 'g':return grassT(gv(x,y),t.vil?'#62a84a':undefined);case ',':return t.vil?dirtT(0):paveT();case '.':return dirtT(gv(x,y));
   case 'r':return roofT(t.roof,(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return wallT(x%3===1?1:0);case 'd':return doorT(dkind(t,t.doors.findIndex(d=>d[0]===x&&d[1]===y)));
@@ -655,7 +670,7 @@ async function battle(keys,o={}){if(window.DBGWIN)return window.DBGLOSE?'lose':'
 function drawBattle(){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();if(B.shake>0){X.translate((B.shake--%4<2?5:-5),0)}
  X.drawImage(bbg(B.bg),0,104,512,190);X.strokeStyle='#fff';X.lineWidth=2;X.strokeRect(1,104,510,190);
  const L=B.foes.filter(f=>f.a>0),tot=L.reduce((a,f)=>a+(f.boss?128:96)+8,0);let x=256-tot/2;
- for(const f of L){const s=f.boss?128:96;if(f.die)f.a-=.05;if(f.fl>0)f.fl--;if(!(f.fl%4>=2)){X.globalAlpha=Math.max(0,f.a);X.drawImage(f.img,x+4,286-s,s,s);X.globalAlpha=1}x+=s+8}
+ for(const f of L){const s=f.boss?128:96;if(f.die)f.a-=.05;if(f.fl>0)f.fl--;if(!(f.fl%4>=2)){X.globalAlpha=Math.max(0,f.a);X.drawImage(fimg(f.k),x+4,286-s,s,s);X.globalAlpha=1}x+=s+8}
  X.restore();G.P.forEach((m,i)=>{const x=8+i*168;box(x,4,160,96);const c=m.hp<=0?'#888':m.hp<m.mhp/4?'#ff8060':'#fff';txt(m.n+(m.stun?' 縛':'')+(m.poi?' 毒':''),x+18,18,m.poi&&m.hp>0?'#a0e070':c,16);txt('H '+m.hp,x+18,42,c);txt('M '+m.mp,x+18,64,c);txt('Lv'+m.lv,x+96,42,'#ccc',14)});
  if(B.cmd){box(170,300,326,136);const c={};B.foes.filter(f=>f.hp>0).forEach(f=>{const n=FO[f.k].n;c[n]=(c[n]||0)+1});Object.entries(c).forEach(([n,k],i)=>txt(n+'　— '+k,196,322+i*30))}}
 // ===== 論戰 =====
