@@ -167,10 +167,10 @@ return{init,jingle,toggle,get muted(){return muted},
   splash:()=>sfx((o,t)=>nz(t,.6,ng(t,.02,.2,.5,o),'bandpass',1200,.8)),bell:()=>sfx((o,t)=>DR.k(o,t,1))}}})();
 const SE=MUS.SE;
 // ===== 高畫質美術（img/），未載入時沿用程序繪圖 =====
-const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n}return i.complete&&i.naturalWidth?i:null}
+const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=12'}return i.complete&&i.naturalWidth?i:null}
 ['title','tosa','night','sea','fire','room','castle','mount','port','dawn','plain','forest','war'].forEach(k=>ld('cut_'+k+'.jpg'));
 ['plain','forest','mount','fire','war','inside','night','town'].forEach(k=>ld('bbg_'+k+'.jpg'));
-['ryoma','ryo','naka'].forEach(k=>ld('spr_'+k+'.png'));
+['ryoma','ryo','naka','sam','sam2','old','man','wom','girl','monk','sold','sat','west','shin','noble','lord','big','assas'].forEach(k=>ld('spr_'+k+'.png'));
 'dog wolf mamushi bandit hanri ronin tori ashigaru joi pirate inoshishi kuma shinsen mimawari hohei shikaku otte torigashira kokura yamanushi hijikata sasaki chiba oyabun'.split(' ').forEach(k=>ld('foe_'+k+'.png'));
 function pic(n){return ld('cut_'+n+'.jpg')||_pic(n)}
 function bbg(n){return ld('bbg_'+n+'.jpg')||_bbg(n)}
@@ -224,6 +224,16 @@ function wIconDraw(ox,oy){const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
  for(let ty=ty0-1;ty<ty0+16;ty++)for(let tx=tx0-1;tx<tx0+18;tx++){const c=tileAt(tx,ty);let n=null;
   if(c>='A'&&c<='N')n=TOWNS[c.charCodeAt(0)-65].ic;else if(DENT[c]&&c!=='1')n=DENT[c].ic;if(!n)continue;const im=wIcon(n);if(!im)continue;
   const S=n==='castle'?54:48,s=S/Math.max(im.width,im.height),w=im.width*s,h=im.height*s;X.drawImage(im,tx*32-ox+16-w/2,ty*32-oy+30-h,w,h)}}
+// 迷宮：Gemini 材質 dt_* 與物件 do_*
+'rock basalt ash grass dirt burnt spring moss trail'.split(' ').forEach(k=>ld('dt_'+k+'.png'));'chest open tent barr cannon fire exit rock bales'.split(' ').forEach(k=>ld('do_'+k+'.png'));
+function dtx(n,x,y,o=0){const k='d'+n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const i=ld('dt_'+n+'.png');if(!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(i,((x&3)*32+o)%128,(y&3)*32,32,32,0,0,32,32);if(o)g.drawImage(i,((x&3)*32+o)%128-128,(y&3)*32,32,32,0,0,32,32)})}
+function dob(n,b,bk,fl){const k='do'+n+bk+(fl?'f':'');if(WT[k])return WT[k];const i=ld('do_'+n+'.png');if(!b||!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0,32,32);if(fl){g.translate(32,0);g.scale(-1,1)}g.drawImage(i,0,0)})}
+function dTile(c,x,y,an,m){const th=m.d.th,gn={mtn:'grass',volc:'ash',war:'dirt',fire:'burnt'}[th]||'dirt',G0=()=>dtx(gn,x,y),bk=gn+(x&3)+(y&3);
+ switch(c){case '%':return dtx(th==='volc'?'basalt':th==='mtn'?'rock':'moss',x,y);case 'T':return tob('pine',G0(),'D'+bk);case '~':return wtex('water',x,y,an*16);
+  case 'o':return dtx('spring',x,y,an*8);case 'J':return dob(G.op[G.loc+':'+x+','+y]?'open':'chest',G0(),bk);case 'v':return dob('tent',G0(),bk);case 'y':return dob('barr',G0(),bk);
+  case 'q':return dob('cannon',G0(),bk);case 'z':return dob('fire',G0(),bk,an);case '<':case '>':return dob('exit',G0(),bk);
+  case 'r':return troof('#3a3036',x,y,(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return t1('wall')}
+ return G0()}
 // ===== 像素美術 =====
 function dmap(g,map,pal,ox=0,oy=0,flip=false){map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=pal[row[x]];if(c)px(g,c,ox+(flip?row.length-1-x:x),oy+y)}})}
 function hex6(c){return c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c}
@@ -586,14 +596,14 @@ function gnd(th,x,y){if(th==='mtn')return grassT(gv(x,y),DTH.mtn[0]);if(th==='vo
 function timg(c,x,y){const m=MAP,an=(T>>5)&1;
  if(m.k==='world'){{const r=wTile(c,x,y,an);if(r)return r}if(c==='~')return waterT(an);if(c==='^')return mtnT(y<9||hh(x,y)<.15);if(c==='f')return TREE();if(c==='=')return roadT();if(c==='-')return bridgeT();
   if(c>='A'&&c<='N')return icon(TOWNS[c.charCodeAt(0)-65].ic);if(DENT[c])return c==='1'&&!G.F.path?passGateT():icon(DENT[c].ic);return grassT(gv(x,y))}
- if(c==='X')return null;if(m.k==='town'){const r=tTile(c,x,y,an,m);if(r)return r}if(m.k==='room'){const r=rTile(c,x,y);if(r)return r}if(c==='~')return waterT(an);if(c==='=')return bridgeT();if(c==='T')return TREE();
+ if(c==='X')return null;if(m.k==='town'){const r=tTile(c,x,y,an,m);if(r)return r}if(m.k==='room'){const r=rTile(c,x,y);if(r)return r}if(m.k==='dun'){const r=dTile(c,x,y,an,m);if(r)return r}if(c==='~')return waterT(an);if(c==='=')return bridgeT();if(c==='T')return TREE();
  if(m.k==='town'){const t=m.t;switch(c){case 'g':return grassT(gv(x,y),t.vil?'#62a84a':undefined);case ',':return t.vil?dirtT(0):paveT();case '.':return dirtT(gv(x,y));
   case 'r':return roofT(t.roof,(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return wallT(x%3===1?1:0);case 'd':return doorT(dkind(t,t.doors.findIndex(d=>d[0]===x&&d[1]===y)));
   case 'R':return roofT('#2a2a34',(m.rows[y-1]||'')[x]!=='R',(m.rows[y+1]||'')[x]!=='R');case 'k':return kabeT(x);case 'Q':return ishiT();case 'Y':return willowT();case 'U':return chayaT();case 'V':return stallT();case 'Z':return kosatsuT();case 'H':return hinomiT();case 'I':return toriiT();case 'n':return noborT(x&1?'#2a4a8a':'#c8341e');case 'N':return boatT(an);case 'G':return gateT();
   case 'c':return fenceT();case 'f':return paddyT();case 's':return sakT();case 'l':return lantT();case 'W':return wellT();case 'b':return barT()}return grassT(0)}
  if(m.k==='room'){switch(c){case 'x':return rwallT(y===0&&x%3===1?1:0);case 'm':return tatT((x+y)&1);case 'F':return floorT();case 'C':return cntT();case 'D':return tanT();case 'p':return potT();case 'h':return andT();case 'B':return byoT();
   case 'k':return scrT();case 'K':return hearthT();case 'O':return cushT();case 'Y':return rackT();case 'E':return exitT();case 'S':return stairT();case 'P':return plantT();case 'b':return barT(floorT());case 'U':return benchT();case 'o':return yuT(an);case 'Z':return deskT();case 'G':return kamaT()}return floorT()}
- const th=m.d.th;switch(c){case '%':return cliffT(DTH[th][1]);case 'J':return chestT(G.op[G.loc+':'+x+','+y]?1:0);case 'o':return spT(an);case 'v':return tentT();case 'y':return barrT();case 'q':return canT();case 'z':return fireT(an);
+ {const r=dTile(c,x,y,an,m);if(r)return r}const th=m.d.th;switch(c){case '%':return cliffT(DTH[th][1]);case 'J':return chestT(G.op[G.loc+':'+x+','+y]?1:0);case 'o':return spT(an);case 'v':return tentT();case 'y':return barrT();case 'q':return canT();case 'z':return fireT(an);
   case 'r':return roofT('#3a3036',(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return wallT(0);case '<':case '>':return exitT()}return gnd(th,x,y)}
 function drawField(){const m=MAP,room=m.k==='room';let cx=G.x*32,cy=G.y*32;if(MV){const p=MV.t-32;cx+=DX[MV.d]*p;cy+=DY[MV.d]*p}
  let ox=cx-240,oy=cy-208;if(room){ox=(m.rows[0].length*32-512)/2;oy=(m.rows.length*32-448)/2}else if(m.k!=='world'){ox=clamp(ox,0,m.rows[0].length*32-512);oy=clamp(oy,0,m.rows.length*32-448)}
