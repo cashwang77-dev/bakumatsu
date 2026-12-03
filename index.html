@@ -1,786 +1,517 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幕末謀略錄</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>幕末謀略錄 ～龍馬奔走記～</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d1812;--paper:#f1e7cf;--paper2:#faf4e4;--red:#a8301c;--blue:#26467a;--gold:#c8a04a;--mute:#7a6d5a;--brush:"Yuji Syuku","Noto Serif TC",serif}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;min-height:100vh;
- background:#e8dcbf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .37 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
-button{font-family:inherit;cursor:pointer;border:1px solid #5b4a33;background:linear-gradient(#fffaf0,#efe3c6);color:var(--ink);padding:6px 11px;margin:3px;border-radius:3px;font-size:14px;box-shadow:0 1px 0 #fff inset,0 1px 2px rgba(0,0,0,.2);transition:.15s}
-button:hover:not(:disabled){background:linear-gradient(#c0442c,var(--red));color:#fff;border-color:#6d1d10}
-button:disabled{opacity:.4;cursor:not-allowed}
-header{background:linear-gradient(#2a221a,#15110d);color:#eadfc4;padding:8px 16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-bottom:3px solid var(--gold);box-shadow:0 3px 10px rgba(0,0,0,.4)}
-header h1{margin:0;font-family:var(--brush);font-size:28px;color:var(--gold);letter-spacing:6px;text-shadow:0 2px 0 #000}
-header .st{font-size:14px;background:rgba(255,255,255,.06);padding:4px 10px;border-radius:3px;border:1px solid #4a3d2e}header .st b{color:#fff}
-header button{background:linear-gradient(#4a3d2e,#2e251c);color:#eadfc4;border-color:#6b5c48}
-.nbar{flex:1;min-width:240px;height:22px;background:linear-gradient(#3a5d97,var(--blue));position:relative;border:1px solid var(--gold);border-radius:11px;overflow:hidden}
-.nbar div{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#cf5236,var(--red));transition:width .6s}
-.nbar span{position:absolute;width:100%;text-align:center;font-size:12px;color:#fff;line-height:22px;text-shadow:0 0 3px #000;letter-spacing:1px}
-main{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;padding:12px}
-@media(max-width:860px){main{grid-template-columns:1fr}}
-.box{background:rgba(250,244,228,.9);border:1px solid #b9a988;padding:12px;border-radius:6px;box-shadow:0 2px 8px rgba(60,40,10,.15)}
-.mapbox{padding:6px;background:#d7e3e0}
-svg{display:block}
-.prov{cursor:pointer}.prov:hover .pc{stroke:var(--gold);stroke-width:4}
-h2{margin:0 0 8px;font-size:21px;border-bottom:2px solid var(--red);padding-bottom:4px;font-family:var(--brush);font-weight:normal;letter-spacing:2px}
-h2 small{font-size:13px;color:var(--mute);font-family:"Noto Serif TC",serif;letter-spacing:0}
-.crow{display:flex;align-items:center;gap:8px;padding:4px 6px;border-bottom:1px dashed #c8b996;cursor:pointer;border-radius:4px}
-.crow:hover{background:#f3e5c3}
-.crow .nm{width:100px;font-weight:bold;line-height:1.15}.crow .nm small{display:block;font-weight:normal;color:var(--mute);font-size:11px}
-.ib{flex:1;height:8px;background:#ddd0b0;position:relative;border-radius:4px}
-.ib i{position:absolute;top:0;bottom:0;border-radius:4px}.ib:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid #8a7a55}
-.tag{font-size:11px;padding:1px 5px;border-radius:3px;color:#fff;white-space:nowrap}
-.t-ally{background:var(--red)}.t-foe{background:var(--blue)}.t-me{background:var(--gold);color:#000}.t-lord{background:#6b4f12}
-.pt{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-#logbox{margin:0 12px 12px;max-height:200px;overflow:auto;font-size:13px}
-#logbox p{margin:2px 0;padding-left:8px;border-left:2px solid #d6c7a2}.good{color:#2f6b2f}.bad{color:var(--red)}.evt{color:#7a4b00;font-weight:bold}
-#ov{position:fixed;inset:0;background:rgba(15,10,5,.65);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;z-index:9;padding:10px}
-#ov.hidden{display:none}
-#modal{background:var(--paper2);border:2px solid #5b4a33;outline:4px double var(--gold);outline-offset:-10px;max-width:680px;width:100%;max-height:92vh;overflow:auto;padding:22px;border-radius:6px;box-shadow:0 10px 50px #000;animation:pop .2s}
-@keyframes pop{from{transform:scale(.95);opacity:0}}
-.gauge{height:26px;background:#d6c8a7;position:relative;border:1px solid var(--ink);margin:8px 0;border-radius:13px;overflow:hidden}
-.gauge div{height:100%;background:linear-gradient(90deg,#d9844f,var(--red));transition:width .4s}
-.gauge span{position:absolute;inset:0;text-align:center;line-height:26px;font-weight:bold;text-shadow:0 0 4px #fff}
-.hint{background:#f1e2bd;padding:9px 12px;border-left:5px solid var(--gold);margin:8px 0;border-radius:0 4px 4px 0}
-.hand{display:flex;flex-wrap:wrap;justify-content:center}
-.card{width:94px;height:122px;font-size:30px;font-family:var(--brush);display:flex;flex-direction:column;align-items:center;justify-content:center;border-width:2px;border-radius:8px;background:linear-gradient(#fffdf6,#f1e4c4)}
-.card small{font-size:11px;font-family:"Noto Serif TC",serif;margin-top:4px}
-.card:hover:not(:disabled){transform:translateY(-6px)}
-.c-理{border-color:#26467a;color:#26467a}.c-情{border-color:#a8301c;color:#a8301c}.c-勢{border-color:#7a5a00;color:#7a5a00}
-.c-看破,.c-沉著{border-style:dashed;color:#444}
-.dlog p{margin:3px 0;font-size:14px}
-.rule{text-align:center;color:var(--mute);font-size:13px}
-.vs{display:flex;align-items:center;justify-content:space-around;margin:4px 0}.vs b{font-family:var(--brush);font-size:26px;color:var(--red)}
-.vs div{text-align:center;font-weight:bold}
-.title{max-width:1000px;margin:0 auto;padding:20px}
-.hero{position:relative;text-align:center;padding:40px 10px 30px;border-radius:8px;overflow:hidden;color:#f5ead0;background:radial-gradient(circle at 75% 40%,#d0452b 0,#a8301c 70px,transparent 72px),linear-gradient(#1d1812,#3b2a1c);box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.hero h1{font-family:var(--brush);font-size:68px;letter-spacing:14px;margin:0;text-shadow:0 4px 0 #000}
-.hero .sub{color:var(--gold);letter-spacing:4px;margin-top:6px}
-.hero svg{position:absolute;left:0;right:0;bottom:0;width:100%;opacity:.35}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.pick .box{cursor:pointer;display:flex;gap:10px;align-items:flex-start;transition:.15s}.pick .box:hover{border-color:var(--red);background:#fff8ea;transform:translateY(-2px)}
-.endg{display:flex;flex-wrap:wrap;gap:6px}.endg span{border:1px solid #b9a988;padding:3px 8px;font-size:13px;background:#fffaf0;border-radius:3px}
-.endg .lk{color:#aaa;background:transparent}
-.choice{display:block;width:100%;text-align:left;padding:11px;margin:7px 0;font-size:15px}
-.stars{color:var(--gold)}
-.ros{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
-.ros div{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px;border-radius:4px;cursor:pointer}.ros div:hover{background:#f3e5c3}
-.dead{opacity:.4;filter:grayscale(1)}
-.chead{display:flex;gap:14px;align-items:center}
-.evh{font-family:var(--brush);font-size:24px;display:flex;align-items:center;gap:10px}
-.seal{display:inline-block;background:var(--red);color:#fff;font-family:var(--brush);padding:4px 6px;border-radius:3px;font-size:16px;line-height:1.1;writing-mode:vertical-rl}
-.kawara{background:#efe2bf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1' cy='1' r='.6' fill='%23000' opacity='.12'/%3E%3C/svg%3E");border:3px double #3a2e1a;padding:12px 16px;margin:6px 0;font-size:15px;line-height:1.9}
-.kawara .kh{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #3a2e1a;margin-bottom:6px;font-family:var(--brush);font-size:15px;color:#7a2010}
-.kawara .kt{font-family:var(--brush);font-size:30px;text-align:center;letter-spacing:4px;margin:4px 0 8px}
-#sky{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-#sky i{position:absolute;top:-30px;font-style:normal;animation:fall linear infinite;opacity:.75}
-@keyframes fall{to{transform:translate(-120px,110vh) rotate(540deg)}}
-.slogan{position:absolute;right:10px;top:10px;writing-mode:vertical-rl;font-family:var(--brush);font-size:26px;color:#7a2010;background:rgba(250,244,228,.85);padding:10px 6px;border:2px solid #7a2010;letter-spacing:6px;box-shadow:2px 2px 0 #3a2e1a}
-.mapwrap{position:relative}
-.nishiki{background:linear-gradient(#1d1812,#3b2a1c);color:#f5ead0;padding:22px;border-radius:6px;text-align:center;position:relative;overflow:hidden}
-.nishiki h2{color:var(--gold);border-color:var(--gold);font-size:30px;text-align:center}
-.nishiki:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:#a8301c;opacity:.7}
-.era{font-family:var(--brush);font-size:18px;color:var(--gold)}
-</style>
-</head>
-<body>
-<div id="app"></div>
-<div id="ov" class="hidden"><div id="modal"></div></div>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;max-width:100vw;max-height:100vh}
+#pad{display:none;position:fixed;left:0;right:0;bottom:0;height:42vw;max-height:240px;pointer-events:none}
+#pad div{position:absolute;pointer-events:auto;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;font:bold 22px "DotGothic16",sans-serif;display:flex;align-items:center;justify-content:center;border-radius:10px}
+#pad .ab{border-radius:50%;width:64px;height:64px}
+@media (pointer:coarse){#pad{display:block}canvas{max-height:calc(100vh - 200px)}#wrap{justify-content:flex-start;padding-top:8px}}
+</style></head><body>
+<div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
+<div id="pad">
+<div data-k="u" style="left:66px;bottom:130px;width:56px;height:56px">▲</div>
+<div data-k="l" style="left:10px;bottom:74px;width:56px;height:56px">◀</div>
+<div data-k="r" style="left:122px;bottom:74px;width:56px;height:56px">▶</div>
+<div data-k="d" style="left:66px;bottom:18px;width:56px;height:56px">▼</div>
+<div data-k="b" class="ab" style="right:96px;bottom:40px">B</div>
+<div data-k="a" class="ab" style="right:16px;bottom:96px">A</div>
+</div>
 <script>
-// ===== 基本工具 =====
-const $=s=>document.querySelector(s);
-const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const SEASON=['春','夏','秋','冬'];
-const BEAT={理:'情',情:'勢',勢:'理'};
-const STAT={理:'int',情:'cha',勢:'fame'};
-const STATN={理:'知',情:'魅',勢:'名'};
-const CON_NAME={義:'大義名分',利:'實利得失',勢:'天下時勢'};
-const SIDE={1:'倒幕',[-1]:'佐幕'};
-const END_T=44,WIN_N=30;
-const proj=(lon,lat)=>[Math.round((lon-129)*70+20),Math.round((43-lat)*70+10)];
-// 藩國：[經度,緯度,天下影響力,地方]
-const PD={蝦夷:[140.7,41.85,2,'蝦夷'],仙台:[140.87,38.27,6,'奧羽'],米澤:[140.12,37.92,2,'奧羽'],庄內:[139.84,38.73,3,'奧羽'],會津:[139.93,37.49,7,'奧羽'],
-長岡:[138.85,37.45,2,'北陸'],水戶:[140.47,36.37,4,'關東'],江戶:[139.77,35.68,22,'關東'],尾張:[137.05,35.3,6,'東海'],桑名:[136.6,34.92,2,'東海'],
-彥根:[136.28,35.36,3,'近畿'],加賀:[136.65,36.56,6,'北陸'],越前:[136.2,36.06,5,'北陸'],京都:[135.76,35.02,14,'近畿'],大坂:[135.45,34.68,3,'近畿'],
-紀州:[135.4,34.05,4,'近畿'],鳥取:[134.24,35.45,3,'中國'],岡山:[133.92,34.72,3,'中國'],藝州:[132.46,34.45,4,'中國'],長州:[131.4,34.41,14,'中國'],
-德島:[134.45,34.0,3,'四國'],土佐:[133.53,33.56,8,'四國'],宇和島:[132.6,33.25,3,'四國'],福岡:[130.55,33.72,4,'九州'],肥前:[130.2,33.25,7,'九州'],
-長崎:[129.88,32.78,1,'九州'],肥後:[130.75,32.75,5,'九州'],薩摩:[130.56,31.62,14,'九州']};
-const PROV={};for(const k in PD){const[x,y]=proj(PD[k][0],PD[k][1]);PROV[k]={x,y,w:PD[k][2],reg:PD[k][3]}}
-const EDGES=[['蝦夷','仙台',2],['蝦夷','庄內',2],['仙台','米澤',1],['仙台','會津',1],['仙台','庄內',1],['米澤','會津',1],['米澤','庄內',1],['庄內','長岡',1],
-['會津','長岡',1],['會津','水戶',1],['會津','江戶',1],['水戶','江戶',1],['長岡','江戶',2],['長岡','加賀',2],['江戶','尾張',2],['尾張','桑名',1],['尾張','彥根',1],
-['桑名','京都',1],['彥根','京都',1],['彥根','越前',1],['越前','加賀',1],['越前','京都',1],['京都','大坂',1],['大坂','紀州',1],['大坂','岡山',1],['大坂','德島',2],
-['紀州','德島',2],['京都','鳥取',2],['鳥取','岡山',1],['鳥取','長州',2],['岡山','藝州',1],['岡山','德島',2],['藝州','長州',1],['藝州','宇和島',2],['德島','土佐',1],
-['土佐','宇和島',1],['長州','福岡',1],['福岡','肥前',1],['福岡','肥後',1],['肥前','長崎',1],['肥前','肥後',1],['肥後','薩摩',1],['長崎','薩摩',2],['宇和島','薩摩',2]];
-const STUDY=['江戶','肥前','長州','越前','長崎','大坂'],SWORD=['江戶','土佐','京都','薩摩','肥後'],FUND=['大坂','肥前','江戶','長崎','加賀'];
-const COAST=[
- [[130.9,33.95],[131.2,33.6],[131.6,33.3],[131.95,32.95],[131.65,32.4],[131.45,31.9],[131.35,31.4],[131.05,31.35],[130.7,31.0],[130.65,31.45],[130.5,31.25],[130.2,31.3],[130.15,31.75],[130.3,32.1],[130.55,32.5],[130.2,32.5],[130.05,32.2],[129.75,32.65],[129.95,32.95],[129.55,33.2],[129.65,33.45],[130.0,33.45],[130.4,33.65],[130.7,33.92]],
- [[132.05,33.35],[132.45,33.55],[132.75,33.9],[133.05,34.1],[133.6,34.25],[134.15,34.35],[134.6,34.2],[134.7,33.85],[134.3,33.55],[134.15,33.25],[133.7,33.5],[133.25,33.25],[133.0,32.75],[132.55,32.95],[132.45,33.25]],
- [[130.9,34.0],[131.2,34.4],[131.6,34.65],[132.1,34.95],[132.65,35.45],[133.25,35.55],[134.2,35.55],[135.0,35.7],[135.3,35.55],[135.75,35.6],[136.05,35.75],[136.1,36.25],[136.7,36.85],[136.85,37.35],[137.35,37.5],[137.05,36.85],[137.35,36.8],[137.85,37.05],[138.6,37.45],[139.1,37.95],[139.55,38.45],[139.85,38.95],[140.05,39.6],[139.7,39.95],[140.0,40.6],[140.3,41.15],[140.65,40.9],[140.9,41.5],[141.45,41.4],[141.45,40.6],[141.95,39.9],[142.05,39.4],[141.6,38.35],[141.05,38.15],[140.95,37.4],[141.0,36.9],[140.6,36.35],[140.85,35.75],[140.35,35.15],[139.85,34.9],[139.95,35.4],[139.75,35.65],[139.65,35.2],[139.15,35.25],[138.85,34.6],[138.75,35.1],[138.5,34.95],[138.2,34.6],[137.55,34.65],[137.0,34.7],[136.85,35.05],[136.55,34.6],[136.9,34.3],[136.3,34.1],[135.75,33.45],[135.4,33.75],[135.15,34.2],[135.4,34.7],[135.0,34.65],[134.4,34.75],[133.9,34.55],[133.35,34.4],[132.75,34.25],[132.2,34.1],[131.6,34.0],[131.2,33.95]],
- [[139.85,42.95],[139.95,42.3],[140.0,41.55],[140.15,41.4],[140.65,41.75],[141.15,41.8],[140.95,42.25],[140.6,42.55],[141.3,42.6],[141.75,42.95]],
- [[138.2,38.3],[138.5,38.3],[138.55,37.85],[138.25,37.8]],[[134.9,34.6],[135.0,34.55],[134.85,34.2],[134.7,34.3]]];
-// 名,所屬,立場(+倒幕/-佐幕),知,魅,武,名聲,論戰偏好,關心,階級,行動派,逝世回合
-const RAW=`井伊直弼,江戶,-90,70,40,50,90,理,義,3,0,8
-德川家茂,江戶,-60,60,78,30,85,情,義,3,0,34
-德川慶喜,江戶,-35,92,70,45,80,理,勢,3,0,
-天璋院篤姬,江戶,-50,75,88,20,60,情,義,2,0,
-勝海舟,江戶,0,88,82,55,55,理,勢,1,1,
-小栗忠順,江戶,-70,85,50,40,55,理,利,2,1,
-榎本武揚,江戶,-55,80,60,50,35,勢,利,1,0,
-大鳥圭介,江戶,-40,82,60,50,30,理,利,1,0,
-山岡鐵舟,江戶,-25,60,78,88,35,情,義,1,0,
-大久保一翁,江戶,10,78,65,30,50,理,勢,2,0,
-福澤諭吉,江戶,10,95,72,20,30,理,利,1,0,
-孝明天皇,京都,-30,70,70,10,100,情,義,3,0,35
-岩倉具視,京都,5,92,60,30,60,勢,勢,3,1,
-三條實美,京都,60,60,55,20,60,情,義,3,0,
-中川宮,京都,-40,70,55,20,65,理,義,3,0,
-姊小路公知,京都,70,65,65,30,40,情,義,2,0,21
-有栖川宮熾仁,京都,30,60,65,40,60,情,義,2,0,
-大原重德,京都,40,60,55,20,45,情,義,2,0,
-近藤勇,浪士,-80,45,68,92,25,情,義,1,1,
-土方歲三,浪士,-85,72,50,92,20,勢,義,1,1,
-沖田總司,浪士,-80,50,70,98,20,情,義,1,1,41
-齋藤一,浪士,-70,55,45,94,15,勢,義,1,1,
-芹澤鴨,浪士,-60,45,55,88,25,勢,義,1,0,22
-佐佐木只三郎,浪士,-85,60,50,90,20,勢,義,1,1,
-清河八郎,浪士,60,85,80,75,35,勢,勢,1,1,21
-伊東甲子太郎,浪士,40,80,80,75,25,理,勢,1,0,39
-松平容保,會津,-85,62,72,50,80,情,義,3,0,
-秋月悌次郎,會津,-40,72,60,40,30,理,義,1,0,
-佐川官兵衛,會津,-80,45,55,90,30,勢,義,1,0,
-伊達慶邦,仙台,-40,55,55,40,70,情,義,3,0,
-玉蟲左太夫,仙台,20,80,60,30,20,理,利,1,0,
-上杉齊憲,米澤,-45,50,55,40,60,情,義,3,0,
-雲井龍雄,米澤,-50,80,80,55,20,情,義,1,1,
-酒井忠篤,庄內,-70,55,60,60,60,情,義,3,0,
-牧野忠訓,長岡,-30,50,50,40,55,情,義,3,0,
-河井繼之助,長岡,-20,90,75,70,40,理,勢,2,0,
-松前崇廣,蝦夷,-40,65,50,40,55,理,利,3,0,
-德川慶篤,水戶,-10,45,40,30,55,情,利,3,0,
-德川齊昭,水戶,35,72,62,50,80,情,義,2,0,10
-藤田小四郎,水戶,75,45,58,70,20,情,義,1,1,
-武田耕雲齋,水戶,60,70,70,60,45,情,義,2,0,28
-德川慶勝,尾張,20,70,65,40,80,理,義,3,0,
-松平定敬,桑名,-80,55,60,50,65,情,義,3,0,
-井伊直憲,彥根,-50,40,45,40,60,情,義,3,0,
-前田齊泰,加賀,-20,50,50,30,85,勢,利,3,0,
-松平春嶽,越前,0,78,75,30,80,理,勢,3,0,
-橋本左內,越前,35,92,60,30,40,理,利,1,0,7
-橫井小楠,越前,20,92,62,20,50,理,利,2,0,
-由利公正,越前,15,72,58,30,25,理,利,1,0,
-德川茂承,紀州,-50,50,55,40,70,情,義,3,0,
-陸奧宗光,紀州,60,88,65,40,15,理,勢,1,0,
-緒方洪庵,大坂,10,88,72,10,50,理,利,1,0,22
-鴻池善右衛門,大坂,-10,62,50,10,55,勢,利,2,0,
-池田慶德,鳥取,30,65,60,30,60,理,義,3,0,
-池田茂政,岡山,30,60,55,30,60,情,義,3,0,
-淺野長訓,藝州,10,55,60,30,65,理,利,3,0,
-辻將曹,藝州,20,75,65,30,40,理,勢,2,0,
-毛利敬親,長州,20,50,75,20,80,情,勢,3,0,
-吉田松陰,長州,90,88,92,30,45,情,義,1,1,7
-桂小五郎,長州,70,85,80,82,50,理,勢,2,1,
-高杉晉作,長州,85,86,82,78,40,勢,勢,1,1,37
-久坂玄瑞,長州,90,78,82,55,40,情,義,1,1,26
-伊藤博文,長州,60,82,72,40,15,理,利,1,0,
-井上馨,長州,60,75,70,60,20,勢,利,1,0,
-山縣有朋,長州,60,75,55,70,20,勢,勢,1,0,
-大村益次郎,長州,50,96,45,30,30,理,利,1,0,
-周布政之助,長州,30,72,60,30,50,理,利,2,0,26
-蜂須賀齊裕,德島,-20,50,45,30,60,勢,利,3,0,
-山內容堂,土佐,-30,78,62,50,80,勢,義,3,0,
-吉田東洋,土佐,-20,88,55,40,60,理,利,2,0,17
-後藤象二郎,土佐,-10,76,72,40,50,勢,利,2,0,
-板垣退助,土佐,50,70,70,80,40,勢,義,2,0,
-武市半平太,土佐,80,72,82,82,45,情,義,1,1,29
-坂本龍馬,土佐,60,82,96,82,30,情,利,1,1,39
-中岡慎太郎,土佐,80,76,76,72,30,情,義,1,1,
-吉村寅太郎,土佐,80,60,70,75,25,情,義,1,1,23
-岡田以藏,土佐,75,25,40,95,15,勢,義,1,1,29
-岩崎彌太郎,土佐,0,78,50,20,20,理,利,1,0,
-伊達宗城,宇和島,10,78,66,40,70,理,勢,3,0,
-黑田長溥,福岡,0,75,55,40,70,理,利,3,0,
-平野國臣,福岡,85,70,72,70,30,情,義,1,1,26
-鍋島直正,肥前,0,88,60,30,75,理,利,3,0,
-大隈重信,肥前,30,86,68,30,20,理,利,1,0,
-江藤新平,肥前,40,88,50,40,20,理,義,1,0,
-副島種臣,肥前,40,85,60,30,25,理,義,1,0,
-哥拉巴,長崎,30,80,70,20,50,理,利,2,0,
-細川韶邦,肥後,-30,55,50,40,70,情,義,3,0,
-宮部鼎藏,肥後,85,70,72,70,35,情,義,1,1,25
-河上彥齋,肥後,85,40,40,96,20,勢,義,1,1,
-島津久光,薩摩,-15,72,50,40,85,勢,勢,3,0,
-西鄉隆盛,薩摩,50,76,96,72,60,情,義,2,1,
-大久保利通,薩摩,30,95,60,40,50,理,勢,2,1,
-小松帶刀,薩摩,20,82,82,40,55,理,利,2,0,
-五代友厚,薩摩,20,82,66,40,30,理,利,1,0,
-黑田清隆,薩摩,50,70,55,70,20,勢,勢,1,0,
-中村半次郎,薩摩,70,30,52,96,20,勢,義,1,1,`;
-const LOC0={近藤勇:'江戶',土方歲三:'江戶',沖田總司:'江戶',齋藤一:'江戶',芹澤鴨:'水戶',佐佐木只三郎:'江戶',清河八郎:'庄內',伊東甲子太郎:'江戶'};
-const PLAYABLE=[
- {n:'坂本龍馬',s:1,diff:'★★',d:'土佐鄉士。魅力無雙，善於斡旋。專屬劇情：脫藩、勝海舟門下、龜山社中、薩長同盟、船中八策、近江屋。'},
- {n:'桂小五郎',s:1,diff:'★★',d:'長州藩重臣，智勇兼備的「逃跑的小五郎」。專屬劇情：八一八政變、禁門之變、出石潛伏、薩長同盟。'},
- {n:'西鄉隆盛',s:1,diff:'★',d:'薩摩巨人，情義感人。專屬劇情：月照投海、違命流放、長州征討、江戶開城。'},
- {n:'勝海舟',s:1,diff:'★★★',d:'幕臣中的開明派，身在幕府心向天下。（倒幕）專屬劇情：咸臨丸、會見西鄉、江戶開城。'},
- {n:'勝海舟',s:-1,diff:'★★★',d:'以幕臣之身，力挽幕府於狂瀾。（佐幕）專屬劇情同上，但走向不同。'},
- {n:'近藤勇',s:-1,diff:'★★★★',d:'試衛館道場主，劍鬼。以刀守護幕府。專屬劇情：浪士組上洛、池田屋、內部肅清、甲陽鎮撫。'}];
-const ENDINGS={
- koubu:{t:'大政奉還・公議新政',s:'倒幕',d:'不流一滴血，幕府奉還大政。諸侯與志士共坐一堂，以「萬機決於公論」開啟新時代。這是最理想的維新。'},
- edo:{t:'江戶無血開城',s:'倒幕',d:'官軍兵臨江戶，勝與西鄉兩雄會談，百萬江戶町民免於戰火。新政府在妥協中誕生。'},
- oussei:{t:'王政復古・薩長新政府',s:'倒幕',d:'以武力與政變奪下天下。薩長主導的新政府雷厲風行，但舊幕臣的怨恨埋下了日後的火種。'},
- boshin:{t:'戊辰戰火・慘勝',s:'倒幕',d:'內戰延燒一年有餘，會津、箱館血流成河。你們贏了，代價卻是無數同胞的性命。'},
- split:{t:'天下分裂・列強環伺',s:'通用',d:'倒幕與佐幕勢均力敵，日本陷入長期內亂。英法兩國各扶一方，國家主權岌岌可危……'},
- fall:{t:'志士凋零',s:'通用',d:'你的同志一個個倒下，理想終究未能實現。歷史記住的，是別人的名字。'},
- chuko:{t:'幕府中興・公武合體',s:'佐幕',d:'朝廷與幕府攜手，雄藩歸心。德川體制在改革中延續，以漸進之道迎向近代。'},
- rekko:{t:'雄藩聯合・列侯會議',s:'佐幕',d:'德川為首、雄藩共治的「大君制」誕生。這是一個也許更溫和的日本近代化之路。'},
- kugatsu:{t:'幕府苟存',s:'佐幕',d:'幕府勉強撐過了風暴，但威信盡失、財政破產，前途依舊晦暗不明。'},
- ezo:{t:'蝦夷共和國',s:'佐幕',d:'本州已失。你與榎本率艦隊北上箱館，以選舉產生總裁——亞洲最初的共和國，在冰雪中短暫閃耀。'},
- aizu:{t:'會津落日',s:'佐幕',d:'鶴城在砲火中陷落，白虎隊少年自刃於飯盛山。你們以「義」殉節，忠誠至死不渝。'},
- death:{t:'殞命',s:'通用',d:'志士死於刀下，壯志未酬。'},
- omiya:{t:'近江屋之夜',s:'通用',d:'慶應三年冬，京都近江屋。刺客的刀比你的話更快。若你還在，這個國家會是什麼模樣？'}};
-const ME=()=>G.chars[G.me],C=id=>G.chars[id],byN=n=>G.chars.find(c=>c.n==n);
-const alive=n=>{const c=byN(n);return c&&c.alive};
-let G=null;
-
-function adj(p){return EDGES.filter(e=>e[0]==p||e[1]==p).map(e=>({to:e[0]==p?e[1]:e[0],cost:e[2]}))}
-const ERA=['安政五','安政六','萬延元','文久元','文久二','文久三','元治元','慶應元','慶應二','慶應三','慶應四'];
-function era(t){const y=Math.floor(t/4);return y==10&&t%4>=2?'明治元':ERA[Math.min(y,10)]}
-function dateStr(t){return `${era(t)}年${SEASON[t%4]}`}
-function dateFull(t){return `${era(t)}年・${SEASON[t%4]}（${1858+Math.floor(t/4)}）`}
-const SLOGAN=n=>n>=40?'倒幕維新':n>=15?'尊王討幕':n>=-15?'公武合體':n>=-40?'尊王佐幕':'大政委任';
-function sky(){let el=document.getElementById('sky');if(!el){el=document.createElement('div');el.id='sky';document.body.appendChild(el)}
- const ss=G?G.t%4:0;if(el.dataset.s==ss)return;el.dataset.s=ss;const ch=['🌸','🪷','🍁','❄'][ss],cnt=ss==1?0:14;
- el.innerHTML=Array.from({length:cnt},()=>`<i style="left:${R(0,105)}%;font-size:${R(10,20)}px;animation-duration:${R(9,20)}s;animation-delay:-${R(0,20)}s">${ch}</i>`).join('')}
-function log(t,cls=''){G.log.push({t:dateStr(G.t)+'｜'+t,cls})}
-function push(c,amt){c.ideo=clamp(Math.round(c.ideo+amt*G.s),-100,100)}
-function toward(c,side,amt){c.ideo=clamp(Math.round(c.ideo+amt*side),-100,100)}
-function ideoLabel(v){return v>=60?'倒幕':v>=20?'尊王':v>-20?'公武合體':v>-60?'佐幕':'佐幕強硬'}
-function weight(c){return (c.rank==3?4:c.rank==2?2:1)*(0.5+c.fame/100)}
-function stance(d){let a=0,b=0;for(const c of G.chars)if(c.alive&&c.d==d){const w=weight(c);a+=w*c.ideo;b+=w}return b?a/b:0}
-function nation(){let a=0,b=0;for(const d in PROV){a+=PROV[d].w*stance(d);b+=PROV[d].w}return a/b}
-function isAlly(n){const c=byN(n);return c&&c.alive&&c.ally}
-function fl(k){return G.flags[k]}
-
-// ===== 肖像 =====
-const PTYPE={坂本龍馬:'ronin',清河八郎:'ronin',平野國臣:'ronin',岡田以藏:'ronin',河上彥齋:'ronin',中岡慎太郎:'ronin',陸奧宗光:'ronin',伊東甲子太郎:'ronin',吉村寅太郎:'ronin',宮部鼎藏:'ronin',雲井龍雄:'ronin',
- 近藤勇:'shinsen',土方歲三:'shinsen',沖田總司:'shinsen',齋藤一:'shinsen',芹澤鴨:'shinsen',佐佐木只三郎:'ronin',
- 岩倉具視:'court',三條實美:'court',中川宮:'court',姊小路公知:'court',有栖川宮熾仁:'court',大原重德:'court',孝明天皇:'emperor',天璋院篤姬:'woman',哥拉巴:'west',福澤諭吉:'scholar',緒方洪庵:'scholar',大村益次郎:'scholar',高杉晉作:'bald',鴻池善右衛門:'merchant',岩崎彌太郎:'merchant'};
-const KCOL={江戶:'#3b4f6b',京都:'#6d4a7a',長州:'#4d3328',薩摩:'#2b3b2e',土佐:'#6b5a2a',會津:'#2d3a52',肥前:'#5a3a3a',浪士:'#44403a',越前:'#4a5a6a',水戶:'#3a4a3a'};
-function hsh(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h}
-function portrait(c,sz=44){
- const h=hsh(c.n),ty=PTYPE[c.n]||(c.rank==3?'lord':'samurai');
- const ring=c.ideo>=20?'#a8301c':c.ideo<=-20?'#26467a':'#8a7a55';
- const kc=KCOL[c.d]||['#4a3b2a','#3a4a5a','#5a4a3a','#3a3a4a','#4a5a4a','#5a3a4a'][h%6];
- const skin=['#f2d4b4','#ecc9a4','#f5dcc0','#e5bf98'][h%4],hair='#1c1612';
- const big=c.n=='西鄉隆盛',fw=big?19:14+h%3,brow=big?4:2+(h>>3)%2,ba=((h>>5)%5)-2;
- let body='',hd='',top='',extra='';
- if(ty=='shinsen'){body=`<path d="M12 100Q15 72 50 67Q85 72 88 100Z" fill="#6fb2d4"/><path d="M14 100l5-9 5 9 5-9 5 9 5-9 5 9 5-9 5 9 5-9 5 9 5-9 5 9 5-9 5 9z" fill="#fff"/>`}
- else if(ty=='court'||ty=='emperor'){body=`<path d="M10 100Q14 70 50 66Q86 70 90 100Z" fill="${ty=='emperor'?'#c9a24a':'#efe9da'}" stroke="#776" />`}
- else if(ty=='west'){body=`<path d="M12 100Q15 72 50 67Q85 72 88 100Z" fill="#222"/><path d="M42 68L50 92L58 68Z" fill="#fff"/><path d="M48 72h4l1 14-3 4-3-4z" fill="#8a1a1a"/>`}
- else if(ty=='woman'){body=`<path d="M12 100Q15 72 50 67Q85 72 88 100Z" fill="#a8304a"/><path d="M20 100Q30 80 50 76Q70 80 80 100" fill="none" stroke="#e7b84f" stroke-width="3"/>`}
- else{body=`<path d="M12 100Q15 72 50 67Q85 72 88 100Z" fill="${kc}"/>`+(ty=='lord'?`<path d="M6 80L30 69L33 86Z M94 80L70 69L67 86Z" fill="${kc}" stroke="#000" stroke-opacity=".3"/>`:'')}
- if(ty!='west')body+=`<path d="M38 69L50 86L62 69" fill="none" stroke="#f4efe2" stroke-width="5"/><circle cx="68" cy="84" r="5.5" fill="#f4efe2"/><text x="68" y="86.5" font-size="7" text-anchor="middle" fill="#222">${c.d[0]}</text>`;
- hd=`<rect x="44" y="56" width="12" height="14" fill="${skin}"/><ellipse cx="${50-fw}" cy="47" rx="3" ry="5" fill="${skin}"/><ellipse cx="${50+fw}" cy="47" rx="3" ry="5" fill="${skin}"/><ellipse cx="50" cy="44" rx="${fw}" ry="${big?20:18}" fill="${skin}"/>`;
- if(ty=='samurai'){top=`<path d="M${50-fw-1} 50Q${50-fw-2} 30 ${50-fw+4} 30L${50-fw+4} 44Z M${50+fw+1} 50Q${50+fw+2} 30 ${50+fw-4} 30L${50+fw-4} 44Z" fill="${hair}"/><ellipse cx="50" cy="29" rx="${fw-4}" ry="6" fill="#d9c3ad"/><path d="M46 19h8v9h-8z" fill="${hair}"/><path d="M44 20q6-7 12 0" fill="${hair}"/>`}
- if(ty=='lord'){top=`<path d="M${50-fw} 36Q${50-fw} 26 50 25Q${50+fw} 26 ${50+fw} 36Z" fill="${hair}"/><path d="M37 30Q39 8 52 6Q63 9 63 30Z" fill="#111"/>`}
- if(ty=='ronin'||ty=='shinsen'||ty=='scholar'||ty=='merchant'){top=`<path d="M${50-fw-1} 48Q${50-fw-4} 22 50 21Q${50+fw+4} 22 ${50+fw+1} 48Q${50+fw-3} 32 50 31Q${50-fw+3} 32 ${50-fw-1} 48Z" fill="${hair}"/><circle cx="50" cy="20" r="${ty=='ronin'?5:4}" fill="${hair}"/>`;
-  if(c.n=='坂本龍馬')top+=`<path d="M33 40q-4-10 2-16M67 40q4-10-2-16M40 26q-2-6 4-8M60 26q2-6-4-8" stroke="${hair}" stroke-width="3" fill="none"/>`;
-  if(ty=='shinsen')top+=`<rect x="${50-fw-1}" y="32" width="${fw*2+2}" height="5" fill="#fff"/><rect x="47" y="32" width="6" height="5" fill="#ccc"/>`;
-  if(ty=='scholar'||ty=='merchant')top=`<path d="M${50-fw} 40Q${50-fw} 26 50 25Q${50+fw} 26 ${50+fw} 40Q50 30 ${50-fw} 40Z" fill="${hair}"/><path d="M46 18h8v8h-8z" fill="${hair}"/>`}
- if(ty=='court'){top=`<path d="M${50-fw} 36Q${50-fw} 28 50 27Q${50+fw} 28 ${50+fw} 36Z" fill="${hair}"/><path d="M36 31Q37 2 53 0Q66 4 64 31Z" fill="#111"/>`}
- if(ty=='emperor'){top=`<path d="M36 32Q36 18 50 17Q64 18 64 32Z" fill="#111"/><path d="M56 18L62 0L66 2L60 20Z" fill="#111"/>`}
- if(ty=='woman'){top=`<path d="M${50-fw-4} 60Q${50-fw-8} 18 50 16Q${50+fw+8} 18 ${50+fw+4} 60Q${50+fw} 34 50 32Q${50-fw} 34 ${50-fw-4} 60Z" fill="${hair}"/><ellipse cx="50" cy="15" rx="12" ry="7" fill="${hair}"/><path d="M34 14L66 18" stroke="#e7b84f" stroke-width="2"/><circle cx="66" cy="18" r="2.5" fill="#d33"/>`}
- if(ty=='bald'){top=`<ellipse cx="50" cy="32" rx="${fw-1}" ry="9" fill="#dcc7b0" opacity=".7"/>`}
- if(ty=='west'){top=`<path d="M${50-fw} 42Q${50-fw} 24 50 24Q${50+fw} 24 ${50+fw} 42Q${50+fw-4} 30 42 32Z" fill="#8a5a2a"/><path d="M${50-fw+1} 50Q50 72 ${50+fw-1} 50Q50 60 ${50-fw+1} 50Z" fill="#8a5a2a"/>`}
- const fem=ty=='woman';
- extra=`<path d="M${38+ba*0} ${39-ba}L46 ${39+ba}M${62} ${39-ba}L54 ${39+ba}" stroke="${ty=='west'?'#6a4a2a':hair}" stroke-width="${fem?1.2:brow}" stroke-linecap="round"/>
- <path d="M39 45q3.5-2 7 0M54 45q3.5-2 7 0" stroke="#222" stroke-width="${fem?1.8:1.5}" fill="none"/><path d="M50 47l-1.5 6h3" stroke="#a07a5a" stroke-width="1" fill="none"/>
- <path d="M45 ${big?57:56}q5 ${h%3==0?-1:1.5} 10 0" stroke="${fem?'#b33':'#6a3a2a'}" stroke-width="${fem?2:1.4}" fill="none"/>${(h%5==0&&!fem&&ty!='west')?`<path d="M45 53q5 2 10 0" stroke="${hair}" stroke-width="1.5" fill="none"/>`:''}`;
- return `<svg class="pt${c.alive===false?' dead':''}" viewBox="0 0 100 100" width="${sz}" height="${sz}"><defs><clipPath id="cp"><circle cx="50" cy="50" r="47"/></clipPath></defs><circle cx="50" cy="50" r="48" fill="#efe3c6"/><g clip-path="url(#cp)">${body}${hd}${top}${extra}</g><circle cx="50" cy="50" r="47" fill="none" stroke="${ring}" stroke-width="5"/></svg>`}
-
-// ===== 事件插畫（浮世繪風剪影） =====
-let _u=0;
-const SKY={day:['#6f9cc4','#f3e6c4'],dusk:['#24365f','#e8834a'],night:['#070d22','#27365e'],snow:['#7d8998','#e9e6df'],fire:['#1f0a06','#c8481e'],dawn:['#34507f','#f6d7a0'],rain:['#2a3340','#5a6878']};
-function bg(k){const[a,b]=SKY[k],id='g'+(++_u);return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="600" height="220" fill="url(#${id})"/>`}
-const sun=(x,y,r,c='#c8381e')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-const moon=(x,y,r=20)=>`<circle cx="${x}" cy="${y}" r="${r+12}" fill="#f4ecd0" opacity=".15"/><circle cx="${x}" cy="${y}" r="${r}" fill="#f4ecd0"/>`;
-function mtn(c,y,amp=40,sd=1){let d=`M0 220L0 ${y}`;for(let x=0;x<=600;x+=50){d+=`L${x} ${Math.round(y-Math.abs(Math.sin(x/90+sd)*amp)-Math.abs(Math.sin(x/37+sd*3))*amp/3)}`}return `<path d="${d}L600 220Z" fill="${c}"/>`}
-const ground=(y,c)=>`<rect y="${y}" width="600" height="${220-y}" fill="${c}"/>`;
-function sea(y,c='#26507a'){let s=`<rect y="${y}" width="600" height="${220-y}" fill="${c}"/>`;for(let r=y+8;r<220;r+=14)for(let x=(r/14%2)*20;x<600;x+=40)s+=`<path d="M${x} ${r}q10-8 20 0" stroke="#d8e6ee" stroke-width="1.4" fill="none" opacity=".55"/>`;return s}
-function waves(y){let s='';for(let x=-20;x<620;x+=90)s+=`<path d="M${x} ${y}q30-50 70-30q-20 0-25 20q15-12 30 0q20 15 15 30h-90z" fill="#1d3f66"/><path d="M${x+40} ${y-22}q8-12 20-6" stroke="#fff" stroke-width="3" fill="none"/>`;return s}
-function castle(x,y,s=1,c='#1d1812',lit){const w=lit?'#f1c45a':'#3a3226';return `<g transform="translate(${x},${y}) scale(${s})" fill="${c}"><path d="M-46 0L-36-22L36-22L46 0Z" fill="#4a4236"/><rect x="-28" y="-42" width="56" height="20"/><path d="M-38-40Q0-50 38-40L31-47L-31-47Z"/><rect x="-19" y="-61" width="38" height="15"/><path d="M-29-59Q0-67 29-59L22-65L-22-65Z"/><rect x="-12" y="-78" width="24" height="13"/><path d="M-21-76Q0-84 21-76L0-94Z"/><rect x="-20" y="-36" width="6" height="6" fill="${w}"/><rect x="-3" y="-36" width="6" height="6" fill="${w}"/><rect x="14" y="-36" width="6" height="6" fill="${w}"/><rect x="-8" y="-56" width="5" height="5" fill="${w}"/><rect x="4" y="-56" width="5" height="5" fill="${w}"/></g>`}
-const gate=(x,y,s=1,c='#2a1e14')=>`<g transform="translate(${x},${y}) scale(${s})" fill="${c}"><path d="M-62-62Q0-76 62-62L54-50L-54-50Z"/><rect x="-48" y="-50" width="96" height="8"/><rect x="-44" y="-42" width="10" height="42"/><rect x="34" y="-42" width="10" height="42"/><rect x="-34" y="-42" width="68" height="42" fill="#5a2a1a"/><path d="M0-42V0" stroke="#2a1e14" stroke-width="2"/></g>`;
-const houses=(y,c='#2a2420',n=8)=>{let s='';for(let i=0;i<n;i++){const x=i*80-10,h=26+(i*13%14);s+=`<g fill="${c}"><rect x="${x}" y="${y-h}" width="70" height="${h}"/><path d="M${x-8} ${y-h+2}L${x+35} ${y-h-16}L${x+78} ${y-h+2}Z"/><rect x="${x+12}" y="${y-h+8}" width="10" height="8" fill="#e8c86a" opacity=".8"/></g>`}return s};
-function room(dark){const w=dark?'#4a3f2c':'#f3ead2',l=dark?'#2a2218':'#8a7552';let s=`<rect width="600" height="150" fill="${w}"/>`;for(let x=0;x<=600;x+=40)s+=`<path d="M${x} 14V150" stroke="${l}" stroke-width="${x%120?1:3}"/>`;for(let y=40;y<150;y+=28)s+=`<path d="M0 ${y}H600" stroke="${l}"/>`;
- return s+`<rect width="600" height="14" fill="#3a2818"/><rect y="150" width="600" height="70" fill="${dark?'#5a4a26':'#c9b77c'}"/><path d="M0 185H600M150 150V220M300 150V220M450 150V220" stroke="#7a6a3a"/>`}
-function fig(x,y,s=1,p='st',c='#1d1812',f=0){const st=`<circle cx="0" cy="-54" r="6"/><rect x="-2" y="-63" width="4" height="5"/><path d="M-8-47L8-47L12-20L10 0L3 0L1-18L-1-18L-3 0L-10 0L-12-20Z"/><path d="M-4-28L-20-18" stroke="${c}" stroke-width="3"/>`;
- const P={st,sw:st+`<path d="M6-44L10-46L26-76" stroke="#e6e6e6" stroke-width="2.5"/><path d="M6-44L10-46" stroke="${c}" stroke-width="4"/>`,
- rf:st+`<path d="M4-40L34-50" stroke="${c}" stroke-width="3"/>`,sp:st+`<path d="M10 0V-84" stroke="${c}" stroke-width="2"/><path d="M10-84l-3 8h6z"/>`,
- si:`<circle cx="0" cy="-34" r="6"/><rect x="-2" y="-43" width="4" height="5"/><path d="M-9-27L8-27L13 0L-15 0Z"/>`,
- bw:`<circle cx="16" cy="-12" r="6"/><rect x="18" y="-20" width="4" height="4"/><path d="M-14 0L-14-16Q-2-28 12-16L20-4L20 0Z"/>`,
- rn:`<circle cx="7" cy="-52" r="6"/><path d="M-3-46L11-44L10-22L19 0L11 0L4-18L-5 0L-13 0L-4-22Z"/>`,
- wo:`<circle cx="0" cy="-52" r="6"/><ellipse cx="0" cy="-60" rx="8" ry="4"/><path d="M-7-45L7-45L14 0L-14 0Z"/>`};
- return `<g transform="translate(${x},${y}) scale(${f?-s:s},${s})" fill="${c}">${P[p]}</g>`}
-const crowd=(x0,x1,y,s,p='st',c,f)=>{let r='';for(let x=x0;x<=x1;x+=22*s)r+=fig(x,y+(x*7%5),s,p,c,f);return r};
-const horse=(x,y,s=1,c='#1d1812',f=0,rider=1)=>`<g transform="translate(${x},${y}) scale(${f?-s:s},${s})" fill="${c}"><ellipse cx="0" cy="-30" rx="26" ry="11"/><path d="M18-36L34-58L42-54L30-30Z"/><path d="M-18-24L-24 0M-10-24L-8 0M12-24L10 0M20-26L26 0" stroke="${c}" stroke-width="4"/><path d="M-26-32q-12 4-10 20" stroke="${c}" stroke-width="3" fill="none"/>${rider?`<circle cx="0" cy="-62" r="6"/><path d="M-8-56L8-56L10-36L-12-36Z"/>`:''}</g>`;
-function ship(x,y,s=1,black){return `<g transform="translate(${x},${y}) scale(${s})">${black?`<circle cx="-14" cy="-44" r="10" fill="#555" opacity=".6"/><circle cx="-30" cy="-58" r="14" fill="#666" opacity=".45"/><circle cx="-52" cy="-68" r="18" fill="#777" opacity=".3"/><rect x="-10" y="-40" width="8" height="30" fill="#111"/>`:''}
- <path d="M-70-10L70-10L56 12L-60 12Z" fill="${black?'#111':'#5a3a1a'}"/><path d="M-30-10V-70M24-10V-62" stroke="#222" stroke-width="2.5"/>
- ${black?`<circle cx="0" cy="-2" r="13" fill="#222" stroke="#777"/><path d="M-30-66L-6-40H-30ZM24-58L44-36H24Z" fill="#d8d0bc"/><path d="M44-66h14v8h-14z" fill="#b22"/>`:`<rect x="-46" y="-66" width="34" height="48" fill="#efe6cc" stroke="#777"/><rect x="10" y="-58" width="30" height="40" fill="#efe6cc" stroke="#777"/><path d="M-29-66V-18M25-58V-18" stroke="#c8381e" stroke-width="2"/>`}</g>`}
-const fire=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-40 0Q-46-40-20-60Q-24-30-6-34Q-14-70 12-96Q8-54 26-50Q34-70 30-84Q60-50 42 0Z" fill="#d8481e"><animate attributeName="opacity" values="1;.75;1" dur=".7s" repeatCount="indefinite"/></path><path d="M-22 0Q-26-26-8-38Q-6-18 6-22Q4-44 20-60Q22-30 34 0Z" fill="#f3b23a"/></g>`;
-const smoke=(x,y,s=1)=>`<g fill="#8a8478" opacity=".55" transform="translate(${x},${y}) scale(${s})"><circle r="18"/><circle cx="22" cy="-14" r="22"/><circle cx="46" cy="-34" r="26"/><circle cx="70" cy="-58" r="20"/></g>`;
-const flag=(x,y,t,c='#a8301c',tc='#fff',h=80)=>`<path d="M${x} ${y}V${y-h-10}" stroke="#2a1e14" stroke-width="3"/><rect x="${x}" y="${y-h-8}" width="24" height="${Math.min(h-20,t.length*22+10)}" fill="${c}"/><text x="${x+12}" y="${y-h+12}" font-size="18" fill="${tc}" text-anchor="middle" font-family="Yuji Syuku,serif" style="writing-mode:vertical-rl">${t}</text>`;
-const nishiki=(x,y)=>`<path d="M${x} ${y}V${y-110}" stroke="#2a1e14" stroke-width="3"/><path d="M${x} ${y-108}h40v80l-20-8-20 8z" fill="#c8302a"/><circle cx="${x+20}" cy="${y-80}" r="11" fill="#e8c24a"/><circle cx="${x+20}" cy="${y-52}" r="9" fill="#f2f2f2"/>`;
-const lantern=(x,y)=>`<circle cx="${x}" cy="${y}" r="26" fill="#f1c45a" opacity=".18"/><path d="M${x} ${y-24}V${y-16}" stroke="#222"/><ellipse cx="${x}" cy="${y}" rx="10" ry="15" fill="#e8a23a"/><path d="M${x-10} ${y}h20" stroke="#a8301c"/>`;
-const cannon=(x,y,f=0)=>`<g transform="translate(${x},${y}) scale(${f?-1:1},1)" fill="#2a241c"><rect x="-8" y="-20" width="48" height="11" rx="5" transform="rotate(-12)"/><circle cx="0" cy="-6" r="10" fill="none" stroke="#2a241c" stroke-width="4"/></g><circle cx="${x+(f?-56:56)}" cy="${y-30}" r="10" fill="#f3b23a" opacity=".8"/>`;
-const fall=(n,c,r=2)=>{let s='';for(let i=0;i<n;i++)s+=`<circle cx="${i*97%600}" cy="${i*53%215}" r="${r+i%2}" fill="${c}" opacity=".85"/>`;return s};
-const rainS=n=>{let s='';for(let i=0;i<n;i++)s+=`<path d="M${i*67%600} ${i*41%200}l-6 18" stroke="#c8d2dc" stroke-width="1" opacity=".6"/>`;return s};
-const crows=(x,y)=>[0,1,2].map(i=>`<path d="M${x+i*26} ${y+i*9%14}q6-6 12 0q6-6 12 0" stroke="#111" stroke-width="2.5" fill="none"/>`).join('');
-const fence=(y)=>{let s='';for(let x=0;x<600;x+=14)s+=`<rect x="${x}" y="${y-40}" width="4" height="40" fill="#3a2e22"/>`;return s+`<rect y="${y-36}" width="600" height="4" fill="#3a2e22"/>`};
-const temple=(x,y,s=1,c='#1d1812')=>`<g transform="translate(${x},${y}) scale(${s})" fill="${c}"><path d="M-80-50Q0-80 80-50L70-40L-70-40Z"/><rect x="-60" y="-40" width="120" height="40"/><rect x="-66" y="-4" width="132" height="6"/></g>`;
-const star=(x,y)=>`<path d="${[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=i*Math.PI/5-Math.PI/2,r=i%2?22:50;return (i?'L':'M')+Math.round(x+r*Math.cos(a))+' '+Math.round(y+r*Math.sin(a)*.45)}).join('')}Z" fill="#4a5a3a" stroke="#2a3020" stroke-width="3"/>`;
-const SC={
- blackship:()=>bg('day')+sun(110,60,26)+mtn('#6f8a72',140,30,2)+sea(150)+ship(380,165,1.2,1)+ship(210,178,.75,1)+crowd(40,120,212,.45,'st')+fig(150,212,.5,'sp'),
- purge:()=>bg('night')+moon(500,50)+castle(470,150,.9,'#141a2a',1)+ground(150,'#6a5a3e')+fence(205)+crowd(80,240,208,.9,'bw','#1d1812')+fig(300,208,1,'sp')+fig(360,208,1,'sp',undefined,1),
- exec:()=>bg('dusk')+sun(300,120,40,'#b8301c')+ground(160,'#3a2a1a')+fence(165)+fig(300,205,1.1,'si')+crows(380,50)+crows(160,70),
- sakurada:()=>bg('snow')+gate(470,160,1.3,'#3a2e22')+ground(160,'#f2f0ea')+`<rect x="250" y="160" width="40" height="26" fill="#3a2e22"/><path d="M220 166H320" stroke="#3a2e22" stroke-width="4"/>`+fig(180,205,1,'sw')+fig(230,208,1,'sw',undefined,1)+fig(340,205,1,'sw')+fig(390,208,1,'sw',undefined,1)+`<circle cx="270" cy="200" r="6" fill="#a8301c"/>`+fall(70,'#fff'),
- procession:()=>bg('day')+mtn('#8aa08a',120,40,1)+mtn('#5a7060',150,25,4)+ground(175,'#c9b07a')+crowd(40,190,208,.7)+`<g transform="translate(260,200)"><rect x="-26" y="-34" width="52" height="30" fill="#8a1a1a"/><path d="M-30-36h60l-6-8h-48z" fill="#2a1e14"/><path d="M-60-30H60" stroke="#2a1e14" stroke-width="3"/></g>`+crowd(330,560,208,.7)+flag(120,190,'和宮',"#efe6cc",'#1d1812',70),
- namamugi:()=>bg('day')+sun(500,50,22)+mtn('#7a8a6a',140,25,3)+ground(150,'#c9b07a')+`<path d="M0 200Q300 170 600 190" stroke="#a8946a" stroke-width="18" fill="none"/>`+horse(380,206,1,'#3a2a1a',1)+crowd(80,200,208,.85,'st')+fig(300,208,1,'sw'),
- shinsen:()=>bg('dusk')+houses(170,'#2a2018')+ground(170,'#3a2e22')+flag(110,212,'誠','#a8301c','#fff',100)+crowd(170,420,210,1,'st','#4f93b8')+fig(460,210,1.1,'sw','#4f93b8'),
- coup:()=>bg('rain')+gate(430,168,1.3,'#1d1812')+ground(168,'#2a3038')+crowd(60,260,210,.9,'rn','#1d1812',1)+fig(470,210,1,'sp')+fig(520,210,1,'sp')+rainS(80),
- kinmon:()=>bg('fire')+gate(400,170,1.4,'#140a06')+fire(250,175,1.2)+fire(520,175,.9)+smoke(260,90)+ground(170,'#7a4a2a')+cannon(100,210)+crowd(140,260,212,.8,'sw')+crowd(420,560,212,.8,'sw',undefined,1),
- army:()=>bg('day')+mtn('#6a7a5a',130,35,5)+castle(470,150,.8,'#2a241c')+ground(150,'#9a8a5a')+flag(80,200,'征長','#efe6cc','#1d1812')+flag(200,195,'葵','#1d1812','#efe6cc',70)+crowd(60,360,212,.75,'sp'),
- kozanji:()=>bg('night')+moon(110,50)+temple(420,165,1.1,'#10141f')+ground(165,'#e8e6e2')+horse(240,210,1.1)+crowd(300,380,212,.8,'rf')+fall(60,'#fff'),
- alliance:()=>room()+lantern(300,70)+fig(220,205,1.4,'si')+fig(380,205,1.4,'si',undefined,1)+`<rect x="270" y="188" width="60" height="18" fill="#5a3a1a"/><rect x="284" y="180" width="30" height="8" fill="#efe6cc"/>`,
- modernwar:()=>bg('day')+mtn('#6a7a5a',130,30,6)+ground(150,'#8a7a4a')+smoke(330,120,1.3)+smoke(120,110)+cannon(80,205)+crowd(150,330,212,.85,'rf','#1d2a3a')+crowd(420,560,212,.85,'sp','#4a3a2a',1),
- mourn:()=>bg('night')+moon(480,45)+gate(300,165,1.5,'#0d1020')+ground(165,'#6a6a78')+crowd(80,200,210,.9,'bw','#14141c')+crowd(400,540,210,.9,'bw','#14141c',1),
- taisei:()=>room()+`<rect x="230" y="120" width="140" height="32" fill="#7a5a2a"/>`+fig(300,152,1.3,'si')+crowd(40,200,215,1,'si')+crowd(400,560,215,1,'si',undefined,1),
- boshin:()=>bg('fire')+fire(470,170,1.1)+smoke(380,80,1.3)+ground(165,'#7a4a2a')+nishiki(90,200)+cannon(170,205)+crowd(220,360,212,.85,'rf','#1d2a3a')+crowd(420,580,212,.85,'sw',undefined,1),
- pass:()=>bg('dawn')+sun(460,110,30,'#e8a04a')+mtn('#5a6a7a',120,50,1)+mtn('#3a4a52',160,35,3)+mtn('#1d2228',190,20,6)+fig(300,168,.8,'st'),
- study:()=>room()+`<circle cx="300" cy="110" r="34" fill="#4a7aa8" stroke="#2a1e14" stroke-width="3"/><path d="M280 96q14 6 10 22q-8 4-12-8zM306 86q16 4 18 20q-12 8-16-6z" fill="#6a9a5a"/><path d="M300 144V170" stroke="#2a1e14" stroke-width="4"/>`+fig(200,205,1.4,'si')+fig(410,205,1.4,'si',undefined,1),
- harbor:()=>bg('day')+mtn('#7a9a7a',120,40,2)+sea(150,'#2f6890')+ship(150,165,.7)+ship(320,175,.9)+houses(150,'#4a3a2a',3)+fig(520,212,.9,'st'),
- voyage:()=>bg('dusk')+sun(470,120,30)+sea(150,'#1d3a5a')+ship(260,160,1.2)+waves(212),
- omiya:()=>room(1)+lantern(300,80)+fig(240,205,1.3,'si','#120e0a')+fig(360,205,1.3,'si','#120e0a',1)+`<g opacity=".55">${fig(520,150,1.4,'sw','#000')}</g>`,
- bridge:()=>bg('night')+moon(480,50)+sea(160,'#141e34')+`<path d="M60 160Q300 80 540 160" stroke="#3a2e22" stroke-width="12" fill="none"/>`+[...Array(9)].map((_,i)=>`<rect x="${100+i*50}" y="${100+Math.abs(i-4)*8}" width="5" height="60" fill="#3a2e22"/>`).join('')+fig(300,200,.9,'si'),
- council:()=>room()+crowd(80,220,210,1.1,'si')+fig(300,200,1.3,'st')+crowd(380,520,210,1.1,'si',undefined,1),
- village:()=>bg('day')+mtn('#7a9070',130,40,4)+ground(150,'#b8a070')+houses(175,'#4a3a2a',5)+fig(300,212,1,'st')+`<rect x="260" y="140" width="22" height="34" fill="#efe6cc" stroke="#1d1812"/><text x="271" y="152" font-size="10" text-anchor="middle" style="writing-mode:vertical-rl">廣戶屋</text>`,
- moonsea:()=>bg('night')+moon(300,60,26)+sea(140,'#0f1c34')+`<path d="M240 172h120l-12 12h-96z" fill="#2a1e14"/>`+fig(285,172,.8,'st')+fig(315,172,.8,'st',undefined,1),
- island:()=>bg('day')+sun(480,50,20)+sea(150,'#2f6890')+`<ellipse cx="260" cy="160" rx="120" ry="22" fill="#7a8a5a"/><rect x="230" y="120" width="50" height="36" fill="#4a3a2a"/><path d="M222 122L255 100L288 122Z" fill="#2a1e14"/>`+[0,1,2,3].map(i=>`<rect x="${232+i*13}" y="124" width="3" height="32" fill="#1d1812"/>`).join('')+fig(330,165,.8,'si'),
- ikedaya:()=>bg('night')+moon(80,40)+houses(175,'#120e0a')+lantern(260,120)+lantern(420,120)+ground(175,'#1d1812')+crowd(80,240,214,1,'sw','#4f93b8')+crowd(340,520,214,1,'sw','#2a241c',1),
- northmarch:()=>bg('snow')+mtn('#9aa4ae',120,50,2)+mtn('#6a7480',160,30,5)+ground(185,'#f2f0ea')+crowd(120,480,214,.8,'sp','#2a2e38')+fall(60,'#fff'),
- edocastle:()=>bg('dusk')+castle(300,170,1.8,'#1d1812',1)+ground(170,'#3a2e22')+flag(60,212,'官軍','#efe6cc','#a8301c')+crowd(90,200,214,.8,'rf')+crowd(420,560,214,.8,'sp',undefined,1),
- cross:()=>bg('dusk')+sun(300,130,46,'#c8481e')+mtn('#2a2430',150,30,2)+ground(160,'#3a2e22')+`<path d="M300 220L300 170L200 160M300 170L420 158" stroke="#a8946a" stroke-width="10" fill="none"/>`+fig(300,205,1.1,'st'),
- attack:()=>room(1)+moon(80,40,16)+`<g opacity=".6">${fig(200,150,1.6,'sw','#000')}${fig(330,150,1.6,'sw','#000')}${fig(450,150,1.6,'sp','#000')}</g>`+fig(300,210,1,'sw','#120e0a',1),
- dawncastle:()=>bg('dawn')+sun(440,90,36,'#e8743a')+castle(300,170,1.6,'#1d1812')+ground(170,'#7a6a48')+crowd(60,200,214,.7,'bw')+crowd(400,540,214,.7,'bw',undefined,1),
- duskcastle:()=>bg('dusk')+castle(300,170,1.6,'#1d1812')+ground(170,'#2a2418')+crows(400,50),
- split:()=>bg('fire')+sea(150,'#1d2a3a')+ship(150,165,.9,1)+ship(440,170,.9,1)+fire(300,150,.8)+smoke(240,90),
- grave:()=>bg('dusk')+sun(450,140,30)+ground(160,'#3a2e22')+`<rect x="280" y="110" width="40" height="60" fill="#5a5448"/><rect x="270" y="168" width="60" height="10" fill="#4a443a"/><text x="300" y="122" font-size="16" fill="#e8e0c8" text-anchor="middle" style="writing-mode:vertical-rl" font-family="Yuji Syuku,serif">志士墓</text>`+crows(150,50),
- ezo:()=>bg('snow')+sea(150,'#3a5a7a')+`<ellipse cx="300" cy="175" rx="200" ry="34" fill="#e8e6e2"/>`+star(300,175)+flag(300,170,'箱館','#26467a','#fff',60)+ship(520,170,.6,1)+fall(60,'#fff'),
- aizucastle:()=>bg('fire')+castle(330,170,1.7,'#140a06',1)+fire(200,170,1)+fire(470,170,.9)+smoke(260,60,1.2)+ground(170,'#7a4a2a')+crowd(60,140,214,.75,'sw'),
-};
-const TSC={'序章・黑船之後':'blackship','安政大獄':'purge','松陰、左內刑死':'exec','櫻田門外之變':'sakurada','和宮降嫁':'procession','寺田屋騷動・生麥事件':'namamugi','浪士組上洛・新選組成立':'shinsen',
- '八月十八日政變':'coup','禁門之變':'kinmon','禁門之變——避免':'council','第一次長州征討':'army','功山寺舉兵':'kozanji','薩長同盟':'alliance','薩長交惡':'council','第二次長州征討失敗':'modernwar','長州屈服':'army',
- '孝明天皇崩御':'mourn','大政奉還':'taisei','奉還之議遭拒':'council','鳥羽伏見之戰・戊辰戰爭爆發':'boshin',
- 脫藩:'pass',拜訪勝海舟:'study',龜山社中:'harbor',薩長同盟斡旋:'alliance',船中八策:'voyage',近江屋:'omiya',進發京都之議:'council',出石潛伏:'village',與宿敵握手:'alliance',
- 月照:'moonsea',久光之命:'island',征長參謀:'army',咸臨丸:'voyage',會見西鄉:'study',浪士組上洛:'shinsen',池田屋:'ikedaya',隊內分裂:'bridge',甲陽鎮撫隊:'northmarch',江戶城總攻擊前夜:'edocastle',路線抉擇:'cross',夜襲之後:'attack',遇襲:'attack',
- koubu:'taisei',edo:'dawncastle',oussei:'boshin',boshin:'boshin',split:'split',fall:'grave',chuko:'dawncastle',rekko:'council',kugatsu:'duskcastle',ezo:'ezo',aizu:'aizucastle',death:'attack',omiya:'omiya'};
-function scene(key,cap){const f=SC[TSC[key]||key]||SC.duskcastle,t=cap||key;
- return `<svg viewBox="0 0 600 220" style="width:100%;display:block;margin:0 0 10px;border-radius:3px;box-shadow:0 3px 10px rgba(0,0,0,.35)">${f()}<rect width="600" height="220" fill="#c8a04a" opacity=".08"/><rect x="3" y="3" width="594" height="214" fill="none" stroke="#1d1812" stroke-width="6"/><rect x="9" y="9" width="582" height="202" fill="none" stroke="#c8a04a" stroke-width="1.5"/>
- <g transform="translate(556,16)"><rect width="30" height="${Math.min(190,t.length*19+14)}" fill="#f4ecd6" stroke="#a8301c" stroke-width="2"/><text x="15" y="8" font-size="17" fill="#1d1812" text-anchor="middle" font-family="Yuji Syuku,serif" style="writing-mode:vertical-rl">${t.slice(0,9)}</text></g></svg>`}
-
-// ===== 開新局 =====
-function newGame(pi){
- const pk=PLAYABLE[pi],s=pk.s;
- const chars=RAW.trim().split('\n').map((l,i)=>{const f=l.split(',');return{id:i,n:f[0],d:f[1],loc:LOC0[f[0]]||f[1],ideo:+f[2],int:+f[3],cha:+f[4],war:+f[5],fame:+f[6],pref:f[7],con:f[8],rank:+f[9],act:f[10]=='1',die:f[11]?+f[11]:null,fr:30,alive:true,known:false,ally:false}});
- const me=chars.find(c=>c.n==pk.n);
- me.isP=true;me.ideo=s*80;me.die=null;me.known=true;
- G={t:0,s,me:me.id,chars,ap:4,money:50,hp:100,susp:10,letters:{},log:[],sel:me.loc,flags:{},queue:[],done:{},over:false,db:null};
- for(const c of chars){if(c.isP)continue;
-  c.fr=30+(c.d==me.d?20:0)+(c.ideo*s>40?10:0)-(c.ideo*s<-50?10:0);
-  if(c.d==me.d&&c.ideo*s>=50){c.ally=true;c.fr=60}}
- if(pk.n=='勝海舟'){me.ideo=s*60;if(s==-1){byN('小栗忠順').ally=true}}
- log(`你以「${me.n}」之身，投身${SIDE[s]}之志。`,'evt');
- G.queue.push({title:'序章・黑船之後',text:`嘉永六年，美國黑船叩關。五年後的今天，「開國」與「攘夷」、「尊王」與「佐幕」撕裂了整個日本——北起蝦夷、南至薩摩，二十八藩人心浮動。<br><br>你是<b>${me.n}</b>，志在<b>${SIDE[s]}</b>。<br>以口舌、以人脈、以計謀，甚至以刀——在慶應四年(1868)冬天之前，讓天下大勢倒向你這一方。<br><br><small>提示：論戰是本作核心。先「探聽」對方的關心與偏好，再選對話題、讀對方的神色出牌。各藩藩主的份量最重。</small>`});
- checkStories();render();
+'use strict';
+// ===== 基本 =====
+const cv=document.getElementById('cv'),X=cv.getContext('2d');X.imageSmoothingEnabled=false;
+const W=512,H=448,FONT='"DotGothic16","Microsoft JhengHei",monospace';
+const Q=new URLSearchParams(location.search),BOT=Q.has('bot')||!!Q.get('t');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),rnd=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function mk(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;f&&f(g,c);return c}
+function px(g,c,x,y,w=1,h=1){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function hh(x,y,s=0){let n=(x*374761393+y*668265263+s*1442695041)|0;n=(n^(n>>>13))*1274126177|0;return((n^(n>>>16))>>>0)/4294967296}
+let T=0;const frame=()=>new Promise(r=>BOT?setTimeout(r,1):requestAnimationFrame(r));
+// ===== 輸入 =====
+const KM={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r',z:'a',Z:'a',Enter:'a',' ':'a',j:'a',J:'a',x:'b',X:'b',Escape:'b',Backspace:'b',k:'b',K:'b'};
+const held={};let handler=null,skip=false;
+function push(k){if(handler){const h=handler;h(k)}else if(k==='a'||k==='b'){skip=true;if(!busy&&SCN==='field')fieldKey(k)}}
+addEventListener('keydown',e=>{const k=KM[e.key];if(!k)return;e.preventDefault();if(e.repeat&&(k==='a'||k==='b'))return;held[k]=1;push(k)});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)held[k]=0});
+document.querySelectorAll('#pad div').forEach(d=>{const k=d.dataset.k;
+ d.addEventListener('touchstart',e=>{e.preventDefault();held[k]=1;push(k)},{passive:false});
+ d.addEventListener('touchend',e=>{e.preventDefault();held[k]=0},{passive:false})});
+cv.addEventListener('mousedown',()=>{if(!matchMedia('(pointer:coarse)').matches)push('a')});
+function waitKey(){if(BOT)return Promise.resolve('a');return new Promise(r=>{handler=k=>{if(k==='a'||k==='b'){handler=null;r(k)}}})}
+function waitAuto(n){if(BOT)return Promise.resolve();return new Promise(r=>{let fin=false,k=0;const done=()=>{if(fin)return;fin=true;handler=null;r()};handler=kk=>{if(kk==='a'||kk==='b')done()};(async()=>{while(k++<n&&!fin)await frame();done()})()})}
+let AC=null;function beep(f,d=.08,ty='square',v=.05){if(BOT)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const SE={hit:()=>beep(180,.1,'sawtooth'),dmg:()=>beep(90,.15,'square',.07),heal:()=>{beep(660,.08,'triangle');setTimeout(()=>beep(880,.12,'triangle'),80)},lv:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.04),i*110)),sel:()=>beep(880,.03,'square',.03)};
+async function wait(n){for(let i=0;i<n;i++)await frame()}
+// ===== 視窗 =====
+function box(x,y,w,h){X.fillStyle='#000';X.fillRect(x,y,w,h);X.strokeStyle='#fff';X.lineWidth=3;X.strokeRect(x+4.5,y+4.5,w-9,h-9)}
+function txt(s,x,y,c='#fff',sz=16,al='left'){X.font=sz+'px '+FONT;X.fillStyle=c;X.textAlign=al;X.textBaseline='top';X.fillText(s,x,y)}
+function wrapT(t,w=440){X.font='16px '+FONT;const out=[];for(const para of String(t).split('\n')){let l='';for(const ch of para){if(X.measureText(l+ch).width>w){out.push(l);l=ch}else l+=ch}out.push(l)}return out}
+let MW=null,MENUS=[],busy=false,SCN='title';
+async function say(t,o={}){const L=wrapT(t);for(let i=0;i<L.length;i+=3){const pg=L.slice(i,i+3);MW={L:pg,n:0,max:pg.join('').length,arrow:false,name:o.name};
+ skip=false;if(!BOT)while(MW.n<MW.max){await frame();MW.n+=skip?999:1.5;}MW.n=MW.max;
+ if(i+3<L.length||!o.keep){MW.arrow=!o.auto;await(o.auto?waitAuto(o.auto):waitKey())}}if(!o.keep)MW=null}
+function drawMW(){if(!MW)return;box(16,300,480,136);let n=MW.n;MW.L.forEach((l,i)=>{const s=l.slice(0,Math.max(0,Math.floor(n)));n-=l.length;txt(s,36,318+i*36)});if(MW.arrow&&T%40<24)txt('▼',248,410)}
+function ask(items,o={}){const m={items,i:0,top:0,x:o.x??320,y:o.y??40,w:o.w??176,title:o.title,vis:Math.min(8,items.length)};
+ m.h=m.vis*30+28+(m.title?26:0);if(o.y==null&&MW)m.y=300-m.h;
+ if(BOT){const q=window.BOTQ&&window.BOTQ.length?window.BOTQ.shift():0;return Promise.resolve(q<0?(o.cancel?-1:0):Math.min(q,items.length-1))}
+ MENUS.push(m);return new Promise(r=>{handler=k=>{const n=items.length;
+  SE.sel();if(k==='u')m.i=(m.i+n-1)%n;else if(k==='d')m.i=(m.i+1)%n;
+  else if(k==='a'||(k==='b'&&o.cancel)){handler=null;MENUS.splice(MENUS.indexOf(m),1);r(k==='a'?m.i:-1);return}
+  if(m.i<m.top)m.top=m.i;if(m.i>=m.top+m.vis)m.top=m.i-m.vis+1}})}
+function drawMenus(){for(const m of MENUS){box(m.x,m.y,m.w,m.h);let y=m.y+16;if(m.title){txt(m.title,m.x+m.w/2,y,'#ffd86a',16,'center');y+=26}
+ for(let k=0;k<m.vis;k++){const j=m.top+k,it=m.items[j];if(it==null)break;const dis=it[0]==='~';txt(dis?it.slice(1):it,m.x+34,y+k*30,dis?'#777':'#fff');if(j===m.i&&(MENUS[MENUS.length-1]!==m||T%40<28))txt('▶',m.x+14,y+k*30)}
+ if(m.top>0)txt('▲',m.x+m.w-24,m.y+10,'#aaa',12);if(m.top+m.vis<m.items.length)txt('▼',m.x+m.w-24,m.y+m.h-22,'#aaa',12)}}
+let FADE=0;async function fade(fn){for(let i=0;i<=10;i++){FADE=i/10;await frame()}await fn();for(let i=10;i>=0;i--){FADE=i/10;await frame()}}
+async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){console.error(e);document.title='ERR '+e.message}busy=false}
+// ===== 像素美術 =====
+function dmap(g,map,pal,ox=0,oy=0,flip=false){map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=pal[row[x]];if(c)px(g,c,ox+(flip?row.length-1-x:x),oy+y)}})}
+const TL={},GRN='#4aa244';
+function grass(g){px(g,GRN,0,0,16,16);for(let i=0;i<5;i++)px(g,'#3d8c38',(i*7+3)%15,(i*5+2)%15,1,1)}
+function mkTiles(){
+ for(let f=0;f<2;f++)TL['~'+f]=mk(16,16,g=>{px(g,'#2a52c4',0,0,16,16);for(let i=0;i<3;i++){const x=(i*6+f*3)%14,y=i*5+2;px(g,'#6c98f0',x,y,3,1);px(g,'#6c98f0',x+3,y-1,2,1)}});
+ TL['.']=mk(16,16,grass);
+ TL.f=mk(16,16,g=>{grass(g);for(const[x,y]of[[1,1],[8,6]]){px(g,'#1d6a2a',x+2,y,3,1);px(g,'#1d6a2a',x+1,y+1,5,2);px(g,'#1d6a2a',x,y+3,7,2);px(g,'#2d8a3a',x+1,y+1,2,2);px(g,'#5a3a1a',x+3,y+5,1,3)}});
+ TL['^']=mk(16,16,g=>{grass(g);px(g,'#8a6a48',7,2,2,2);px(g,'#8a6a48',5,4,6,3);px(g,'#8a6a48',3,7,10,4);px(g,'#8a6a48',1,11,14,4);px(g,'#6a4c30',9,4,2,3);px(g,'#6a4c30',10,7,3,4);px(g,'#6a4c30',11,11,4,4);px(g,'#f0f0f0',7,2,2,1);px(g,'#f0f0f0',6,3,3,1)});
+ TL['=']=mk(16,16,g=>{px(g,'#c8a464',0,0,16,16);px(g,'#b08a50',3,5,1,1);px(g,'#b08a50',11,12,1,1);px(g,'#dcbc80',7,2,2,1)});
+ TL['-']=mk(16,16,g=>{px(g,'#2a52c4',0,0,16,16);px(g,'#9a6a3a',2,0,12,16);for(let y=1;y<16;y+=3)px(g,'#6a4424',2,y,12,1)});
+ TL.castle=mk(16,16,g=>{grass(g);px(g,'#888',2,11,12,5);px(g,'#555',2,11,12,1);px(g,'#f0ece0',4,7,8,4);px(g,'#222',3,6,10,1);px(g,'#f0ece0',5,3,6,3);px(g,'#222',4,2,8,1);px(g,'#222',6,0,4,2);px(g,'#d0a030',6,0,1,1);px(g,'#d0a030',9,0,1,1);px(g,'#333',7,8,2,3)});
+ TL.town=mk(16,16,g=>{grass(g);for(const[x,y]of[[0,2],[8,1],[4,9]]){px(g,'#3a3a48',x,y,8,3);px(g,'#e8e0d0',x+1,y+3,6,3);px(g,'#4a3020',x+3,y+4,2,2)}});
+ TL.vil=mk(16,16,g=>{grass(g);for(const[x,y]of[[1,3],[8,8]]){px(g,'#b89040',x+1,y,5,1);px(g,'#b89040',x,y+1,7,3);px(g,'#8a6a30',x,y+3,7,1);px(g,'#8a6a48',x+1,y+4,5,3);px(g,'#302010',x+3,y+5,1,2)}});
+ TL['#']=mk(16,16,g=>{px(g,'#8c8c88',0,0,16,16);for(let y=0;y<16;y+=4){px(g,'#5c5c58',0,y,16,1);for(let x=(y/4%2)*4;x<16;x+=8)px(g,'#5c5c58',x,y,1,4)}});
+ TL.d0=mk(16,16,g=>{px(g,'#b89868',0,0,16,16);px(g,'#a08050',4,6,1,1);px(g,'#a08050',12,11,1,1);px(g,'#c8a878',9,3,1,1)});
+ TL[',']=mk(16,16,g=>{px(g,'#a8a49a',0,0,16,16);px(g,'#8a867c',0,7,16,1);px(g,'#8a867c',7,0,1,7);px(g,'#8a867c',3,8,1,8);px(g,'#8a867c',11,8,1,8)});
+ TL.T=mk(16,16,g=>{px(g,'#b89868',0,0,16,16);px(g,'#1d5a26',4,1,8,3);px(g,'#1d5a26',2,4,12,3);px(g,'#1d5a26',3,7,10,3);px(g,'#2e7a34',5,2,3,2);px(g,'#2e7a34',4,5,3,2);px(g,'#5a3a1a',7,10,2,5)});
+ TL.w=mk(16,16,g=>{px(g,'#ece4d2',0,0,16,16);px(g,'#4a3020',0,0,16,2);px(g,'#4a3020',0,14,16,2);px(g,'#4a3020',0,0,2,16);px(g,'#4a3020',14,0,2,16);px(g,'#c8c0b0',4,5,8,6);px(g,'#4a3020',7,5,1,6);px(g,'#4a3020',4,8,8,1)});
+ TL.dd=mk(16,16,g=>{px(g,'#ece4d2',0,0,16,16);px(g,'#4a3020',0,0,16,2);px(g,'#201810',2,2,12,14);px(g,'#2a3a7a',2,2,12,7);px(g,'#ece4d2',5,2,1,7);px(g,'#ece4d2',10,2,1,7)});
 }
-
-// ===== 畫面 =====
-function render(){
- if(!G){titleScreen();return}
- const me=ME(),n=nation();
- $('#app').innerHTML=`<header><h1>幕末謀略錄</h1>
- <span class=st><span class=era>${dateStr(G.t)}</span> <small>${1858+Math.floor(G.t/4)}</small>　行動力<b>${G.ap}</b>　金<b>${G.money}</b>兩　體力<b>${G.hp}</b>　嫌疑<b style="color:${G.susp>=50?'#ff8a70':'#fff'}">${G.susp}</b></span>
- <span class=st style="display:flex;align-items:center;gap:6px">${portrait(me,26)}${me.n}　知<b>${me.int}</b> 魅<b>${me.cha}</b> 武<b>${me.war}</b> 名<b>${me.fame}</b></span>
- <div class=nbar title="天下大勢"><div style="width:${(n+100)/2}%"></div><span>天下大勢　倒幕 ${Math.round((n+100)/2)}%　｜　佐幕 ${Math.round((100-n)/2)}%</span></div>
- <button onclick="endTurn()">結束本季 ▶</button><button onclick="roster()">人物志</button><button onclick="helpBox()">說明</button><button onclick="saveGame(1)">存檔</button><button onclick="G=null;render()">標題</button></header>
- <main><div class="box mapbox"><div class=mapwrap>${mapSVG()}<div class=slogan>${SLOGAN(n)}</div></div><div style="font-size:12px;color:var(--mute);padding:4px">紅＝倒幕　藍＝佐幕　圓內數字＝藩論　虛線＝海路(行動力2)　🏯＝你　★＝同志　點擊藩國查看人物</div></div>
- <div class=box style="max-height:880px;overflow:auto">${provPanel()}</div></main>
- <div id=logbox class=box>${G.log.slice(-60).reverse().map(l=>`<p class="${l.cls}">${l.t}</p>`).join('')}</div>`;
- flushQueue();
-}
-function col(v){const a=Math.min(1,Math.abs(v)/70);return v>=0?`rgba(168,48,28,${.35+a*.65})`:`rgba(38,70,122,${.35+a*.65})`}
-function mapSVG(){
- const me=ME();
- let s=`<svg viewBox="0 0 960 870" width="100%"><defs>
- <pattern id="wave" width="28" height="14" patternUnits="userSpaceOnUse"><rect width="28" height="14" fill="#c9dcd8"/><g fill="none" stroke="#a9c6c2" stroke-width="1.2"><circle cx="14" cy="14" r="12"/><circle cx="14" cy="14" r="8"/><circle cx="14" cy="14" r="4"/><circle cx="0" cy="7" r="12"/><circle cx="28" cy="7" r="12"/></g></pattern>
- <filter id="sh"><feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#3a2e1a" flood-opacity=".35"/></filter>
- <radialGradient id="land" cx=".5" cy=".4"><stop offset="0" stop-color="#f6ecd2"/><stop offset="1" stop-color="#e6d6ae"/></radialGradient></defs>
- <rect width="960" height="870" fill="url(#wave)"/>
- <g filter="url(#sh)">${COAST.map(p=>`<polygon points="${p.map(q=>proj(q[0],q[1]).join(',')).join(' ')}" fill="url(#land)" stroke="#8c7a55" stroke-width="2" stroke-linejoin="round"/>`).join('')}</g>
- <text x="700" y="790" font-size="15" fill="#5b4a33" font-family="Yuji Syuku,serif">嘉永六年 黑船來航</text><text x="760" y="830" font-size="40" fill="#7d9a97" font-family="Yuji Syuku,serif" opacity=".7">太平洋</text><text x="250" y="300" font-size="40" fill="#7d9a97" font-family="Yuji Syuku,serif" opacity=".7">日本海</text>
- <g transform="translate(775,585)"><path d="M-22 0L22 0L16 9L-16 9Z" fill="#1d1812"/><path d="M-6 0V-26M8 0V-22" stroke="#222" stroke-width="2"/><path d="M-6-24L-16-6H-6ZM8-20L-1-5H8Z" fill="#f5ecd6" stroke="#555" stroke-width=".6"/><path d="M-14-4q-4-10 2-18q-6-2-4-10" stroke="#555" stroke-width="3" fill="none" opacity=".5"/><rect x="10" y="-30" width="9" height="6" fill="#b22"/></g><g transform="translate(60,690)"><path d="M-22 0L22 0L16 9L-16 9Z" fill="#5a3a1a"/><path d="M-6 0V-26M8 0V-22" stroke="#222" stroke-width="2"/><path d="M-6-24L-16-6H-6ZM8-20L-1-5H8Z" fill="#f5ecd6" stroke="#555" stroke-width=".6"/><rect x="10" y="-30" width="9" height="6" fill="#e33"/></g><g transform="translate(560,640)"><path d="M-22 0L22 0L16 9L-16 9Z" fill="#1d1812"/><path d="M-6 0V-26M8 0V-22" stroke="#222" stroke-width="2"/><path d="M-6-24L-16-6H-6ZM8-20L-1-5H8Z" fill="#f5ecd6" stroke="#555" stroke-width=".6"/><path d="M-14-4q-4-10 2-18q-6-2-4-10" stroke="#555" stroke-width="3" fill="none" opacity=".5"/><rect x="10" y="-30" width="9" height="6" fill="#24a"/></g><text x="735" y="625" font-size="13" fill="#3a4a4a" font-family="Yuji Syuku,serif">浦賀沖・黑船</text><g transform="translate(880,90)"><circle r="34" fill="none" stroke="#8c7a55"/><path d="M0-30L6 0L0 30L-6 0Z" fill="#a8301c"/><text y="-38" text-anchor="middle" font-size="14" fill="#5b4a33">北</text></g>`;
- for(const[a,b,c]of EDGES){const A=PROV[a],B=PROV[b];s+=`<line x1=${A.x} y1=${A.y} x2=${B.x} y2=${B.y} stroke="${c>1?'#4d7a8a':'#8a6a3a'}" stroke-width="${c>1?2:2.5}" ${c>1?'stroke-dasharray="7 6"':''} opacity=".75"/>`}
- const nb=adj(me.loc).map(x=>x.to);
- for(const p in PROV){const P=PROV[p],v=stance(p),r=11+P.w*.75,allies=G.chars.filter(c=>c.alive&&c.ally&&!c.isP&&c.loc==p).length,sel=G.sel==p,isNb=nb.includes(p);
-  s+=`<g class=prov onclick="G.sel='${p}';render()">${sel?`<circle cx=${P.x} cy=${P.y} r=${r+8} fill="none" stroke="#c8a04a" stroke-width="3" stroke-dasharray="4 3"/>`:''}
-  <circle class=pc cx=${P.x} cy=${P.y} r=${r} fill="${col(v)}" stroke="${isNb?'#1d1812':'#fff'}" stroke-width="${isNb?3:2}"/>
-  <text x=${P.x} y=${P.y+5} text-anchor=middle font-size="${r>16?15:12}" font-weight=bold fill="#fff">${Math.round(v)}</text>
-  <text x=${P.x} y=${P.y-r-6} text-anchor=middle font-size="17" font-family="Yuji Syuku,serif" fill="#1d1812" stroke="#faf4e4" stroke-width="4" paint-order="stroke">${p}</text>
-  ${me.loc==p?`<text x=${P.x+r-2} y=${P.y+r+6} font-size=24>🏯</text>`:''}${allies?`<text x=${P.x-r-26} y=${P.y+6} font-size=14 font-weight=bold fill="#a8301c" stroke="#faf4e4" stroke-width="3" paint-order="stroke">★${allies}</text>`:''}</g>`}
- return s+'</svg>'}
-function provPanel(){
- const me=ME(),p=G.sel,v=stance(p),here=p==me.loc;
- const e=adj(me.loc).find(x=>x.to==p);
- let h=`<h2>${p} <small>${PROV[p].reg}・藩論 ${Math.round(v)}（${ideoLabel(v)}）・影響力 ${PROV[p].w}${G.letters[p]?'・📜持有介紹狀':''}</small></h2>`;
- const cs=G.chars.filter(c=>c.alive&&c.loc==p).sort((a,b)=>b.rank-a.rank);
- h+=cs.map(c=>`<div class=crow onclick="openChar(${c.id})">${portrait(c,40)}<span class=nm>${c.n}<small>${c.d==p?rankName(c):c.d+'・'+rankName(c)}</small></span>
-  <span class=ib><i style="${c.ideo>=0?`left:50%;width:${c.ideo/2}%;background:var(--red)`:`left:${50+c.ideo/2}%;width:${-c.ideo/2}%;background:var(--blue)`}"></i></span>
-  <span style="width:56px;font-size:12px">${ideoLabel(c.ideo)}</span>
-  ${c.isP?'<span class="tag t-me">你</span>':c.ally?'<span class="tag t-ally">同志</span>':(c.act&&c.ideo*G.s<=-50)?'<span class="tag t-foe">敵</span>':''}</div>`).join('')||'<p>（此地無要人）</p>';
- if(here){
-  h+=`<h2 style="margin-top:12px">行動 <small>在${p}</small></h2>
-  <button onclick="act('speech')">街頭遊說(1)</button><button onclick="act('hide')">潛伏(1)</button><button onclick="act('rest')">休養(1)</button>
-  ${FUND.includes(p)?`<button onclick="act('fund')">籌措資金(1)</button>`:''}${STUDY.includes(p)?`<button onclick="act('study')">修習學問(1・5兩)</button>`:''}${SWORD.includes(p)?`<button onclick="act('sword')">劍術修行(1)</button>`:''}`;
-  h+=`<div style="margin-top:6px">${adj(p).map(x=>`<button onclick="move('${x.to}')" ${G.ap<x.cost||blocked()?'disabled':''}>→${x.to}(${x.cost})</button>`).join('')}</div>`;
- }else if(e){h+=`<p><button onclick="move('${p}')" ${G.ap<e.cost||blocked()?'disabled':''}>前往${p}（行動力${e.cost}）</button></p>`}
- else h+=`<p style="color:var(--mute)">距離遙遠，需經由鄰近藩國前往。</p>`;
- return h}
-function blocked(){return G.flags.exile&&G.t<G.flags.exile}
-function roster(){const ds=[...new Set(G.chars.map(c=>c.d))];
- show(`<h2>人物志 <small>共${G.chars.length}人・點擊查看</small></h2>${ds.map(d=>`<h3 style="margin:10px 0 4px;font-family:var(--brush);font-weight:normal">${d}</h3><div class=ros>${G.chars.filter(c=>c.d==d).map(c=>`<div onclick="openChar(${c.id})">${portrait(c,34)}<span>${c.n}${c.alive?'':'<br><small>已故</small>'}${c.ally?' <span class="tag t-ally">志</span>':''}</span></div>`).join('')}</div>`).join('')}`)}
-
-// ===== 對話框 =====
-function show(html,noClose){$('#modal').innerHTML=html+(noClose?'':`<p style="text-align:right"><button onclick="closeM()">關閉</button></p>`);$('#ov').classList.remove('hidden')}
-function closeM(){$('#ov').classList.add('hidden');render()}
-function isOpen(){return !$('#ov').classList.contains('hidden')}
-function toast(t){log(t,'bad');render()}
-function flushQueue(){sky();
- if(isOpen()||!G||!G.queue.length)return;
- const q=G.queue.shift();
- if(q.story){const S=STORY[q.story];show(`${scene(S.title)}<div class=evh>${portrait(ME(),56)}<span>📜 ${S.title}<br><small style="font-size:13px;font-family:'Noto Serif TC'">${dateStr(G.t)}</small></span></div><p style="line-height:1.8">${S.text(G)}</p>${S.ch.map((c,i)=>`<button class=choice onclick="choose('${q.story}',${i})">▶ ${typeof c.l=='function'?c.l():c.l}</button>`).join('')}`,true);return}
- if(q.attack){attackBox(q.attack);return}
- if(q.ending){endingBox(q.ending);return}
- show(q.title.startsWith('📅')?`<div class=kawara><div class=kh><span>瓦版・號外</span><span>${dateFull(G.t)}</span></div><div class=kt>${q.title.slice(2)}</div>${scene(q.title.slice(2))}${q.text}</div>`:`${scene(q.title)}<div class=evh><span class=seal>${dateStr(G.t).replace('年','年 ')}</span><span>${q.title}</span></div><p style="line-height:1.8">${q.text}</p><p style="text-align:right"><button onclick="closeM()">確定</button></p>`,true);
-}
-function choose(id,i){const S=STORY[id];const r=S.ch[i].f(G)||'';$('#ov').classList.add('hidden');
- log(`【${S.title}】${typeof S.ch[i].l=='function'?S.ch[i].l():S.ch[i].l}`,'evt');if(chkDeath('death'))return;if(r)G.queue.unshift({title:S.title,text:r});render()}
-
-// ===== 移動與一般行動 =====
-function useAP(n){if(G.ap<n){toast('行動力不足');return false}G.ap-=n;return true}
-function move(to){const me=ME(),e=adj(me.loc).find(x=>x.to==to);if(!e||blocked())return;if(!useAP(e.cost))return;
- me.loc=to;G.sel=to;log(`抵達${to}。`);if(stance(to)*G.s<-20){G.susp+=5;log(`${to}為敵方勢力範圍，行蹤引人注目（嫌疑+5）`,'bad')}render()}
-function act(k){const me=ME(),p=me.loc;if(!useAP(1))return;
- if(k=='speech'){let c=0;for(const x of G.chars)if(x.alive&&!x.isP&&x.loc==p){push(x,(1+me.cha/30)*(x.rank==3?.3:1)*Math.random()*2);c++}
-  me.fame=Math.min(100,me.fame+2);const sp=stance(p)*G.s<0?12:5;G.susp+=sp;log(`在${p}街頭慷慨陳詞，名聲+2（嫌疑+${sp}）`)}
- if(k=='hide'){G.susp=Math.max(0,G.susp-20);log('隱姓埋名，避人耳目（嫌疑-20）')}
- if(k=='rest'){G.hp=Math.min(100,G.hp+25);log('靜養身體（體力+25）')}
- if(k=='fund'){const g=8+Math.floor(me.int/6)+(p=='大坂'?6:0);G.money+=g;log(`奔走商家籌得${g}兩`,'good')}
- if(k=='study'){if(G.money<5){G.ap++;return toast('金錢不足')}G.money-=5;const g=R(1,3);me.int=Math.min(100,me.int+g);log(`潛心學問，知略+${g}`,'good')}
- if(k=='sword'){const g=R(1,3);me.war=Math.min(100,me.war+g);log(`苦練劍術，武勇+${g}`,'good')}
- render()}
-
-// ===== 人物 =====
-function rankName(c){return c.rank==3?(c.d=='京都'?'朝廷重臣':c.d=='江戶'?'幕府首腦':'藩主'):c.rank==2?'重臣':c.d=='浪士'?'浪士':'藩士'}
-function openChar(id){
- const c=C(id),me=ME(),here=c.loc==me.loc&&!c.isP&&c.alive;
- let h=`<div class=chead>${portrait(c,96)}<div><h2>${c.n} <small>${c.d}・${rankName(c)}${c.alive?'':'・已故'}</small></h2>
- <p>知 ${c.int}　魅 ${c.cha}　武 ${c.war}　名 ${c.fame}　所在：${c.loc}</p></div></div>
- <p>立場：<b>${ideoLabel(c.ideo)}</b>${c.known?`（${c.ideo}）`:''}　交情：${c.isP?'—':c.fr}</p>
- <p>論戰偏好：<b>${c.known?c.pref+'（'+STATN[c.pref]+'）':'？'}</b>　關心話題：<b>${c.known?CON_NAME[c.con]:'？'}</b></p>
- ${c.ally?'<p class=good>★ 你的同志。行動派同志會每季自動在所在地遊說。</p>':''}${!c.ally&&c.act&&c.ideo*G.s<=-50?'<p class=bad>⚠ 敵方行動派：會遊說各地、獵殺志士。</p>':''}`;
- if(here){
-  const tk=c.talked===G.t;
-  h+=`<hr><button onclick="scout(${id})">探聽虛實(1)</button>
-  <button onclick="gift(${id})">宴請贈禮(1・10兩)</button>
-  <button onclick="bribe(${id})">重金收買(1・30兩)</button>
-  <button onclick="debateStart(${id})" ${tk?'disabled':''}>論戰說服(2)${tk?'・本季已談':''}</button>
-  <button onclick="rumor(${id})">散布流言(1・10兩)</button>
-  <button onclick="threat(${id})">威嚇(1)</button>
-  <button onclick="assassin(${id})" style="color:var(--red)">暗殺(2)</button>`;
-  if(c.ally)h+=`<hr><b>同志請託：</b><button onclick="ask(${id},'money')">借貸資金</button><button onclick="ask(${id},'letter')">求取${c.d}介紹狀</button><button onclick="ask(${id},'send')">派遣他地</button>`;
- }
- show(h)}
-function scout(id){const c=C(id),me=ME();if(!useAP(1))return;
- if(c.int>me.int+15&&Math.random()<.5){log(`${c.n}城府極深，探聽不出什麼。`,'bad')}else{c.known=true;log(`探得${c.n}虛實：偏好「${c.pref}」、關心「${CON_NAME[c.con]}」、立場${c.ideo}。`,'good')}openChar(id)}
-function gift(id){const c=C(id);if(G.money<10)return toast('金錢不足');if(!useAP(1))return;G.money-=10;
- const g=(c.con=='利'?15:c.con=='勢'?10:6)+R(0,4);c.fr=Math.min(100,c.fr+g);log(`宴請${c.n}，交情+${g}`);openChar(id)}
-function bribe(id){const c=C(id);if(G.money<30)return toast('金錢不足');if(!useAP(1))return;G.money-=30;
- if(c.con=='利'){push(c,15);c.fr+=5;log(`${c.n}收下重金，態度明顯軟化。`,'good')}
- else if(c.con=='勢'&&Math.random()<.5){push(c,8);log(`${c.n}掂了掂份量，略有動搖。`,'good')}
- else{c.fr=Math.max(0,c.fr-20);log(`${c.n}怒道：「以金錢辱我耶！」交情-20`,'bad')}openChar(id)}
-function rumor(id){const c=C(id),me=ME();if(G.money<10)return toast('金錢不足');if(!useAP(1))return;G.money-=10;
- if(me.int+R(0,40)>c.int+R(0,40)){c.fame=Math.max(0,c.fame-8);log(`流言四起，${c.n}名聲受損（名-8，其影響力下降）。`,'good')}
- else{G.susp+=15;c.fr=Math.max(0,c.fr-15);log(`流言被識破，${c.n}知道是你在背後搞鬼！`,'bad')}openChar(id)}
-function threat(id){const c=C(id),me=ME();if(!useAP(1))return;G.susp+=10;
- if(me.war+R(0,40)>c.war+R(0,40)){push(c,10);c.fr=Math.max(0,c.fr-20);log(`你按刀相逼，${c.n}被迫讓步（立場移動，交情大減）。`)}
- else{G.hp-=15;me.fame=Math.max(0,me.fame-3);log(`${c.n}毫不畏懼，反將你擊退（體力-15）。`,'bad')}if(!chkDeath('death'))openChar(id)}
-function assassin(id){const c=C(id),me=ME();if(!useAP(2))return;
- if(me.war+R(0,50)>c.war+(c.rank==3?40:0)+R(0,50)){c.alive=false;G.susp+=40;G.flags.kills=(G.flags.kills||0)+1;
-  const sd=Math.sign(c.ideo)||1;for(const x of G.chars)if(x.alive&&!x.isP&&x.d==c.d&&Math.sign(x.ideo)==sd){toward(x,sd,10);x.fr=Math.max(0,x.fr-20)}
-  log(`你斬殺了${c.n}！但其同藩之人誓言復仇。（嫌疑+40）`,'bad')}
- else{G.hp-=40;G.susp+=30;log(`暗殺${c.n}失敗，負傷逃走（體力-40）。`,'bad')}
- if(!chkDeath('death'))closeM()}
-function ask(id,k){const c=C(id);
- if(k=='money'){if(c.lent===G.t)return toast('本季已向其借過');if(c.fr<50)return toast('交情不足50');const g=10+Math.floor(c.fame/5);G.money+=g;c.fr-=5;c.lent=G.t;log(`${c.n}慷慨解囊，得${g}兩。`,'good');return openChar(id)}
- if(k=='letter'){if(c.rank<2&&c.fame<40)return toast('此人地位不足，無法引薦');if(c.d=='浪士')return toast('浪士無藩可引薦');G.letters[c.d]=true;log(`取得${c.n}所寫的${c.d}介紹狀，可謁見${c.d}首腦。`,'good');return openChar(id)}
- if(k=='send'){show(`<h2>派遣${c.n}前往何處？</h2><p>同志將於下季抵達並在當地遊說。</p>${Object.keys(PROV).map(p=>`<button onclick="C(${id}).assign='${p}';log('派遣${c.n}前往${p}');closeM()">${p}</button>`).join('')}`)}}
-
+const ROOF={};function roofT(c){return ROOF[c]||(ROOF[c]=mk(16,16,g=>{px(g,c,0,0,16,16);for(let y=3;y<16;y+=4)px(g,'rgba(0,0,0,.35)',0,y,16,1);for(let x=2;x<16;x+=4)px(g,'rgba(255,255,255,.12)',x,0,1,16)}))}
+// 人物 16x16：d/u/l 三向＋兩種步伐
+const CB={d:["......hhhh......","....hhhhhhhh....","...hhhhhhhhhh...","...hssssssssh...","...hsessssesh...","...hssssssssh...","....ssssssss....",".....ssssss.....","....bbbbbbbb....","...bbbwwwwbbb...","..sbbbbwwbbbbs..","..sbbyyyyyybbs..","...bbbbbbbbbb...","...kkkkkkkkkk..."],
+ u:["......hhhh......","....hhhhhhhh....","...hhhhhhhhhh...","...hhhhhhhhhh...","...hhhhhhhhhh...","...hhhhhhhhhh...","....hhhhhhhh....",".....ssssss.....","....bbbbbbbb....","...bbbbbbbbbb...","..sbbbbbbbbbbs..","..sbbyyyyyybbs..","...bbbbbbbbbb...","...kkkkkkkkkk..."],
+ l:[".......hhhh.....",".....hhhhhhh....","....hhhhhhhhh...","....sssshhhhh...","....sesshhhhh...","...ssssshhhhh...","....sssshhhh....",".....sssss......",".....bbbbbb.....","....bbbbbbbb....","....bsbbbbbb....","....byyyyyyb....","....bbbbbbbb....","....kkkkkkkk...."]};
+const LEG=[["....kkk..kkk....","...ff......ff..."],[".....kkkkkk.....","......ffff......"]];
+function dChar(p){const pal=Object.assign({e:'#111',w:'#eee',f:'#d8c8a8',y:'#c8a040'},p);const fr={};
+ for(const[di,key,fl]of[[0,'d',0],[1,'u',0],[2,'l',0],[3,'l',1]])for(let f=0;f<2;f++)fr[di*2+f]=mk(16,16,g=>{dmap(g,CB[key].concat(LEG[f]),pal,0,0,fl);if(p.a){px(g,p.a,2,1,12,2);px(g,p.a,5,0,6,1)}if(p.long){px(g,pal.h,fl?11:3,4,2,6);if(key!=='l')px(g,pal.h,11,4,2,6)}});return fr}
+const DOG=["................","................","................","................","................","...h............","..hhh...........",".hehhh..........","nhhhhhh........t","..hhhhhhhhhhhhht","...hhhhhhhhhhhh.","...hhhhhhhhhhhh.","...hh.hh..hh.hh.","...hh.hh..hh.hh.","...ff.ff..ff.ff.","................"];
+function dFoe(p){return mk(32,32,g=>{if(p.beast){g.save();g.scale(2,2);dmap(g,DOG,{h:p.h,e:p.e||'#111',n:'#111',t:p.h,f:p.f||'#333'});g.restore();return}
+ g.save();g.scale(2,2);dmap(g,CB.d.concat(LEG[0]),Object.assign({e:'#111',w:'#ddd',f:'#c8b898',y:'#888'},p));if(p.a){px(g,p.a,2,1,12,2);px(g,p.a,5,0,6,1)}g.restore();
+ if(p.sw!==0){px(g,'#ccd',26,6,2,16);px(g,'#fff',26,6,1,14);px(g,'#7a5a20',24,22,6,2);px(g,'#333',26,24,2,5)}
+ if(p.gun){px(g,'#333',2,14,14,3);px(g,'#6a4a2a',12,16,5,4)}})}
+function dBust(o){return mk(32,32,g=>{const s=o.s||'#f0c49a',h=o.h||'#1a1410';
+ px(g,o.b,4,24,24,8);px(g,o.c||'#eee',13,24,6,8);px(g,o.b,15,26,2,6);px(g,s,13,21,6,4);
+ px(g,s,9,8,14,15);px(g,s,10,22,12,1);px(g,s,8,11,1,8);px(g,s,23,11,1,8);
+ if(o.hs==='mage'){px(g,h,9,5,14,4);px(g,h,8,7,2,4);px(g,h,22,7,2,4);px(g,'#777',13,4,6,3);px(g,h,14,1,4,3)}
+ else if(o.hs==='west'){px(g,h,8,4,16,5);px(g,h,8,8,3,5);px(g,h,21,8,3,5);px(g,h,16,7,6,2)}
+ else if(o.hs==='wild'){px(g,h,7,3,18,6);px(g,h,6,6,3,9);px(g,h,23,6,3,9);px(g,h,5,4,2,2);px(g,h,25,5,2,2);px(g,h,11,2,4,2)}
+ else{px(g,h,9,4,14,5);px(g,h,8,7,2,5);px(g,h,22,7,2,5);px(g,h,14,1,4,4)}
+ const ey=o.big?14:15;px(g,h,11,ey-2,4,1);px(g,h,17,ey-2,4,1);px(g,'#111',12,ey,o.big?3:2,o.big?2:1);px(g,'#111',18,ey,o.big?3:2,o.big?2:1);
+ px(g,'#c88a6a',15,17,2,2);px(g,'#8a3a2a',14,20,4,1);if(o.beard)px(g,o.beard,11,19,10,4)})}
+// 劇情畫 256x224
+function bands(g,y0,y1,cols){const n=cols.length,h=(y1-y0)/n;cols.forEach((c,i)=>px(g,c,0,Math.round(y0+i*h),256,Math.ceil(h)+1))}
+function ship(g,x,y,c='#111',smoke){px(g,c,x,y,70,10);px(g,c,x+6,y+10,58,5);px(g,c,x+20,y-34,2,34);px(g,c,x+44,y-30,2,30);px(g,c,x+30,y-18,8,18);if(smoke){px(g,'#444',x+30,y-26,10,8);px(g,'#555',x+36,y-36,14,10)}}
+function pine(g,x,y,c){px(g,c,x+3,y,2,14);px(g,c,x-3,y+2,14,4);px(g,c,x-6,y+6,10,3);px(g,c,x+2,y+8,12,3)}
+function roofs(g,y,c,wall){for(let x=-10;x<256;x+=46){const h=hh(x,y)*14|0;px(g,c,x,y-h,40,10);px(g,wall,x+4,y-h+10,32,30)}}
+const PIC={};function pic(n){if(PIC[n])return PIC[n];return PIC[n]=mk(256,224,g=>{
+ if(n==='title'||n==='tosa'){bands(g,0,140,['#0a0a24','#141436','#1c1c4a','#2a2a5c']);for(let i=0;i<40;i++)px(g,'#fff',hh(i,1)*256|0,hh(i,2)*120|0);px(g,'#f8f0c8',222,10,20,20);px(g,'#0a0a24',218,6,10,10);bands(g,140,224,['#16264a','#1a2e58','#20386a']);for(let i=0;i<30;i++)px(g,'#5070b0',hh(i,5)*256|0,150+hh(i,6)*70|0,6,1);
+  if(n==='title'){ship(g,30,136,'#06060e',1);px(g,'#06060e',190,108,40,32);px(g,'#06060e',184,104,52,5);px(g,'#06060e',196,92,28,12);px(g,'#06060e',192,88,36,4);px(g,'#06060e',204,80,12,8)}else{px(g,'#3a3020',0,190,256,34);pine(g,20,150,'#0a140a');pine(g,220,146,'#0a140a');px(g,'#111',120,170,6,20)}}
+ else if(n==='sea'){bands(g,0,120,['#4a88d8','#6aa0e0','#8ab8e8','#b0d0f0']);bands(g,120,224,['#1e4ea8','#2458b4','#2a62c0']);for(let i=0;i<40;i++)px(g,'#80a8f0',hh(i,7)*256|0,124+hh(i,8)*100|0,8,1);ship(g,90,128,'#2a1a10');px(g,'#f0ece0',84,96,30,26);px(g,'#f0ece0',122,92,24,30);px(g,'#f0ece0',148,100,18,22)}
+ else if(n==='room'){px(g,'#5a3e22',0,0,256,224);px(g,'#ece2c8',16,10,224,110);for(let x=16;x<240;x+=28)px(g,'#5a3e22',x,10,3,110);for(let y=10;y<120;y+=22)px(g,'#5a3e22',16,y,224,2);bands(g,120,224,['#b8ac68','#c4b674','#ccbe7c']);for(let x=0;x<256;x+=64)px(g,'#2a2a2a',x,120,3,104);px(g,'#2a2a2a',0,170,256,2);
+  for(const x of[56,170]){px(g,'#1a1612',x,110,36,54);px(g,'#1a1612',x+8,90,20,22);px(g,'#1a1612',x+14,84,8,8)}px(g,'#8a2a1a',116,150,24,10)}
+ else if(n==='castle'){bands(g,0,170,['#3c78c8','#5a90d4','#7aa8e0','#9ac0ea']);px(g,'#7a7a78',50,130,156,50);for(let y=134;y<180;y+=8)px(g,'#5a5a58',50,y,156,1);px(g,'#f0ece2',74,90,108,40);px(g,'#222',62,84,132,8);px(g,'#f0ece2',92,58,72,26);px(g,'#222',82,52,92,8);px(g,'#f0ece2',106,34,44,18);px(g,'#222',98,28,60,7);px(g,'#d4a830',100,22,6,6);px(g,'#d4a830',150,22,6,6);for(let x=86;x<180;x+=18)px(g,'#333',x,100,6,8);bands(g,180,224,['#3a7a34','#2e6a2a'])}
+ else if(n==='night'){bands(g,0,120,['#06060e','#0c0c1c','#141428']);px(g,'#e8e0b0',40,24,14,14);roofs(g,120,'#14141e','#2a2620');bands(g,150,224,['#1a1814','#221e18']);for(let x=24;x<256;x+=46){px(g,'#ff9a3a',x,132,8,10);px(g,'#ffd070',x+2,134,4,6)}}
+ else if(n==='fire'){bands(g,0,140,['#2a0606','#5a1008','#8a2008','#c04010','#e06818']);roofs(g,150,'#120a08','#1c1008');for(let i=0;i<26;i++){const x=hh(i,9)*256|0,y=96+hh(i,10)*60|0;px(g,'#ffb030',x,y,4,8);px(g,'#fff0a0',x+1,y+3,2,4)}bands(g,180,224,['#1a0c08','#120806']);for(let i=0;i<6;i++)px(g,'#3a3030',20+i*40,30+i*7%20,30,10)}
+ else if(n==='dawn'){bands(g,0,130,['#2a3060','#6a4a78','#c0607a','#f09a6a','#f8c878']);px(g,'#ffe8a8',108,106,40,24);px(g,'#fff4d0',114,100,28,6);bands(g,130,224,['#5a5880','#4a4870','#3a3860']);for(let i=0;i<30;i++)px(g,'#f0b080',100+hh(i,3)*56|0,134+hh(i,4)*80|0,10,1);ship(g,20,150,'#1a1420')}
+ else{bands(g,0,224,['#222','#333'])}})}
+const BBG={};function bbg(n){return BBG[n]||(BBG[n]=mk(256,100,g=>{
+ const S={plain:['#6aa8e8','#88bcec','#4aa244','#3d8c38'],forest:['#4a7ab8','#5a8ac4','#1d5a26','#164a1e'],town:['#7ab0e0','#9ac4ea','#b89868','#a08050'],night:['#0c0c20','#16162e','#2a3a2a','#1e2a1e'],war:['#5a2010','#8a3a18','#5a4a30','#4a3a24'],sea:['#5a98e0','#7ab0e8','#2458b4','#1e4ea8']}[n]||[];
+ bands(g,0,60,[S[0],S[1]]);bands(g,60,100,[S[2],S[3]]);
+ if(n==='forest')for(let x=0;x<256;x+=20)pine(g,x+4,34,'#123a18');
+ if(n==='town')roofs(g,56,'#3a3a48','#e8e0d0');
+ if(n==='night')for(let i=0;i<30;i++)px(g,'#fff',hh(i,3)*256|0,hh(i,4)*50|0);
+ if(n==='war')for(let i=0;i<8;i++)px(g,'#2a2020',i*34,40+i*5%14,24,8);
+ if(n==='plain'){px(g,'#7a8a9a',30,40,60,20);px(g,'#7a8a9a',50,30,30,10);px(g,'#7a8a9a',170,36,70,24)}}))}
+// ===== 資料 =====
+const PAL={ryoma:{h:'#2a1a10',s:'#f0c090',b:'#3a3a52',k:'#5a4a3a'},ryo:{h:'#140c0c',s:'#f6d0a8',b:'#c84a6a',k:'#c84a6a',y:'#f0d060',long:1},naka:{h:'#111',s:'#e0b080',b:'#2a4a3a',k:'#3a3a3a'},
+ sam:{h:'#111',s:'#f0c090',b:'#4a4a6a',k:'#33334a'},sam2:{h:'#222',s:'#e8b888',b:'#6a3a2a',k:'#3a2a20'},old:{h:'#ccc',s:'#e8c098',b:'#6a6a50',k:'#4a4a3a'},
+ man:{h:'#222',s:'#eec094',b:'#5a7a8a',k:'#5a7a8a',y:'#ddd'},wom:{h:'#111',s:'#f6d0a8',b:'#8a5aa0',k:'#8a5aa0',y:'#e0c060',long:1},girl:{h:'#2a1a10',s:'#f6d0a8',b:'#e07a40',k:'#e07a40',y:'#fff',long:1},
+ sold:{h:'#111',s:'#e8b888',b:'#2a2a3a',k:'#2a2a3a',a:'#3a3a2a'},sat:{h:'#111',s:'#d8a070',b:'#3a3a2a',k:'#2a2a20',a:'#222'},west:{h:'#e0c060',s:'#f8d8c0',b:'#2a2a2a',k:'#2a2a2a',w:'#fff',y:'#2a2a2a'},
+ monk:{h:'#e8c098',s:'#e8c098',b:'#8a6a2a',k:'#8a6a2a',y:'#8a2a1a'},shin:{h:'#111',s:'#e8b888',b:'#6a9ad0',k:'#2a2a2a',w:'#fff'}};
+const SPR={};function spr(k){return SPR[k]||(SPR[k]=dChar(PAL[k]))}
+const MEM={ryoma:{n:'龍馬',hp:34,mp:6,atk:9,def:4,spd:6,g:[[6,9],[1,3],[2,3],[0,1],[1,2]],wp:'木刀',ar:'著流'},
+ ryo:{n:'阿龍',hp:24,mp:12,atk:5,def:3,spd:9,g:[[4,6],[2,4],[1,2],[0,1],[2,3]],wp:'短刀',ar:'小袖'},
+ naka:{n:'中岡',hp:42,mp:4,atk:12,def:6,spd:5,g:[[7,10],[0,2],[2,4],[1,2],[1,1]],wp:'打刀',ar:'稽古胴'}};
+const need=lv=>Math.floor(4*lv**2.2);
+function lvUp(m){const g=MEM[m.id].g,d=[R(...g[0]),R(...g[1]),R(...g[2]),R(...g[3]),R(...g[4])];m.lv++;m.mhp+=d[0];m.mmp+=d[1];m.atk+=d[2];m.def+=d[3];m.spd+=d[4];m.hp+=d[0];m.mp+=d[1];return d}
+function newMem(id,lv=1){const b=MEM[id],m={id,n:b.n,lv:1,exp:0,mhp:b.hp,mmp:b.mp,atk:b.atk,def:b.def,spd:b.spd,wp:b.wp,ar:b.ar};while(m.lv<lv){m.exp=need(m.lv);lvUp(m)}m.hp=m.mhp;m.mp=m.mmp;return m}
+const EQ={'木刀':{t:'w',v:2,w:'ryoma naka'},'打刀':{t:'w',v:8,p:120,w:'ryoma naka'},'肥前忠廣':{t:'w',v:13,w:'ryoma'},'備前長船':{t:'w',v:20,p:900,w:'ryoma naka'},'胴田貫':{t:'w',v:26,p:1500,w:'naka'},'陸奧守吉行':{t:'w',v:32,p:2600,w:'ryoma'},'長曾禰虎徹':{t:'w',v:36,p:3200,w:'naka'},
+ '短刀':{t:'w',v:3,w:'ryo'},'薙刀':{t:'w',v:11,p:300,w:'ryo'},'小型洋銃':{t:'w',v:20,p:1400,w:'ryo'},
+ '著流':{t:'a',v:1,w:'ryoma'},'小袖':{t:'a',v:2,w:'ryo'},'稽古胴':{t:'a',v:4,p:60,w:'ryoma naka'},'鎖帷子':{t:'a',v:10,p:450,w:'ryoma naka'},'打掛':{t:'a',v:9,p:520,w:'ryo'},'羽織袴':{t:'a',v:13,p:900,w:'ryoma naka'},'陣羽織':{t:'a',v:17,p:1400,w:'ryoma naka'},'西洋外套':{t:'a',v:21,p:2200,w:'ryoma ryo naka'}};
+const IT={'握飯':{p:8,h:30,d:'回復HP30'},'漢方藥':{p:30,h:90,d:'回復HP90'},'仁丹':{p:25,m:15,d:'回復MP15'},'氣付藥':{p:60,rev:1,d:'救醒倒下同伴'},'煙玉':{p:12,esc:1,d:'戰鬥中逃走'}};
+const SK={'北辰一刀流':{w:'ryoma',lv:3,mp:3,t:'one',x:1.7,d:'千葉道場的劍技'},'短筒射擊':{w:'ryoma',f:'gun',mp:4,t:'one',gun:1,d:'S&W短筒，無視防禦'},'短筒連射':{w:'ryoma',f:'gun',lv:14,mp:9,t:'all',gun:1,d:'掃射全體敵人'},
+ '手當':{w:'ryo',lv:1,mp:3,t:'ally',heal:40,d:'治療一名同伴'},'月琴之音':{w:'ryo',lv:8,mp:7,t:'party',heal:30,d:'全員回復'},'起死回生':{w:'ryo',lv:12,mp:12,t:'dead',d:'救醒倒下同伴'},
+ '二刀亂舞':{w:'naka',lv:6,mp:4,t:'one',x:0.95,hits:2,d:'連砍兩刀'},'陸援隊突擊':{w:'naka',lv:13,mp:10,t:'all',x:1.2,d:'攻擊全體敵人'}};
+const FO={dog:{n:'野犬',hp:10,atk:8,def:1,spd:5,exp:2,g:3,lk:{beast:1,h:'#a07040'}},wolf:{n:'山狼',hp:18,atk:12,def:3,spd:9,exp:5,g:5,lk:{beast:1,h:'#7a7a84'}},
+ bandit:{n:'山賊',hp:26,atk:14,def:4,spd:5,exp:8,g:14,lk:{h:'#222',s:'#c89870',b:'#6a5a3a',k:'#4a3a2a'},sk:[['big',.2,'舉起大斧猛劈！']]},
+ hanri:{n:'藩吏',hp:34,atk:17,def:7,spd:6,exp:12,g:16,lk:{h:'#111',s:'#f0c090',b:'#3a4a6a',k:'#2a2a3a'}},
+ ronin:{n:'浪人',hp:46,atk:21,def:8,spd:8,exp:17,g:22,lk:{h:'#333',s:'#d8a878',b:'#4a4a44',k:'#3a3a34'},sk:[['big',.18,'拔刀斬！']]},
+ tori:{n:'捕吏',hp:52,atk:22,def:10,spd:7,exp:21,g:24,lk:{h:'#111',s:'#e8b888',b:'#2a2a2a',k:'#2a2a2a',a:'#4a3a20'},sw:0,sk:[['stun',.22,'拋出捕繩！']]},
+ joi:{n:'攘夷志士',hp:62,atk:26,def:11,spd:10,exp:28,g:30,lk:{h:'#111',s:'#d8a070',b:'#8a3a2a',k:'#3a2a20',w:'#fff'},sk:[['big',.2,'高喊「天誅」撲來！']]},
+ pirate:{n:'海賊',hp:72,atk:28,def:12,spd:9,exp:34,g:42,lk:{h:'#3a2a1a',s:'#c88a5a',b:'#3a5a7a',k:'#5a5a5a',a:'#8a1a1a'},sk:[['all',.15,'揮舞鐵鍊橫掃！']]},
+ shinsen:{n:'新選組隊士',hp:92,atk:32,def:16,spd:12,exp:50,g:46,lk:PAL.shin,sk:[['big',.22,'使出平突！']]},
+ mimawari:{n:'見廻組',hp:102,atk:34,def:18,spd:11,exp:58,g:52,lk:{h:'#111',s:'#f0c090',b:'#22222e',k:'#22222e',a:'#22222e'},sk:[['big',.2,'居合一閃！']]},
+ hohei:{n:'幕府步兵',hp:112,atk:33,def:20,spd:10,exp:64,g:56,lk:{h:'#111',s:'#e8b888',b:'#1a2a4a',k:'#1a2a4a',a:'#1a1a2a'},sw:0,gun:1,sk:[['all',.25,'一齊射擊！']]},
+ otte:{n:'土佐藩追手頭',hp:95,atk:15,def:6,spd:6,exp:40,g:60,boss:1,lk:{h:'#111',s:'#f0c090',b:'#2a3a5a',k:'#1a1a2a',a:'#2a2a2a'},sk:[['big',.25,'「脫藩者，就地正法！」']]},
+ torigashira:{n:'伏見奉行所捕方頭',hp:210,atk:24,def:10,spd:8,exp:130,g:150,boss:1,lk:{h:'#111',s:'#e8b888',b:'#4a2a1a',k:'#2a1a10',a:'#6a5020'},sw:0,sk:[['stun',.25,'十手一揮，捕繩纏身！'],['all',.15,'「團團圍住！」捕方一擁而上！']]},
+ kokura:{n:'小倉口幕府軍隊長',hp:330,atk:30,def:14,spd:9,exp:240,g:260,boss:1,lk:{h:'#111',s:'#f0c090',b:'#2a2a4a',k:'#2a2a4a',a:'#6a1a1a'},sk:[['all',.25,'「大炮，放！」砲彈落下！'],['big',.2,'揮動采配猛攻！']]},
+ hijikata:{n:'新選組副長',hp:520,atk:48,def:20,spd:16,exp:520,g:400,boss:1,lk:{h:'#0a0a0a',s:'#f0c49a',b:'#6a9ad0',k:'#1a1a1a',w:'#fff'},sk:[['big',.28,'「局中法度，不容退後！」'],['stun',.12,'鬼氣逼人，動彈不得！']]},
+ sasaki:{n:'見廻組刺客',hp:560,atk:52,def:22,spd:18,exp:0,g:0,boss:1,lk:{h:'#0a0a0a',s:'#e8c098',b:'#111118',k:'#111118',a:'#111118'},sk:[['big',.3,'「坂本先生，好久不見。」刀光一閃！'],['all',.15,'刺客們同時殺入！']]}};
+const FIMG={};function fimg(k){return FIMG[k]||(FIMG[k]=dFoe(Object.assign({sw:FO[k].sw,gun:FO[k].gun},FO[k].lk)))}
+const ENC=[['dog','dog','wolf'],['wolf','bandit','hanri','bandit'],['hanri','ronin','tori','bandit'],['ronin','tori','joi','pirate'],['joi','pirate','shinsen','ronin'],['shinsen','mimawari','pirate','joi'],['shinsen','mimawari','hohei'],['mimawari','hohei','shinsen'],['mimawari','hohei','shinsen']];
+// ===== 城鎮 =====
+const TOWNS=[
+ {id:'kochi',n:'高知',x:27,y:26,ic:'castle',roof:'#4a4a5a',inn:6,wp:['打刀','稽古胴','薙刀'],sg:['藩','酒','寺']},
+ {id:'yusu',n:'檮原',x:21,y:24,ic:'vil',roof:'#8a7040',inn:4,wp:['打刀','稽古胴'],sg:['那','茶','社']},
+ {id:'shimo',n:'下關',x:11,y:14,ic:'town',roof:'#5a3a3a',inn:14,wp:['備前長船','鎖帷子','打掛','薙刀'],sg:['奇','白','砲']},
+ {id:'naga',n:'長崎',x:4,y:24,ic:'town',roof:'#8a3a2a',inn:18,wp:['小型洋銃','西洋外套','羽織袴'],sg:['洋','社','唐']},
+ {id:'kago',n:'鹿兒島',x:9,y:32,ic:'castle',roof:'#3a3a44',inn:16,wp:['胴田貫','陣羽織','羽織袴'],sg:['藩','大','湯']},
+ {id:'osaka',n:'大坂',x:34,y:17,ic:'castle',roof:'#3a3a48',inn:12,wp:['備前長船','鎖帷子','打掛','羽織袴'],sg:['商','米','船']},
+ {id:'fushimi',n:'伏見',x:36,y:13,ic:'town',roof:'#4a3a30',inn:10,wp:['備前長船','鎖帷子','打掛'],sg:['奉','酒','薩']},
+ {id:'kyoto',n:'京都',x:37,y:10,ic:'castle',roof:'#2a2a38',inn:20,wp:['陸奧守吉行','長曾禰虎徹','陣羽織','西洋外套'],sg:['條','近','薩']},
+ {id:'edo',n:'江戶',x:55,y:11,ic:'castle',roof:'#34343e',inn:15,wp:['備前長船','鎖帷子','打掛','羽織袴','小型洋銃'],sg:['勝','千','城']}];
+const TID={};TOWNS.forEach((t,i)=>{TID[t.id]=t;t.i=i});
+const TMAP=["######################","#T..rrrrr..rrrrr...TT#","#...wwdww..wwdww....T#","#.....,......,.......#","#..,,,,,,,,,,,,,,,,..#","#..,......,.......,..#","#.rrrrr...,...rrrrr..#","#.wwdww...,...wwdww..#","#....,....,.....,....#","#T...,,,,,,,,,,,,....#","#T........,.....rrrr.#","#..rrrr...,.....wdww.#","#..wdww...,......,...#","#TT..,....,.....TT..T#","#....,,,,,,,,,,,.....#","##########,,##########"];
+const SLOT={inn:[6,3],shop:[13,3],wpn:[4,8],D:[16,8],F:[17,12],E:[4,13],p1:[10,6],p2:[8,10],p3:[14,5],p4:[19,4],p5:[12,12]};
+const SIGN=[['宿',6.5,1.5],['道',13.5,1.5],['武',4.5,6.5],[0,16.5,6.5],[2,5,11.5],[1,18,10.5]];
+// ===== 世界地圖 =====
+const MWW=60,MWH=40;let WM=[];
+function inPoly(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function line4(a,b,f){let[x,y]=a;f(x,y);while(x!==b[0]||y!==b[1]){if(Math.abs(b[0]-x)>=Math.abs(b[1]-y))x+=Math.sign(b[0]-x);else y+=Math.sign(b[1]-y);f(x,y)}}
+const LAND=[[[9,13],[12,10],[18,8],[24,7],[30,6],[36,5],[42,5],[48,6],[54,7],[58,9],[58,14],[52,16],[46,17],[42,18],[38,20],[35,21],[33,18],[30,18],[26,18],[22,18],[17,18],[12,17],[9,15]],
+ [[16,22],[20,21],[26,21],[32,21],[34,23],[32,27],[28,29],[24,27],[20,27],[17,25],[15,23]],[[8,18],[12,18],[14,21],[14,26],[13,31],[10,34],[7,33],[6,29],[3,27],[2,24],[4,21],[6,19]]];
+const ROADS=[[[27,26],[21,24]],[[21,24],[17,22]],[[17,17],[11,14]],[[17,17],[24,16],[30,16],[34,17],[36,13],[37,10],[44,10],[50,11],[55,11]],[[11,14],[11,16]],[[11,18],[8,21],[4,24]],[[8,21],[10,27],[9,32]]];
+function genWorld(){WM=[];for(let y=0;y<MWH;y++){const r=[];for(let x=0;x<MWW;x++){let t='~';if(LAND.some(p=>inPoly(p,x+.5,y+.5))){const n=(hh(x,y)+hh(x>>1,y>>1,1)+hh(x>>2,y>>2,2))/3;t=n>.6?'^':n>.5?'f':'.'}r.push(t)}WM.push(r)}
+ for(let y=20;y<=28;y++)if(WM[y][19]!=='~')WM[y][19]='^';
+ ROADS.forEach((rd,ri)=>{for(let i=0;i<rd.length-1;i++)line4(rd[i],rd[i+1],(x,y)=>{WM[y][x]=(ri===1&&x===19)?'H':'='})});
+ for(let y=18;y<=21;y++)WM[y][17]='-';WM[17][11]='-';
+ TOWNS.forEach((t,i)=>{for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=t.x+dx,y=t.y+dy;if(x!==19&&WM[y][x]==='^')WM[y][x]='.'}WM[t.y][t.x]=String.fromCharCode(65+i)})}
+// ===== 狀態 =====
+let G=null,MV=null,OVER=null;
+function newGame(){G={ch:0,F:{},gold:30,P:[newMem('ryoma')],inv:{'握飯':3},bag:[],home:'kochi',loc:'kochi',x:10,y:12,dir:0,cool:0,trail:[],vis:{kochi:1},steps:0}}
+const DX=[0,0,-1,1],DY=[1,-1,0,0],DK={d:0,u:1,l:2,r:3};
+const town=()=>G.loc==='world'?null:TID[G.loc];
+function save(){localStorage.setItem('bmk_rpg',JSON.stringify(G))}
+function addItem(k,n=1){G.inv[k]=(G.inv[k]||0)+n;if(G.inv[k]<=0)delete G.inv[k]}
+const atkOf=m=>m.atk+EQ[m.wp].v,defOf=m=>m.def+EQ[m.ar].v,alive=()=>G.P.filter(m=>m.hp>0);
+function healAll(){G.P.forEach(m=>{m.hp=m.mhp;m.mp=m.mmp;m.stun=0})}
+function join(id){const m=newMem(id,Math.max(1,G.P[0].lv-(id==='ryo'?1:0)));G.P.push(m);return m}
+// ===== 地圖判定 =====
+function tileAt(x,y){if(G.loc==='world')return(WM[y]&&WM[y][x])||'~';return(TMAP[y]&&TMAP[y][x])||'X'}
+function npcAt(x,y){return(town()?NPCL:[]).find(n=>n.x===x&&n.y===y)}
+function walk(x,y){const c=tileAt(x,y);if(G.loc==='world')return '.f=-'.includes(c)||(c>='A'&&c<='I')||(c==='H'&&G.F.path);return(c==='.'||c===',')&&!npcAt(x,y)}
+let NPCL=[];
+function enterTown(id){G.loc=id;G.x=10;G.y=14;G.dir=1;G.trail=[];G.vis[id]=1;NPCL=buildNpcs(id)}
+function toWorld(){const t=town();G.loc='world';G.x=t.x;G.y=t.y;G.dir=0;G.trail=[];G.cool=3}
+function refreshNpcs(){if(town())NPCL=buildNpcs(G.loc)}
+// ===== 移動 =====
+function fieldUpdate(){if(MV){MV.t+=4;if(MV.t>=32){MV=null;arrive()}return}
+ if(busy||handler||SCN!=='field')return;for(const k of['u','d','l','r'])if(held[k]){tryMove(DK[k]);break}}
+function tryMove(d){G.dir=d;const nx=G.x+DX[d],ny=G.y+DY[d];if(!walk(nx,ny))return;
+ G.trail.unshift([G.x,G.y,d]);G.trail.length=Math.min(G.trail.length,4);G.x=nx;G.y=ny;MV={d,t:0}}
+function arrive(){const c=tileAt(G.x,G.y);G.steps++;
+ if(G.loc!=='world'){if(G.y>=15)run(async()=>fade(async()=>toWorld()));return}
+ if(c>='A'&&c<='I'){const t=TOWNS[c.charCodeAt(0)-65];run(async()=>{await fade(async()=>enterTown(t.id));await STORY.enter(t.id)});return}
+ if(c==='H'&&!G.F.otte){run(STORY.pass);return}
+ if(G.cool>0){G.cool--;return}
+ const r={'.':1/24,f:1/13,'=':1/50}[c]||0;if(!window.NOENC&&Math.random()<r)run(async()=>{const tb=ENC[Math.min(G.ch,8)],n=Math.min(G.ch<=1?R(1,2):R(1,3),G.P.length+1),ks=[];for(let i=0;i<n;i++)ks.push(rnd(tb));await battle(ks,{bg:c==='f'?'forest':G.ch>=6?'war':'plain'})})}
+function fieldKey(k){if(k==='b')return run(fieldMenu);
+ const n=npcAt(G.x+DX[G.dir],G.y+DY[G.dir]);if(n)run(async()=>{n.dir=[1,0,3,2][G.dir];if(typeof n.t==='function')await n.t(n);else await say(n.t)})}
+// ===== 繪製場景 =====
+function drawField(){const tw=town();let ox=G.x*32-240,oy=G.y*32-208;if(MV){const p=MV.t-32;ox+=DX[MV.d]*p;oy+=DY[MV.d]*p}
+ X.fillStyle='#000';X.fillRect(0,0,W,H);const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
+ for(let ty=ty0;ty<ty0+15;ty++)for(let tx=tx0;tx<tx0+17;tx++){const c=tileAt(tx,ty);let im;
+  if(tw){im=c==='X'?null:c==='.'?TL.d0:c==='r'?roofT(tw.roof):c==='d'?TL.dd:TL[c]}
+  else im=c==='~'?TL['~'+((T>>5)&1)]:c==='H'?TL[G.F.path?'=':'^']:(c>='A'&&c<='I')?TL[TOWNS[c.charCodeAt(0)-65].ic]:TL[c];
+  if(im)X.drawImage(im,tx*32-ox,ty*32-oy,32,32)}
+ const wf=(T>>4)&1;
+ if(tw){SIGN.forEach(([s,sx,sy])=>{const ch=typeof s==='number'?tw.sg[s]:s;const x=sx*32-ox,y=sy*32-oy;X.fillStyle='#f4ead0';X.fillRect(x-13,y-13,26,26);X.strokeStyle='#3a2410';X.lineWidth=2;X.strokeRect(x-13,y-13,26,26);txt(ch,x,y-10,'#3a2410',18,'center')});
+  for(const n of NPCL)X.drawImage(spr(n.s)[(n.dir||0)*2+wf],n.x*32-ox,n.y*32-oy,32,32)}
+ else{TOWNS.forEach(t=>{if(!G.vis[t.id]&&!(goal().to===t.id))return;const x=t.x*32-ox+16,y=t.y*32-oy-14;X.font='12px '+FONT;const w=X.measureText(t.n).width+6;X.fillStyle='rgba(0,0,0,.6)';X.fillRect(x-w/2,y-2,w,15);txt(t.n,x,y,'#fff',12,'center')});
+  const g=goal();if(g.to&&T%40<26){const t=TID[g.to];txt('▼',t.x*32-ox+16,t.y*32-oy-34,'#ffd040',18,'center')}}
+ for(let i=G.P.length-1;i>=1;i--){const to=G.trail[i-1];if(!to)continue;const fr=G.trail[i];let x=to[0],y=to[1];if(MV&&fr){const p=MV.t/32;x=fr[0]+(to[0]-fr[0])*p;y=fr[1]+(to[1]-fr[1])*p}
+  X.drawImage(spr(G.P[i].id)[(fr?fr[2]:to[2])*2+wf],x*32-ox,y*32-oy,32,32)}
+ X.drawImage(spr('ryoma')[G.dir*2+(MV?((MV.t>>3)&1):wf)],240,208,32,32);
+ if(!busy&&!MENUS.length){box(8,8,tw?120:150,44);txt(tw?tw.n:'日本・'+ERA(),24,22,'#fff',16)}}
+const ERA=()=>['文久二年','文久三年','元治元年','慶應元年','慶應二年','慶應二年','慶應三年','慶應三年','慶應三年'][Math.min(G.ch,8)];
+// ===== 選單 =====
+function statusDraw(){box(16,16,480,60+G.P.length*112);txt('所持金 '+G.gold+' 兩',40,32,'#ffd86a');
+ G.P.forEach((m,i)=>{const y=64+i*112;X.drawImage(spr(m.id)[0],40,y,48,48);txt(m.n+'  Lv '+m.lv,100,y,'#fff',18);
+  txt('HP '+m.hp+'/'+m.mhp+'  MP '+m.mp+'/'+m.mmp,100,y+26);txt('攻 '+atkOf(m)+'  防 '+defOf(m)+'  速 '+m.spd+'  下一級 '+(need(m.lv)-m.exp),100,y+50,'#ccc',14);txt('武：'+m.wp+'　具：'+m.ar,100,y+72,'#ccc',14)})}
+async function pickMem(title,f=()=>true){const L=G.P.filter(f);if(!L.length)return null;const i=await ask(L.map(m=>m.n+' '+m.hp+'/'+m.mhp),{title,cancel:1,x:280,w:216});return i<0?null:L[i]}
+async function useItem(k,m,inBattle){const it=IT[k];if(it.esc)return say('現在用不到。');
+ if(it.rev){if(m.hp>0)return say(m.n+'並沒有倒下。');m.hp=Math.ceil(m.mhp/2)}else if(m.hp<=0)return say(m.n+'已經倒下了……');
+ if(it.h)m.hp=Math.min(m.mhp,m.hp+it.h);if(it.m)m.mp=Math.min(m.mmp,m.mp+it.m);addItem(k,-1);await say(m.n+'使用了'+k+'。'+(it.rev?m.n+'醒過來了！':''))}
+async function fieldMenu(){for(;;){const op=['狀態','道具','裝備','招式','目標','存檔'];if(G.F.shachu)op.push('海路');
+ const c=await ask(op,{x:352,y:16,w:144,cancel:1});if(c<0)return;const o=op[c];
+ if(o==='狀態'){OVER=statusDraw;await waitKey();OVER=null}
+ else if(o==='道具'){const ks=Object.keys(G.inv);if(!ks.length){await say('什麼道具都沒有。');continue}const i=await ask(ks.map(k=>k+' ×'+G.inv[k]),{title:'道具',cancel:1,x:200,w:240});if(i<0)continue;await say(IT[ks[i]].d,{keep:1});const m=await pickMem('對誰使用？');MW=null;if(m)await useItem(ks[i],m)}
+ else if(o==='裝備')await equipMenu();
+ else if(o==='招式'){const m=await pickMem('誰的招式？');if(!m)continue;const L=skillsOf(m);if(!L.length){await say(m.n+'還沒有學會招式。');continue}
+  const i=await ask(L.map(s=>s+' '+SK[s].mp),{title:m.n,cancel:1,x:200,w:240});if(i<0)continue;const s=SK[L[i]];
+  if(!s.heal&&s.t!=='dead'){await say(s.d);continue}if(m.mp<s.mp){await say('MP不足。');continue}
+  if(s.t==='party'){m.mp-=s.mp;G.P.forEach(p=>{if(p.hp>0)p.hp=Math.min(p.mhp,p.hp+s.heal+m.lv*2)});await say('月琴的聲音響起，大家恢復了元氣。')}
+  else{const t=await pickMem('對誰？');if(!t)continue;if(s.t==='dead'?t.hp>0:t.hp<=0){await say('沒有效果。');continue}m.mp-=s.mp;t.hp=s.t==='dead'?t.mhp>>1:Math.min(t.mhp,t.hp+s.heal+m.lv*3);await say(t.n+'恢復了！')}}
+ else if(o==='目標')await say('【'+ERA()+'】\n'+goal().t);
+ else if(o==='存檔'){save();await say('已記錄在冒險之書中。')}
+ else if(o==='海路'){const L=TOWNS.filter(t=>G.vis[t.id]&&t.id!==G.loc);const i=await ask(L.map(t=>t.n),{title:'龜山社中之船',cancel:1,x:300,w:180});if(i<0)continue;await fade(async()=>enterTown(L[i].id));await say('搭乘社中的船，抵達了'+L[i].n+'。');return}}}
+const skillsOf=m=>Object.keys(SK).filter(k=>{const s=SK[k];return s.w===m.id&&m.lv>=(s.lv||1)&&(!s.f||G.F[s.f])});
+async function equipMenu(){const m=await pickMem('誰要換裝備？');if(!m)return;const L=G.bag.filter(k=>EQ[k].w.includes(m.id));if(!L.length)return say('沒有'+m.n+'能用的裝備。');
+ const i=await ask(L.map(k=>k+(EQ[k].t==='w'?' 攻':' 防')+EQ[k].v),{title:m.n,cancel:1,x:220,w:270});if(i<0)return;const k=L[i],slot=EQ[k].t==='w'?'wp':'ar';
+ G.bag.splice(G.bag.indexOf(k),1);G.bag.push(m[slot]);m[slot]=k;await say(m.n+'裝備了'+k+'。')}
+// ===== 設施 =====
+async function inn(t,price){price=price||t.inn*G.P.length;await say('旅籠：「歡迎光臨。住一晚 '+price+' 兩，要住嗎？」',{keep:1});const c=await ask(['住宿','不用了'],{x:352});MW=null;if(c!==0)return say('旅籠：「慢走。」');
+ if(G.gold<price)return say('旅籠：「……錢好像不夠呢。」');G.gold-=price;await fade(async()=>{healAll();G.home=t.id;save()});await say('旅籠：「昨晚睡得好嗎？路上小心。」\n（全員回復，並已記錄冒險）')}
+async function itemShop(){const ks=Object.keys(IT).filter(k=>k!=='氣付藥'||G.ch>=2);for(;;){const i=await ask(ks.map(k=>k+' '+IT[k].p+'兩'),{title:'道具屋 '+G.gold+'兩',cancel:1,x:240,w:250});if(i<0)return say('道具屋：「謝謝惠顧！」');
+ const k=ks[i];if(G.gold<IT[k].p){await say('錢不夠喔。');continue}G.gold-=IT[k].p;addItem(k);await say('買了'+k+'。（持有'+G.inv[k]+'）')}}
+async function wpnShop(t){for(;;){const c=await ask(['買','賣','離開'],{title:'武具屋',x:352,cancel:1});if(c<0||c===2)return say('武具屋：「刀是武士的魂啊。」');
+ if(c===0){const i=await ask(t.wp.map(k=>k+' '+EQ[k].p+'兩'),{title:G.gold+'兩',cancel:1,x:200,w:290});if(i<0)continue;const k=t.wp[i],e=EQ[k];
+  if(G.gold<e.p){await say('錢不夠喔。');continue}G.gold-=e.p;G.bag.push(k);const who=G.P.filter(m=>e.w.includes(m.id));
+  await say('買下了'+k+'。'+(e.t==='w'?'攻擊':'防禦')+'+'+e.v+'\n可裝備：'+(who.map(m=>m.n).join('、')||'目前無人'),{keep:1});if(!who.length){MW=null;continue}
+  const j=await ask(who.map(m=>m.n+'（現'+(e.t==='w'?m.wp:m.ar)+'）').concat(['先放著']),{x:240,w:250});MW=null;if(j>=0&&j<who.length){const m=who[j],s=e.t==='w'?'wp':'ar';G.bag.splice(G.bag.lastIndexOf(k),1);G.bag.push(m[s]);m[s]=k;await say(m.n+'裝備了'+k+'！')}}
+ else{const L=G.bag.filter(k=>EQ[k].p);if(!L.length){await say('沒有可以賣的東西。');continue}const i=await ask(L.map(k=>k+' '+(EQ[k].p>>1)+'兩'),{title:'賣出',cancel:1,x:220,w:270});if(i<0)continue;G.gold+=EQ[L[i]].p>>1;G.bag.splice(G.bag.indexOf(L[i]),1);await say('賣掉了'+L[i]+'。')}}}
+// ===== 戰鬥 =====
+let B=null;const bs=t=>say(t,{auto:40});
+const dmg=(a,d)=>Math.max(1,Math.round(a*(.85+Math.random()*.3)-d*.5));
+async function pickFoe(){const L=B.foes.filter(f=>f.hp>0);if(L.length===1)return L[0];const i=await ask(L.map(f=>f.n),{x:170,y:300,w:220,cancel:1,title:'對象'});return i<0?null:L[i]}
+async function pickAlly(f){const L=G.P.filter(f);if(!L.length)return null;const i=await ask(L.map(m=>m.n+' '+m.hp+'/'+m.mhp),{x:170,y:300,w:240,cancel:1,title:'對誰'});return i<0?null:L[i]}
+async function command(m,canBack){for(;;){B.cmd=1;const c=await ask(['攻擊','招式','道具','防禦','逃走'],{x:16,y:300,w:150,title:m.n,cancel:canBack});B.cmd=0;
+ if(c<0)return 'back';
+ if(c===0){const t=await pickFoe();if(t)return{t:'atk',m,f:t};continue}
+ if(c===1){const L=skillsOf(m);if(!L.length){await say(m.n+'還沒有學會招式。');continue}
+  const i=await ask(L.map(s=>s+' '+SK[s].mp),{x:170,y:300,w:240,cancel:1,title:'MP '+m.mp});if(i<0)continue;const s=SK[L[i]];if(m.mp<s.mp){await say('MP不足！');continue}
+  let tg=null;if(s.t==='one'){tg=await pickFoe();if(!tg)continue}else if(s.t==='ally'){tg=await pickAlly(x=>x.hp>0);if(!tg)continue}else if(s.t==='dead'){tg=await pickAlly(x=>x.hp<=0);if(!tg){await say('沒有倒下的同伴。');continue}}
+  return{t:'sk',m,s:L[i],tg}}
+ if(c===2){const ks=Object.keys(G.inv);if(!ks.length){await say('沒有道具。');continue}const i=await ask(ks.map(k=>k+' ×'+G.inv[k]),{x:170,y:300,w:240,cancel:1});if(i<0)continue;
+  const k=ks[i];let tg=null;if(!IT[k].esc){tg=await pickAlly(()=>true);if(!tg)continue}return{t:'it',m,k,tg}}
+ if(c===3){m.guard=1;return{t:'def',m}}
+ return{t:'run',m}}}
+async function hitFoe(f,v,m){f.hp-=v;f.fl=16;SE.hit();await bs(f.n+'受到 '+v+' 點傷害！');if(f.hp<=0){f.hp=0;f.die=1;await bs('打倒了'+f.n+'！')}}
+async function hitMem(m,v){if(m.guard)v=Math.max(1,v>>1);m.hp=Math.max(0,m.hp-v);B.shake=12;SE.dmg();await bs(m.n+'受到 '+v+' 點傷害！');if(m.hp<=0)await bs(m.n+'倒下了……')}
+async function doAct(a){const m=a.m;if(m.hp<=0)return;const live=()=>B.foes.filter(f=>f.hp>0);
+ if(a.t==='atk'){let f=a.f.hp>0?a.f:live()[0];if(!f)return;await bs(m.n+'的攻擊！');if(Math.random()<1/16){await bs('會心一擊！');await hitFoe(f,Math.round(atkOf(m)*1.5*(.9+Math.random()*.2)),m)}else await hitFoe(f,dmg(atkOf(m),f.def),m)}
+ else if(a.t==='sk'){const s=SK[a.s];if(m.mp<s.mp)return bs(m.n+'的MP不足……');m.mp-=s.mp;await bs(m.n+'使出「'+a.s+'」！');
+  const pw=f=>s.gun?Math.round((30+m.lv*3)*(s.t==='all'?.75:1)*(.9+Math.random()*.2)):dmg(atkOf(m)*s.x,f.def);
+  if(s.t==='one'){let f=a.tg.hp>0?a.tg:live()[0];for(let h=0;h<(s.hits||1)&&f&&f.hp>0;h++)await hitFoe(f,pw(f),m)}
+  else if(s.t==='all'){for(const f of live())await hitFoe(f,pw(f),m)}
+  else if(s.t==='ally'){if(a.tg.hp<=0)return bs('但是沒有效果……');const v=s.heal+m.lv*3;a.tg.hp=Math.min(a.tg.mhp,a.tg.hp+v);SE.heal();await bs(a.tg.n+'回復了 '+v+' 點HP！')}
+  else if(s.t==='party'){const v=s.heal+m.lv*2;G.P.forEach(p=>{if(p.hp>0)p.hp=Math.min(p.mhp,p.hp+v)});SE.heal();await bs('月琴聲中，全員回復了 '+v+' 點HP！')}
+  else if(s.t==='dead'){if(a.tg.hp>0)return bs('但是沒有效果……');a.tg.hp=a.tg.mhp>>1;SE.heal();await bs(a.tg.n+'甦醒了！')}}
+ else if(a.t==='it'){if(!G.inv[a.k])return;if(IT[a.k].esc){addItem(a.k,-1);if(B.boss)return bs('煙霧散去，敵人仍緊盯不放！');await bs(m.n+'丟出煙玉，趁亂逃走了！');B.res='run';return}await useItem(a.k,a.tg,1)}
+ else if(a.t==='def')await bs(m.n+'擺好架勢防禦。')}
+async function foeAct(f){if(f.hp<=0)return;const al=alive();if(!al.length)return;const t=rnd(al);
+ const s=f.sk.find(s=>Math.random()<s[1]);
+ if(s){await bs(f.n+'：'+s[2]);if(s[0]==='stun'){if(t.guard)return bs(t.n+'及時閃開了！');t.stun=1;SE.dmg();return bs(t.n+'被纏住，下回合無法行動！')}
+  if(s[0]==='big')return hitMem(t,dmg(f.atk*1.6,defOf(t)));for(const m of alive())await hitMem(m,dmg(f.atk*.7,defOf(m)));return}
+ await bs(f.n+'的攻擊！');await hitMem(t,dmg(f.atk,defOf(t)))}
+async function battle(keys,o={}){if(window.DBGWIN)return window.DBGLOSE?'lose':'win';const prev=SCN;SCN='battle';MW=null;
+ const foes=keys.map(k=>{const f=FO[k];return{k,n:f.n,hp:f.hp,mhp:f.hp,atk:f.atk,def:f.def,spd:f.spd,exp:f.exp,g:f.g,boss:f.boss,sk:f.sk||[],img:fimg(k),fl:0,a:1}});
+ const cnt={},ix={};foes.forEach(f=>cnt[f.n]=(cnt[f.n]||0)+1);foes.forEach(f=>{if(cnt[f.n]>1){ix[f.n]=ix[f.n]||0;f.n+='ＡＢＣ'[ix[f.n]++]}});
+ B={foes,bg:o.bg||'plain',shake:0,boss:foes.some(f=>f.boss)||o.story,res:null};G.P.forEach(m=>{m.stun=0;m.guard=0});
+ if(o.intro)await say(o.intro);await bs(foes.length>1?FO[keys[0]].n+'等 '+foes.length+' 名敵人出現了！':foes[0].n+'出現了！');
+ while(!B.res){let acts=[],skipP=false;const ms=alive();
+  for(let i=0;i<ms.length;i++){const m=ms[i];m.guard=0;if(m.stun)continue;const a=await command(m,i>0);
+   if(a==='back'){i=Math.max(-1,i-2);continue}
+   if(a.t==='run'){if(B.boss){await say('無法逃走！');i--;continue}if(Math.random()<.65){await bs('一行人逃走了。');B.res='run';break}await bs('被包圍了，逃不掉！');skipP=true;acts=[];break}
+   acts.push(a)}
+  if(B.res)break;
+  const order=(skipP?[]:acts.map(a=>({s:a.m.spd+R(0,a.m.spd>>1),a}))).concat(B.foes.filter(f=>f.hp>0).map(f=>({s:f.spd+R(0,f.spd>>1),f}))).sort((x,y)=>y.s-x.s);
+  for(const it of order){if(B.res)break;if(it.a){const st=it.a.m.stun;await doAct(it.a)}else await foeAct(it.f);
+   if(B.foes.every(f=>f.hp<=0))B.res='win';else if(!alive().length)B.res='lose'}
+  G.P.forEach(m=>{if(m.stun&&!acts.some(a=>a.m===m))m.stun=0})}
+ const res=B.res;
+ if(res==='win'){const ex=foes.reduce((a,f)=>a+f.exp,0),gd=foes.reduce((a,f)=>a+f.g,0);G.gold+=gd;await say('打倒了所有敵人！\n獲得經驗值 '+ex+'，'+gd+' 兩。');
+  for(const m of alive()){m.exp+=ex;while(m.exp>=need(m.lv)){const old=skillsOf(m);const d=lvUp(m);SE.lv();await say(m.n+'升到了 Lv '+m.lv+'！\nHP+'+d[0]+' MP+'+d[1]+' 攻+'+d[2]+' 防+'+d[3]+' 速+'+d[4]);for(const s of skillsOf(m))if(!old.includes(s))await say(m.n+'領悟了「'+s+'」！')}}}
+ else if(res==='lose'&&o.story!=='end'){await say('龍馬一行全滅了……');await fade(async()=>{G.gold=G.gold>>1;healAll();SCN=prev;B=null;enterTown(G.home)});await say('在'+TID[G.home].n+'的旅籠醒了過來。\n（所持金減半）');return 'lose'}
+ MW=null;SCN=prev;B=null;return res}
+function drawBattle(){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();if(B.shake>0){X.translate((B.shake--%4<2?5:-5),0)}
+ X.drawImage(bbg(B.bg),0,104,512,190);X.strokeStyle='#fff';X.lineWidth=2;X.strokeRect(1,104,510,190);
+ const L=B.foes.filter(f=>f.a>0),tot=L.reduce((a,f)=>a+(f.boss?128:96)+8,0);let x=256-tot/2;
+ for(const f of L){const s=f.boss?128:96;if(f.die)f.a-=.05;if(f.fl>0)f.fl--;if(!(f.fl%4>=2)){X.globalAlpha=Math.max(0,f.a);X.drawImage(f.img,x+4,286-s,s,s);X.globalAlpha=1}x+=s+8}
+ X.restore();G.P.forEach((m,i)=>{const x=8+i*168;box(x,4,160,96);const c=m.hp<=0?'#888':m.hp<m.mhp/4?'#ff8060':'#fff';txt(m.n+(m.stun?' 縛':''),x+18,18,c,16);txt('H '+m.hp,x+18,42,c);txt('M '+m.mp,x+18,64,c);txt('Lv'+m.lv,x+96,42,'#ccc',14)});
+ if(B.cmd){box(170,300,326,136);const c={};B.foes.filter(f=>f.hp>0).forEach(f=>{const n=FO[f.k].n;c[n]=(c[n]||0)+1});Object.entries(c).forEach(([n,k],i)=>txt(n+'　— '+k,196,322+i*30))}}
 // ===== 論戰 =====
-function debateStart(id){const c=C(id),me=ME();
- if(c.rank==3&&!(me.fame>=60||c.fr>=55||G.letters[c.d]))return show(`<h2>${c.n}</h2><p>門前侍衛冷冷擋下：「無名之輩，豈能面見${rankName(c)}？」</p><p>需要：名聲60以上、或交情55以上、或持有${c.d}介紹狀（向該藩同志請託）。</p>`);
- if(G.ap<2)return toast('行動力不足（論戰需2）');
- show(`<h2>與${c.n}論戰——選擇話題</h2><p>選對對方關心的話題，開局心意大幅提升；選錯則會被冷淡以對。${c.known?`<br>（已探知：對方關心「${CON_NAME[c.con]}」）`:'<br>（尚未探聽，只能憑直覺）'}</p>
- <button class=choice onclick="debateGo(${id},'義')">▶ 大義名分 —— 談尊王、忠義、武士之道</button>
- <button class=choice onclick="debateGo(${id},'利')">▶ 實利得失 —— 談富國、貿易、藩的存續</button>
- <button class=choice onclick="debateGo(${id},'勢')">▶ 天下時勢 —— 談列強威脅、時代潮流</button>`)}
-function debateGo(id,topic){const c=C(id);if(!useAP(2))return;c.talked=G.t;
- let g=40+(c.fr-30)/3+(topic==c.con?15:-8)-Math.max(0,-c.ideo*G.s)/6-(c.rank==3?8:0);
- G.db={id,g:clamp(g,10,80),round:1,max:6,hand:[],last:[],msg:[topic==c.con?`${c.n}眼睛一亮：「此事正合我意，願聞其詳。」`:`${c.n}興致缺缺地喝了口茶……`]};
- fillHand();oppPlan();renderDebate()}
-function rndCard(){const r=Math.random();if(r<.1)return{t:'看破'};if(r<.18)return{t:'沉著'};return{t:['理','情','勢'][R(0,2)],s:R(1,3)}}
-function fillHand(){while(G.db.hand.length<5)G.db.hand.push(rndCard())}
-function oppPlan(){const d=G.db,c=C(d.id),me=ME(),w={理:1,情:1,勢:1};w[c.pref]+=2;
- const L=d.last;if(L.length>=2&&L[L.length-1]==L[L.length-2]){const k=Object.keys(BEAT).find(k=>BEAT[k]==L[L.length-1]);w[k]+=3;if(Math.random()<.6)d.msg.push(`<i>${c.n}似乎看穿了你的套路……</i>`)}
- let r=Math.random()*(w.理+w.情+w.勢),t='理';for(const k in w){if((r-=w[k])<0){t=k;break}}
- d.next={t,s:R(1,3)};d.acc=clamp(.55+(me.int-c.int)/150+(c.known?.15:0),.3,.92);
- d.hint=Math.random()<d.acc?t:['理','情','勢'].filter(x=>x!=t)[R(0,1)];d.reveal=false}
-function pPow(k){const me=ME();return 6+k.s*5+me[STAT[k.t]]/8}
-function renderDebate(){const d=G.db,c=C(d.id);
- const H={理:'對方翻開典籍、整理衣冠——似要引經據典，據理力爭。',情:'對方眼眶微紅、語氣漸熱——似要動之以情。',勢:'對方冷笑一聲、指向窗外——似要以時局與權勢壓人。'};
- show(`<h2>論戰：${c.n} <small>第${Math.min(d.round,d.max)}/${d.max}回合</small></h2>
- <div class=vs><div>${portrait(ME(),72)}<br>${ME().n}</div><b>舌戰</b><div>${portrait(c,72)}<br>${c.n}</div></div>
- <div class=gauge><div style="width:${d.g}%"></div><span>${c.n}的心意 ${Math.round(d.g)} / 100</span></div>
- <div class=rule>理 剋 情　｜　情 剋 勢　｜　勢 剋 理　　（心意達100即說服，降至0則論戰失敗）</div>
- <div class=hint>${d.reveal?`👁 <b>看破！</b>對方必出「${d.next.t}」（力${'●'.repeat(d.next.s)}）`:`${H[d.hint]}<br><small>你的判讀把握：約${Math.round(d.acc*100)}%（受知略差距與是否探聽影響）</small>`}</div>
- <div class=hand>${d.hand.map((k,i)=>`<button class="card c-${k.t}" onclick="play(${i})">${k.t}${k.s?'<br>'+'●'.repeat(k.s):''}<small>${k.s?`以${STATN[k.t]}・威力${Math.round(pPow(k))}`:k.t=='看破'?'看穿對方出牌':'防守並穩住局面'}</small></button>`).join('')}</div>
- <div class=dlog>${d.msg.slice(-6).map(m=>`<p>${m}</p>`).join('')}</div>
- <p style="text-align:right"><button onclick="debateEnd('quit')">拂袖而去</button></p>`,true)}
-function play(i){const d=G.db,c=C(d.id),k=d.hand.splice(i,1)[0],o=d.next;
- if(k.t=='看破'){d.reveal=true;d.msg.push('你凝神觀察對方的一舉一動……');fillHand();return renderDebate()}
- const op=6+o.s*5+c[STAT[o.t]]/8;
- if(k.t=='沉著'){const x=Math.round(op*.4);d.g+=6-x;d.msg.push(`你沉住氣靜聽${c.n}以「${o.t}」發難，從容化解。（${6-x>=0?'+':''}${6-x}）`)}
- else{const pp=pPow(k);
-  if(BEAT[k.t]==o.t){const x=Math.round(pp*1.5);d.g+=x;d.msg.push(`你以「${k.t}」破其「${o.t}」，${c.n}一時語塞！<b class=good>(+${x})</b>`)}
-  else if(BEAT[o.t]==k.t){const x=Math.round(op*1.5);d.g-=x;d.msg.push(`${c.n}以「${o.t}」破你的「${k.t}」，你啞口無言。<b class=bad>(-${x})</b>`)}
-  else{const x=Math.round((pp-op)*1.2);d.g+=x;d.msg.push(`雙方皆以「${k.t}」相爭，${x>=0?'你略勝一籌':'對方略佔上風'}。(${x>=0?'+':''}${x})`)}}
- d.last.push(k.t);d.round++;d.g=clamp(d.g,0,100);
- if(d.g>=100)return debateEnd('win');if(d.g<=0)return debateEnd('lose');if(d.round>d.max)return debateEnd(d.g>=65?'part':'draw');
- fillHand();oppPlan();renderDebate()}
-function debateEnd(r){const c=C(G.db.id),me=ME();G.db=null;let t;
- if(r=='win'){toward(c,G.s,30+me.cha/5);c.fr=Math.min(100,c.fr+15);me.fame=Math.min(100,me.fame+(c.rank==3?8:4));
-  t=`${c.n}長嘆一聲：「閣下所言甚是……」立場轉為「${ideoLabel(c.ideo)}」。`;
-  if(c.rank==3)t+=`<br><b>${c.d}的藩論為之一變！</b>`;
-  if(c.ideo*G.s>=30&&!c.ally){c.ally=true;t+=`<br><b class=good>★ ${c.n}成為你的同志！</b>`}log(`說服${c.n}成功！`,'good')}
- else if(r=='part'){push(c,12);c.fr+=5;t=`${c.n}沉吟良久：「容我再想想。」立場略有鬆動。`;log(`與${c.n}論戰，略有成果。`)}
- else if(r=='draw'||r=='quit'){c.fr=Math.max(0,c.fr-3);t=`雙方各執一詞，不歡而散。`;log(`與${c.n}論戰無果。`)}
- else{c.fr=Math.max(0,c.fr-10);me.fame=Math.max(0,me.fame-2);t=`${c.n}拍案而起：「豎子不足與謀！」交情-10、名聲-2。`;if(c.ideo*G.s<-40){G.susp+=10;t+='<br>對方似乎向官府告發了你（嫌疑+10）。'}log(`論戰敗給${c.n}。`,'bad')}
- show(`<h2>論戰結束</h2><p>${t}</p>`)}
-
-// ===== 回合推進 =====
-function endTurn(){if(G.over)return;const me=ME();
- // 行動派 AI
- for(const a of G.chars){if(!a.alive||a.isP||!a.act)continue;
-  const side=a.ally?G.s:(Math.abs(a.ideo)>=50?Math.sign(a.ideo):0);if(!side)continue;
-  if(a.ally&&a.assign&&a.assign!=a.loc){a.loc=a.assign;log(`同志${a.n}抵達${a.loc}。`);continue}
-  if(!a.ally&&Math.random()<.22){const ns=adj(a.loc);a.loc=(Math.random()<.4&&ns.some(x=>x.to=='京都'))?'京都':ns[R(0,ns.length-1)].to;continue}
-  const ts=G.chars.filter(c=>c.alive&&!c.isP&&c!==a&&c.loc==a.loc&&c.ideo*side<70);
-  if(ts.length){const tg=ts[R(0,ts.length-1)];
-   if(Math.random()<.35+(a.cha+a.int-tg.int*1.3)/300){toward(tg,side,(5+R(0,8))*(tg.rank==3?.4:1));
-    if(a.ally)log(`同志${a.n}在${a.loc}遊說${tg.n}，有所進展。`,'good');else if(tg.ally||tg.rank==3)log(`敵方${a.n}在${a.loc}遊說${tg.n}。`,'bad')}}
-  if(!a.ally&&side==-G.s&&a.war>=85&&Math.random()<.06){const v=G.chars.find(c=>c.alive&&c.ally&&!c.isP&&c.loc==a.loc);
-   if(v&&v.war+R(0,40)<a.war+R(0,40)){v.alive=false;log(`噩耗：同志${v.n}在${v.loc}遭${a.n}襲殺！`,'bad')}}}
- for(const c of G.chars)if(c.ally&&c.alive&&c.ideo*G.s<10){c.ally=false;log(`${c.n}思想動搖，脫離同志行列。`,'bad')}
- // 收支
- const inc=5+(stance(me.d=='浪士'?me.loc:me.d)*G.s>0?8:2)+(fl('shachu')?12:0);G.money+=inc;
- G.susp=Math.max(0,G.susp-5);G.hp=Math.min(100,G.hp+(me.loc==me.d?20:10));
- G.t++;G.ap=4;
- for(const c of G.chars)if(c.alive&&!c.isP&&c.die===G.t){c.alive=false;log(`${c.n}離開了人世。`,'bad')}
- if(G.t>=END_T){finalEnding();return}
- events();checkStories();
- // 追殺
- if(!G.queue.some(q=>q.attack)){const hs=G.chars.filter(a=>a.alive&&!a.isP&&a.act&&a.ideo*G.s<=-50&&a.war>=75&&a.loc==me.loc);
-  if(hs.length&&Math.random()<(G.susp-25)/110){G.queue.push({attack:{n:hs[0].n,war:hs[0].war,int:hs[0].int,fr:hs[0].fr}})}}
- checkWin();saveGame();render()}
-
-function attackBox(a){const me=ME(),guard=G.chars.find(c=>c.alive&&c.ally&&!c.isP&&c.loc==me.loc&&c.war>=70);
- G.atk=a;show(`${scene('遇襲')}<h2>⚔ 遇襲！</h2><p>夜深人靜，${a.n}帶人包圍了你的住處！</p>
- <button class=choice onclick="atk('fight')">▶ 拔刀迎戰（武${me.war} 對 ${a.war}）</button>
- <button class=choice onclick="atk('run')">▶ 機智脫身（以知略逃往鄰國）</button>
- <button class=choice onclick="atk('talk')">▶ 曉以大義（以魅力說退對方）</button>
- ${guard?`<button class=choice onclick="atk('guard')">▶ 同志${guard.n}挺身掩護</button>`:''}`,true)}
-function atk(k){const a=G.atk,me=ME();let t;
- if(k=='fight'){if(me.war+R(0,50)>a.war+R(0,50)){me.fame+=3;t=`一番惡鬥，你擊退了${a.n}！名聲+3。`}else{const d=R(25,45);G.hp-=d;t=`寡不敵眾，你身負重傷（體力-${d}）。`}}
- if(k=='run'){if(me.int+R(0,50)>a.int+R(0,40)+20){const ns=adj(me.loc);me.loc=ns[R(0,ns.length-1)].to;G.sel=me.loc;G.susp=Math.max(0,G.susp-10);t=`你從屋頂翻出，連夜逃往${me.loc}。`}else{const d=R(15,30);G.hp-=d;t=`逃跑時被砍中（體力-${d}）。`}}
- if(k=='talk'){if(a.fr>=50||me.cha+R(0,40)>a.int+a.war/2+R(0,40)+30){t=`${a.n}收刀：「……今夜就當沒見過你。」`}else{const d=R(30,50);G.hp-=d;t=`「少廢話！」對方一刀劈來（體力-${d}）。`}}
- if(k=='guard'){const g=G.chars.find(c=>c.alive&&c.ally&&!c.isP&&c.loc==me.loc&&c.war>=70);g.fr-=5;t=`${g.n}擋住刺客，你得以脫身。`}
- G.atk=null;$('#ov').classList.add('hidden');log(t,G.hp<60?'bad':'');
- if(chkDeath(fl('omiyaNow')?'omiya':'death'))return;G.flags.omiyaNow=0;G.queue.unshift({title:'夜襲之後',text:t});render()}
-function chkDeath(e){if(G.hp<=0){G.hp=0;G.over=true;G.queue=[{ending:e}];$('#ov').classList.add('hidden');render();return true}return false}
-
-// ===== 歷史事件 =====
-function ev(title,text){G.queue.push({title:'📅 '+title,text});log(title,'evt')}
-function inDom(d,f){for(const c of G.chars)if(c.alive&&!c.isP&&c.d==d)f(c)}
-function events(){const t=G.t,me=ME();
- if(t==1){ev('安政大獄','大老井伊直弼簽訂通商條約，並大舉整肅反對派。尊攘志士紛紛下獄。');for(const c of G.chars)if(c.alive&&!c.isP&&c.ideo>40&&['江戶','京都'].includes(c.loc))c.fame=Math.max(0,c.fame-5);if(alive('井伊直弼'))byN('井伊直弼').fame+=5}
- if(t==7)ev('松陰、左內刑死','吉田松陰、橋本左內於江戶傳馬町刑場就義。長州子弟悲憤填膺。'),inDom('長州',c=>toward(c,1,10));
- if(t==8){ev('櫻田門外之變','雪中，水戶浪士襲殺大老井伊直弼。幕府威信一落千丈。');inDom('江戶',c=>toward(c,1,8))}
- if(t==12){ev('和宮降嫁','皇妹和宮下嫁將軍家茂，「公武合體」成為朝野主流。');inDom('京都',c=>toward(c,-1,8))}
- if(t==17){ev('寺田屋騷動・生麥事件','島津久光率兵上洛，鎮壓藩內激進派；歸途中隨從斬殺英國人。');inDom('薩摩',c=>{if(c.ideo>50)toward(c,-1,10)});if(alive('島津久光'))byN('島津久光').fame+=10}
- if(t==20){ev('浪士組上洛・新選組成立','幕府召募浪士守衛京都，試衛館一派留京，成為「新選組」。');for(const n of['近藤勇','土方歲三','沖田總司','齋藤一','芹澤鴨','佐佐木只三郎']){const c=byN(n);if(c.alive&&!c.isP)c.loc='京都'}}
- if(t==22){ev('八月十八日政變','薩摩與會津聯手，將長州勢力逐出京都。三條實美等七卿流亡長州。');for(const c of G.chars)if(c.alive&&!c.isP&&c.d=='長州'&&c.loc=='京都')c.loc='長州';if(alive('三條實美'))byN('三條實美').loc='長州';inDom('京都',c=>toward(c,-1,10));if(alive('松平容保'))byN('松平容保').fame+=10}
- if(t==26){if(fl('kinmonStop'))ev('禁門之變——避免','在桂的力阻下，長州軍未進犯御所。久坂玄瑞得以存活，長州保住了元氣。');
-  else{ev('禁門之變','長州軍進攻御所，被會津、薩摩擊退。久坂玄瑞自刃，長州成為「朝敵」。');inDom('長州',c=>{c.fame=Math.max(0,c.fame-5);toward(c,1,10)})}}
- if(t==27){ev('第一次長州征討','幕府號令諸藩征討長州。長州藩內保守派掌權，向幕府恭順。');if(alive('毛利敬親'))toward(byN('毛利敬親'),-1,fl('lenient')?8:25)}
- if(t==28&&alive('高杉晉作')){ev('功山寺舉兵','高杉晉作率奇兵隊於功山寺起兵，奪回長州藩政。');if(alive('毛利敬親'))toward(byN('毛利敬親'),1,20)}
- if(t==32&&!fl('satchoDone')){const sa=stance('薩摩'),ch=stance('長州');
-  if(G.s==1&&sa>10&&ch>30){G.flags.satcho=1;ev('薩長同盟','宿敵薩摩與長州於京都秘密結盟，倒幕之勢已成。');inDom('薩摩',c=>toward(c,1,10));inDom('長州',c=>toward(c,1,10))}
-  else if(sa>10&&ch>30){ev('薩長同盟','你未能阻止薩長兩藩的密約——倒幕派的力量大增。');inDom('薩摩',c=>toward(c,1,10))}
-  else ev('薩長交惡','薩摩與長州積怨難消，同盟之議胎死腹中。')}
- if(t==35){ev('孝明天皇崩御','孝明天皇驟逝，年僅十四歲的睦仁親王（明治天皇）踐祚。朝廷中的倒幕派與岩倉具視重新得勢。');if(alive('岩倉具視')){const x=byN('岩倉具視');x.fame+=10;x.loc='京都'}inDom('京都',c=>toward(c,1,8))}
- if(t==34){if(stance('長州')>0){ev('第二次長州征討失敗','幕府大軍在四境戰爭中敗給裝備新式武器的長州。將軍家茂病逝，一橋慶喜繼任將軍。');inDom('江戶',c=>{c.fame=Math.max(0,c.fame-8);toward(c,1,6)})}
-  else{ev('長州屈服','長州藩不戰而降，幕府威信暫時回穩。慶喜繼任將軍。');inDom('長州',c=>toward(c,-1,15))}if(alive('德川慶喜'))byN('德川慶喜').fame+=10}
- if(t==39){const n=nation();if(alive('德川慶喜')&&(n>0||fl('route')=='公議'&&G.s==1)){G.flags.taisei=1;ev('大政奉還','將軍慶喜於二條城宣布奉還政權於朝廷。幕府兩百六十年的統治，名義上結束了。');toward(byN('德川慶喜'),1,25)}
-  else ev('奉還之議遭拒','幕府拒絕奉還大政，各方劍拔弩張。');
-  const ry=byN('坂本龍馬');if(ry.alive&&!ry.isP&&Math.random()<.6){ry.alive=false;log('坂本龍馬於近江屋遇刺身亡。','bad')}}
- if(t==40){const sd=Math.sign(nation())||1;ev('鳥羽伏見之戰・戊辰戰爭爆發','新政府軍與舊幕府軍在京都南郊開戰。天下諸藩紛紛選邊——大勢將決於此年。');for(const c of G.chars)if(c.alive&&!c.isP&&c.rank<3)toward(c,sd,5)}
-}
-
-// ===== 劇情線 =====
-const P_=n=>G&&ME().n==n;
-const STORY={
- // --- 坂本龍馬 ---
- ry1:{who:'坂本龍馬',t:[16,17],title:'脫藩',text:()=>'土佐藩容不下下士的志向。武市半平太的勤王黨也走到了瓶頸。你望著國境的山——要不要拋下藩籍，以一介浪人之身為天下奔走？',
-  ch:[{l:'脫藩！天下才是我的舞台',f:g=>{const m=ME();m.d='浪士';m.fame+=8;g.flags.dappan=1;g.susp+=10;inDom('土佐',c=>c.fr-=10);return '你越過了國境。從此無藩可依，卻也無人可縛。（名聲+8，土佐交情-10，失去藩的俸祿）'}},
-   {l:'留在土佐，與勤王黨共進退',f:g=>{if(alive('武市半平太'))byN('武市半平太').fr+=15;ME().fame+=2;return '你選擇留下，與武市並肩。（武市交情+15）'}}]},
- ry2:{who:'坂本龍馬',t:[16,24],cond:g=>ME().loc=='江戶'&&alive('勝海舟')&&!g.done.ry2x,title:'拜訪勝海舟',text:()=>'你懷揣著刀，來到幕臣勝海舟的宅邸。有人說他是主張開國的「奸賊」——',
-  ch:[{l:'先聽聽他怎麼說',f:g=>{const k=byN('勝海舟');k.fr=80;k.known=true;if(G.s==1){toward(k,1,40);k.ally=true}ME().int+=8;g.flags.katsu=1;return '勝海舟攤開世界地圖：「攘夷？你連敵人長什麼樣都不知道。」——你當場拜他為師。（知略+8，勝海舟成為同志）'}},
-   {l:'拔刀！為天下除奸',f:g=>{const k=byN('勝海舟');k.fr=0;g.susp+=15;return '勝海舟從容閃開，冷笑：「年輕人，刀是砍不出國家的。」你被護衛逐出。（嫌疑+15）'}}]},
- ry3:{who:'坂本龍馬',t:[24,30],cond:g=>['長州','薩摩','肥前'].includes(ME().loc)&&(g.flags.katsu||ME().fame>=40),title:'龜山社中',text:()=>'長崎港帆檣林立。你想到：若以貿易結社替各藩買船買槍，既能賺錢，又能把各藩串連起來……',
-  ch:[{l:'創立龜山社中',f:g=>{g.flags.shachu=1;g.money+=40;return '日本最初的商社誕生了。（金+40，此後每季收入+12）'}},
-   {l:'專心政事，不涉商賈',f:g=>{ME().fame+=5;return '你把心力放在奔走遊說上。（名聲+5）'}}]},
- ry4:{who:'坂本龍馬',t:[31,32],title:'薩長同盟斡旋',text:()=>`禁門之變的血仇讓薩摩與長州勢如水火。但若兩藩不聯手，倒幕永無可能。${isAlly('西鄉隆盛')&&isAlly('桂小五郎')?'西鄉與桂都視你為同志——機會來了。':'你需要西鄉與桂都成為你的同志，斡旋才有把握。'}`,
-  ch:[{l:'親自斡旋，促成同盟',f:g=>{g.flags.satchoDone=1;if(isAlly('西鄉隆盛')&&isAlly('桂小五郎')){g.flags.satcho=1;inDom('薩摩',c=>toward(c,1,15));inDom('長州',c=>toward(c,1,15));ME().fame+=15;log('薩長同盟成立！','good');return '小松帶刀宅邸中，你一聲「為了日本！」讓西鄉與桂伸出了手。薩長同盟成立！（兩藩大幅倒向倒幕，名聲+15）'}ME().fame-=3;return '雙方互不相讓，會談破裂……（名聲-3）'}},
-   {l:'時機未到，交給天意',f:g=>''}]},
- ry5:{who:'坂本龍馬',t:[37,38],title:'船中八策',text:()=>'在駛往京都的夕顏丸上，你寫下了新國家的藍圖：「大政奉還朝廷、設上下議政局、萬機決於公論……」這要以什麼方式實現？',
-  ch:[{l:'獻策土佐藩，以和平的大政奉還實現',f:g=>{g.flags.route='公議';if(alive('後藤象二郎')){const x=byN('後藤象二郎');toward(x,1,30);x.ally=x.ideo*G.s>=30}if(alive('山內容堂'))toward(byN('山內容堂'),1,20);return '後藤象二郎拍案叫好，山內容堂也動心了。和平之路已鋪好。（公議路線）'}},
-   {l:'和平太天真，唯有武力倒幕',f:g=>{g.flags.route='武力';if(alive('西鄉隆盛'))byN('西鄉隆盛').fr+=10;return '你把八策收進懷裡，轉向薩長的大砲。（武力路線）'}}]},
- ry6:{who:'坂本龍馬',t:[39,39],title:'近江屋',text:()=>ME().loc=='京都'?'慶應三年十一月十五日，你感冒窩在近江屋二樓，與中岡慎太郎吃著軍雞鍋。樓下傳來：「十津川鄉士，求見坂本先生——」':'你人不在京都。聽說有人在近江屋附近徘徊打聽你的下落……',
-  ch:[{l:'讓他上來',f:g=>{if(ME().loc!='京都')return '你遠離京都，逃過一劫。';if(G.susp<30)return '來人真的只是送信的鄉士。虛驚一場。';g.flags.omiyaNow=1;g.queue.unshift({attack:{n:'見迴組刺客',war:88,int:50,fr:0}});return ''}},
-   {l:'起疑，從後門離開',f:g=>{g.susp=Math.max(0,g.susp-10);return '你披上外衣從後門溜走。那一夜，近江屋二樓的榻榻米上空無一人。'}}]},
- // --- 桂小五郎 ---
- kg1:{who:'桂小五郎',t:[22,22],title:'八月十八日政變',text:()=>'一夜之間，長州被逐出京都。同藩的人都撤回國了——你要走，還是留？',
-  ch:[{l:'變裝留京，潛伏打探',f:g=>{ME().loc='京都';g.sel='京都';g.susp+=20;ME().int+=3;return '你化身乞丐，躲在三條大橋下。（留在京都，嫌疑+20，知略+3）'}},
-   {l:'隨藩撤回長州',f:g=>{ME().loc='長州';g.sel='長州';inDom('長州',c=>c.fr+=5);return '你回到萩城，整頓人心。（長州交情+5）'}}]},
- kg2:{who:'桂小五郎',t:[25,25],title:'進發京都之議',text:()=>'久坂玄瑞與來島又兵衛主張率兵進京「清君側」。你知道這是自取滅亡——但群情激憤。',
-  ch:[{l:'力排眾議，阻止出兵',f:g=>{const m=ME();if(m.cha+m.int/2+R(0,40)>130){g.flags.kinmonStop=1;const k=byN('久坂玄瑞');if(k.alive)k.die=null;if(alive('周布政之助'))byN('周布政之助').die=null;m.fame+=10;return '你一夜未眠，逐一說服各隊長。出兵之議撤回了！（避免禁門之變，久坂存活）'}return '「膽小鬼！」眾人推開了你。大軍還是出發了……'}},
-   {l:'隨軍進京',f:g=>{ME().loc='京都';g.sel='京都';g.susp+=30;g.hp-=20;ME().fame+=5;return '你隨軍進入京都。戰火將至。（嫌疑+30，體力-20）'}}]},
- kg3:{who:'桂小五郎',t:[27,27],title:'出石潛伏',text:()=>'禁門之變後，幕府懸賞緝拿長州志士。你的畫像貼滿京都大街小巷。',
-  ch:[{l:'化身商人，潛伏但馬出石',f:g=>{g.susp=0;g.ap=1;return '你在出石經營雜貨鋪，避過了風頭。（嫌疑歸零，本季行動力只剩1）'}},
-   {l:'返回長州，重整藩論',f:g=>{ME().loc='長州';g.sel='長州';if(alive('毛利敬親'))toward(byN('毛利敬親'),1,10);return '你冒險回國，向藩主進言。'}}]},
- kg4:{who:'桂小五郎',t:[31,32],title:'與宿敵握手',text:()=>'坂本龍馬帶來了薩摩的提議——與那個在禁門之變中殺了你同志的薩摩結盟。',
-  ch:[{l:'放下私怨，為天下結盟',f:g=>{g.flags.satchoDone=1;if(isAlly('西鄉隆盛')||(alive('西鄉隆盛')&&byN('西鄉隆盛').fr>=50)){g.flags.satcho=1;inDom('薩摩',c=>toward(c,1,15));inDom('長州',c=>toward(c,1,15));ME().fame+=12;return '你與西鄉在京都小松邸簽下六條密約。薩長同盟成立！'}return '西鄉對你仍存戒心，遲遲不肯出面……（需與西鄉交情50或同志）'}},
-   {l:'長州靠自己就夠了',f:g=>{g.flags.satchoDone=1;g.flags.alone=1;inDom('長州',c=>toward(c,1,10));inDom('薩摩',c=>c.fr-=10);return '長州決意獨力抗幕。（長州更激進，薩摩交情-10）'}}]},
- // --- 西鄉隆盛 ---
- sg1:{who:'西鄉隆盛',t:[3,3],title:'月照',text:()=>'安政大獄的追捕延伸到了薩摩。勤王僧月照走投無路，藩府命你將他「送往日向」——實則是要你在國境殺了他。',
-  ch:[{l:'與月照相擁投入錦江灣',f:g=>{g.hp-=40;ME().fame+=8;ME().cha+=3;return '冰冷的海水吞沒了兩人。你被救起，月照卻死了。你從此背負著這條命活下去。（體力-40，名聲+8，魅力+3）'}},
-   {l:'抗命，護送月照逃亡',f:g=>{g.susp+=25;if(alive('島津久光'))byN('島津久光').fr-=15;return '你帶著月照夜奔。（嫌疑+25，久光交情-15）'}}]},
- sg2:{who:'西鄉隆盛',t:[17,17],title:'久光之命',text:()=>'島津久光要你在下關待命，你卻聽說京都的志士們正蠢蠢欲動，可能釀成大禍。',
-  ch:[{l:'遵命待在下關',f:g=>{if(alive('島津久光'))byN('島津久光').fr+=15;return '你壓下焦急，按兵不動。（久光交情+15）'}},
-   {l:'違命赴京，安撫志士',f:g=>{g.flags.exile=g.t+6;ME().loc='薩摩';g.sel='薩摩';ME().int+=10;ME().fame+=6;inDom('薩摩',c=>{if(c.ideo>40)c.fr+=10});return '久光大怒，將你流放沖永良部島。在牢檻中你讀遍群書。（一年半內不得離開薩摩，知略+10，名聲+6）'}}]},
- sg3:{who:'西鄉隆盛',t:[27,27],title:'征長參謀',text:()=>'你被任命為征長軍參謀。長州已然恭順，如何處置？',
-  ch:[{l:'寬大處置，保存長州元氣',f:g=>{g.flags.lenient=1;inDom('長州',c=>{c.fr+=20;toward(c,1,5)});return '你只要求三家老切腹便撤兵。長州人記住了你的寬大。（長州交情+20）'}},
-   {l:'嚴懲，削其領地',f:g=>{inDom('長州',c=>{c.fr-=20;toward(c,-1,10)});inDom('江戶',c=>c.fr+=10);return '長州元氣大傷，卻也恨透了薩摩。'}}]},
- // --- 勝海舟 ---
- kt1:{who:'勝海舟',t:[8,8],title:'咸臨丸',text:()=>'幕府派遣使節赴美換約。你有機會指揮咸臨丸橫渡太平洋。',
-  ch:[{l:'率艦橫渡太平洋',f:g=>{ME().int+=8;ME().fame+=8;g.ap=1;return '舊金山的街道、議會與鐵路——你親眼看見了世界。（知略+8，名聲+8）'}},
-   {l:'留守江戶',f:g=>{ME().fame+=2;return '你留在江戶處理海軍事務。'}}]},
- kt2:{who:'勝海舟',t:[25,26],title:'會見西鄉',text:()=>'薩摩的西鄉隆盛前來大坂拜訪你。這個巨漢眼神誠懇，問你：「幕府還有救嗎？」',
-  ch:[{l:'坦言：幕府已不可為，當行雄藩共和',f:g=>{const s=byN('西鄉隆盛');if(s.alive){s.fr+=25;s.known=true;if(G.s==1){toward(s,1,15);s.ally=true}}ME().fame+=5;if(G.s==-1)g.susp+=20;return G.s==1?'西鄉深深一拜。從此他視你為知己。':'你的直言傳回江戶，幕閣對你起了疑心。（嫌疑+20）'}},
-   {l:'勸說：唯有幕府主導改革才是正道',f:g=>{const s=byN('西鄉隆盛');if(s.alive){toward(s,-1,15);s.fr+=10}return '西鄉沉思良久，沒有反駁。'}}]},
- // --- 近藤勇 ---
- kd1:{who:'近藤勇',t:[20,20],title:'浪士組上洛',text:()=>'清河八郎率浪士組抵京後，竟宣稱要為尊攘而戰！他要帶大家回江戶。',
-  ch:[{l:'留在京都，守護將軍',f:g=>{ME().loc='京都';g.sel='京都';g.flags.shinsen=1;ME().war+=5;ME().fame+=8;if(alive('松平容保'))byN('松平容保').fr+=20;return '你與土方等人留京，投入會津藩麾下——新選組誕生。（武+5，名+8，容保交情+20）'}},
-   {l:'隨清河回江戶',f:g=>{ME().loc='江戶';g.sel='江戶';return '你回到試衛館。'}}]},
- kd2:{who:'近藤勇',t:[25,25],cond:g=>g.flags.shinsen,title:'池田屋',text:()=>'密探回報：長州、土佐志士聚集在三條小橋的池田屋，密謀火燒御所、劫持天皇！',
-  ch:[{l:'即刻突入池田屋',f:g=>{const m=ME();if(m.war+R(0,40)>100){m.fame+=15;for(const c of G.chars)if(c.alive&&!c.isP&&c.loc=='京都'&&c.ideo>50&&c.rank<3&&Math.random()<.5){c.alive=false;log(`${c.n}於池田屋殞命。`,'good')}inDom('長州',c=>toward(c,1,10));return '「御用改！」——你親率四人突入，血戰兩小時。新選組威震天下！（名聲+15，但長州更加激憤）'}g.hp-=35;return '寡不敵眾，你負傷撤退。（體力-35）'}},
-   {l:'按兵不動，先行諜報',f:g=>{ME().int+=5;if(alive('桂小五郎'))byN('桂小五郎').known=true;return '你掌握了更多長州志士的動向。（知略+5）'}}]},
- kd3:{who:'近藤勇',t:[35,35],cond:g=>g.flags.shinsen,title:'隊內分裂',text:()=>'參謀伊東甲子太郎率一派脫隊，自稱「御陵衛士」，暗中與薩摩往來。',
-  ch:[{l:'肅清——於油小路伏擊',f:g=>{ME().war+=3;g.susp+=10;inDom('薩摩',c=>c.fr-=10);return '月光下的油小路，叛徒倒在血泊中。（嫌疑+10，薩摩交情-10）'}},
-   {l:'好言慰留，以和為貴',f:g=>{ME().cha+=4;return '你放他們離去。（魅力+4）'}}]},
- kd4:{who:'近藤勇',t:[41,41],title:'甲陽鎮撫隊',text:()=>'鳥羽伏見大敗後，你被派往甲府阻擋新政府軍。土方說：「近藤さん，往北走吧，會津與蝦夷還在。」',
-  ch:[{l:'死守甲府',f:g=>{if(ME().war+R(0,50)<110){g.hp-=50}ME().fame+=5;return '勝沼一戰，砲火如雨。'}},
-   {l:'北上，與榎本艦隊會合',f:g=>{g.flags.north=1;const e=byN('榎本武揚');if(e.alive){e.ally=true;e.fr=80}ME().loc='會津';g.sel='會津';return '你們踏上了北方之路。（榎本成為同志）'}}]},
- // --- 共通 ---
- edo:{who:null,t:[41,41],cond:g=>(P_('西鄉隆盛')||P_('勝海舟'))&&alive('勝海舟')&&alive('西鄉隆盛'),title:'江戶城總攻擊前夜',text:()=>'官軍已至品川。勝與西鄉在薩摩藩邸對坐，決定百萬江戶町民的命運。',
-  ch:[{l:'無血開城',f:g=>{g.flags.edoOpen=1;inDom('江戶',c=>toward(c,1,20));return '「我來擔保。」兩人一言而決。江戶城不戰而開。'}},
-   {l:()=>G.s==-1?'拒絕——江戶決一死戰':'總攻擊',f:g=>{g.flags.edoBurn=1;for(const c of G.chars)if(c.alive&&!c.isP)c.fr-=5;return '砲火燒紅了江戶的夜空……'}}]},
- route:{who:null,t:[36,37],cond:g=>!g.flags.route,title:'路線抉擇',text:()=>G.s==1?'倒幕已是大勢所趨，但要如何結束兩百六十年的幕府？':'幕府風雨飄搖。要以何種姿態迎接新時代？',
-  ch:[{l:'公議路線：促幕府奉還政權，諸侯共議國事',f:g=>{g.flags.route='公議';for(const n of['松平春嶽','山內容堂','伊達宗城','德川慶喜'])if(alive(n))byN(n).fr+=10;return '你開始串聯開明的諸侯。（公議路線）'}},
-   {l:()=>G.s==1?'武力路線：以兵戈一舉推翻幕府':'主戰路線：以武力鎮壓叛藩',f:g=>{g.flags.route='武力';ME().war+=3;return '你決定以刀槍說話。（武力路線）'}}]}
-};
-function checkStories(){const me=ME();
- for(const id in STORY){const S=STORY[id];if(G.done[id])continue;if(S.who&&me.n!=S.who)continue;
-  if(G.t<S.t[0])continue;if(G.t>S.t[1]){G.done[id]=1;continue}
-  if(S.cond&&!S.cond(G))continue;G.done[id]=1;G.queue.push({story:id})}}
-
-// ===== 勝負判定與結局 =====
-function checkWin(){if(G.over)return;const n=nation()*G.s,k=stance('京都')*G.s;
- if(G.t>=16&&n>=WIN_N&&k>=20){let e;
-  if(G.s==1)e=(fl('route')=='公議'&&alive('德川慶喜')&&byN('德川慶喜').ideo>=0)||fl('taisei')&&fl('route')=='公議'?'koubu':fl('edoOpen')||(isAlly('勝海舟')&&isAlly('西鄉隆盛'))?'edo':'oussei';
-  else e=fl('route')=='公議'?'rekko':'chuko';
-  G.over=true;G.queue.push({ending:e})}
- else if(G.t>=24&&n<=-55){G.over=true;G.queue.push({ending:G.s==-1&&fl('north')&&alive('榎本武揚')?'ezo':G.s==-1&&stance('會津')<-40?'aizu':'fall'})}}
-function finalEnding(){const n=nation()*G.s;let e;
- if(n>=15)e=G.s==1?(fl('edoOpen')?'edo':'boshin'):'kugatsu';
- else if(n>-10)e='split';
- else if(G.s==-1)e=(fl('north')||isAlly('榎本武揚'))&&alive('榎本武揚')?'ezo':stance('會津')<-40?'aizu':'fall';
- else e='fall';
- G.over=true;G.queue=[{ending:e}];render()}
-function endingBox(e){const E=ENDINGS[e];const got=JSON.parse(localStorage.getItem('bmk_end')||'{}');got[e]=1;localStorage.setItem('bmk_end',JSON.stringify(got));localStorage.removeItem('bmk_save');
- const me=ME(),allies=G.chars.filter(c=>c.alive&&c.ally).map(c=>c.n);
- show(`${scene(e,E.t)}<div class=nishiki><div style="position:relative">${portrait(me,110)}<h2>結局・${E.t}</h2><p style="font-size:17px;line-height:1.9;text-align:left">${E.d}</p></div></div>
- <p>${me.n}（${SIDE[G.s]}）｜${dateStr(Math.min(G.t,END_T-1))}<br>天下大勢：倒幕 ${Math.round((nation()+100)/2)}%<br>名聲 ${me.fame}｜存活同志 ${allies.length} 人：${allies.join('、')||'無'}</p>
- <p>已解鎖結局 ${Object.keys(got).length} / ${Object.keys(ENDINGS).length}</p>
- <button onclick="G=null;closeM()">回到標題</button>`,true)}
-
-// ===== 存讀檔、標題、說明 =====
-function saveGame(manual){if(!G||G.over)return;localStorage.setItem('bmk_save',JSON.stringify(G));if(manual){log('已存檔。','good');render()}}
-function loadGame(){const s=localStorage.getItem('bmk_save');if(!s)return;G=JSON.parse(s);render()}
-function titleScreen(){sky();const got=JSON.parse(localStorage.getItem('bmk_end')||'{}');
- const fake=n=>{const l=RAW.split('\n').find(x=>x.startsWith(n+','));const f=l.split(',');return{n,d:f[1],ideo:+f[2],rank:+f[9]}};
- const hills=`<svg viewBox="0 0 1000 120" preserveAspectRatio="none" height="120"><path d="M0 120L0 80Q120 30 220 70T430 60Q520 20 600 65T800 50Q900 30 1000 70L1000 120Z" fill="#000"/><path d="M640 70L660 20L680 70Z M650 40h20M648 52h24" stroke="#000" stroke-width="3" fill="#000"/></svg>`;
- $('#app').innerHTML=`<div class=title><div class=hero><h1>幕末謀略錄</h1><div class=sub>一八五八 — 一八六八｜以言語與謀略，改寫維新</div>
- <div style="position:absolute;left:18px;top:18px;writing-mode:vertical-rl;font-family:var(--brush);font-size:16px;color:#d8c9a6;line-height:1.6;text-align:left">世の人は我を何とも言はば言へ<br>我が成す事は我のみぞ知る</div>
- <div style="display:flex;justify-content:center;gap:6px;margin-top:18px;flex-wrap:wrap;position:relative;z-index:1">${['坂本龍馬','西鄉隆盛','桂小五郎','勝海舟','德川慶喜','孝明天皇','岩倉具視','近藤勇','土方歲三','高杉晉作','天璋院篤姬','松平容保'].map(n=>portrait(fake(n),58)).join('')}</div>${hills}</div>
- ${localStorage.getItem('bmk_save')?`<p style="text-align:center"><button onclick="loadGame()" style="font-size:17px;padding:10px 24px">▶ 繼續上次的遊戲</button></p>`:''}
- <h2 style="margin-top:16px">選擇你的志士 <small>二十八藩・九十餘名歷史人物登場</small></h2><div class=pick>${PLAYABLE.map((p,i)=>`<div class=box onclick="newGame(${i})">${portrait(fake(p.n),64)}<div><b style="font-size:19px;font-family:var(--brush)">${p.n}</b> <span class="tag ${p.s==1?'t-ally':'t-foe'}">${SIDE[p.s]}</span> <span class=stars>${p.diff}</span><p style="font-size:13px;margin:6px 0 0">${p.d}</p></div></div>`).join('')}</div>
- <h2 style="margin-top:20px">結局收集 <small>${Object.keys(got).length}/${Object.keys(ENDINGS).length}</small></h2>
- <div class=endg>${Object.entries(ENDINGS).map(([k,e])=>got[k]?`<span title="${e.d}">${e.t}<small>（${e.s}）</small></span>`:`<span class=lk>？？？（${e.s}）</span>`).join('')}</div>
- <p style="text-align:center;margin-top:20px"><button onclick="helpBox()">遊戲說明</button></p></div>`}
-function helpBox(){show(`<h2>遊戲說明</h2><div style="font-size:14px;line-height:1.7">
-<b>目標</b>：1858春～1868冬，共44季。讓「天下大勢」倒向你的陣營（領先30%以上且京都藩論站在你這邊）即提前勝利；時間到則依大勢判定結局。<br>
-<b>天下大勢</b>＝二十八藩藩論依影響力加權平均（江戶、京都、薩長最重）；藩論＝藩內人物立場依「階級×名聲」加權。<b>藩主/首腦權重最大</b>——說服藩主就能扭轉一藩。<br>
-<b>每季4點行動力</b>：移動(陸路1、遠路與海路2)、街頭遊說、籌錢、修行、潛伏、休養，以及對同地人物的各種謀略。<br>
-<b>鬥智手段</b>：<br>・探聽虛實——得知對方的論戰偏好與關心話題，也讓論戰中的判讀更準。<br>・宴請贈禮——提高交情；重視「實利」者最吃這套。<br>・重金收買——只對「實利」者有效，「大義」者會被激怒。<br>・散布流言——打擊對手名聲，削弱其在藩內的影響力。<br>・威嚇／暗殺——立竿見影，但嫌疑暴增，暗殺更會激起同藩反彈。<br>・同志請託——借錢、取得介紹狀（謁見藩主必備）、派遣到他地自動遊說。<br>
-<b>論戰</b>：先選話題（正中對方關心可大幅加分）。每回合依對方神色判讀其出牌：<b>理剋情、情剋勢、勢剋理</b>。判讀可能是假的——知略越高、事先探聽過越準。「看破」必定看穿，「沉著」用來防守。同一招連出，對方會看穿你的套路！<br>
-<b>嫌疑</b>：在敵方地盤活動會升高。嫌疑高時，敵方劍客（新選組、人斬）會來襲擊你。<br>
-<b>人物志</b>：上方按鈕可瀏覽全部登場人物，頭像外框紅＝倒幕、藍＝佐幕。<br>
-<b>劇情線</b>：每位志士都有專屬劇情與抉擇，加上共通的歷史事件與路線抉擇，共有13種結局等你收集。</div>`)}
-render();
-</script>
-</body>
-</html>
+const ST=['理','情','勢'],CMDS=['以理服人','以情動人','以勢壓人','沉思片刻'];
+const PL=[['「列強虎視眈眈，內鬥只會讓日本步上清國後塵！」','「看清時勢吧，舊體制已經撐不下去了。」','「與其流血，不如以公議決定國事，這才是上策。」'],
+ ['「大家都是日本人，何必自相殘殺？」','「死去的同志想看到的，不是復仇，而是新的日本。」','「你心裡其實也明白的，對吧？」'],
+ ['「天下大勢已定，順勢者昌，逆勢者亡！」','「薩長土若聯手，誰擋得住？」','「再猶豫下去，時代就要把你拋下了！」']];
+const OP={
+ katsu1:{n:'勝海舟',hp:60,atk:8,w:[4,2,3],lk:{b:'#2a2a3a',hs:'mage'},info:'',
+  L:[['你可知道一艘蒸汽軍艦要多少銀子？光喊攘夷打得贏嗎？','用數字說話吧。日本的大炮，射程只有黑船的一半。'],['你這小子，是來取我性命的吧？眼神騙不了人。','我年輕時也窮得只剩一把刀，懂你的焦躁。'],['軍艦操練所歸我管，你一個脫藩浪人能做什麼？','我一句話，就能讓你在江戶待不下去。']],
+  intro:'幕臣・勝麟太郎（海舟）。傳聞是主張開國的「奸賊」……龍馬懷裡揣著刀，決定先聽聽他怎麼說。',win:'「……哈哈哈！有意思的小子。來當我的弟子吧，一起建日本的海軍！」',lose:'「回去多讀點書再來吧。」'},
+ katsura:{n:'桂小五郎',hp:95,atk:11,w:[3,4,2],lk:{b:'#3a3a3a',hs:'mage'},info:'i_katsura',
+  L:[['薩摩在禁門之變對長州開炮，這筆帳怎麼算？','與薩摩聯手？薩摩只會權衡利害，隨時會背叛。'],['多少長州同志死在京都……我無顏面對他們。','久坂、入江都不在了，你要我向仇人低頭嗎？'],['長州雖被征討，仍有奇兵隊！不需要薩摩！','幕府大軍又如何，長州寧為玉碎！']],
+  intro:'長州藩・桂小五郎。禁門之變後，長州被視為朝敵，對薩摩恨之入骨。',win:'「……好。若是坂本君居中作保，我願意見西鄉一面。」',lose:'「坂本君，今天就到此為止吧。」'},
+ saigo:{n:'西鄉吉之助',hp:120,atk:12,w:[2,4,3],lk:{b:'#3a3a2a',hs:'mage',big:1,s:'#d8a070'},info:'i_saigo',
+  L:[['薩摩與長州聯手，對薩摩有何好處？','幕府還沒倒，薩摩何必冒險。'],['長州人恨薩摩入骨，我去了也只會受辱。','我西鄉不怕死，但不能讓薩摩子弟白白犧牲。'],['薩摩七十七萬石，自有打算。','英國人也看重薩摩，薩摩不急。']],
+  intro:'薩摩藩・西鄉吉之助。身形魁梧，眼神如虎，卻藏著一顆極重情義的心。',win:'「坂本先生，我懂了。為了日本，就由我西鄉先低頭吧。」',lose:'「……再讓我想想。」'},
+ goto:{n:'後藤象二郎',hp:110,atk:13,w:[3,2,4],lk:{b:'#4a3a5a',hs:'mage',s:'#f0c49a'},info:'',
+  L:[['大政奉還？將軍怎麼可能交出政權。','土佐有容堂公在，豈能違背公的意思。'],['你們鄉士一黨曾被我們上士所殺，你不恨我？','武市半平太的事……你真能放下？'],['土佐出頭得罪幕府，誰負責？','薩長要打仗，土佐何必蹚渾水。']],
+  intro:'土佐藩參政・後藤象二郎。曾是迫害土佐勤王黨的上士，如今卻在尋找土佐的出路。',win:'「……我後藤象二郎，願把這份建白書呈給容堂公！」',lose:'「鄉士的空談，我聽夠了。」'},
+ keiki:{n:'永井尚志',hp:160,atk:15,w:[4,3,2],lk:{b:'#2a2a2a',hs:'mage',s:'#f4d0b0',c:'#d8d0a0'},info:'',
+  L:[['若將政權奉還朝廷，朝廷有治國的能力嗎？','德川二百六十年的天下，豈能一朝歸還。'],['奉還政權，上樣如何面對歷代將軍？','天下人會笑上樣是亡國之君。'],['幕府有法國訓練的新式陸軍，薩長算什麼。','只要上樣一聲令下，旗本八萬騎……']],
+  intro:'二條城。幕府若年寄格・永井尚志，將軍慶喜的心腹。說服他，就能把建白書送到將軍面前。',win:'「……你的話，我會一字不漏地轉告上樣。」',lose:'「請回吧。」'},
+ katsu2:{n:'勝海舟',hp:150,atk:17,w:[3,4,3],lk:{b:'#1a1a2a',hs:'mage',c:'#c8c8c8'},info:'',
+  L:[['若官軍強攻，我就放火燒了江戶，讓他們什麼也得不到。','慶喜公已經恭順，為何還要進攻？'],['江戶百萬百姓，你要他們陪葬嗎？……不，是我要。','龍馬，你變了。你也想打仗嗎？'],['開陽丸一出，官軍休想渡海。','彰義隊、旗本，都在等我一聲令下。']],
+  intro:'慶應四年三月，江戶。官軍兵臨城下。老師勝海舟已備好焦土之策……只有一次機會。',win:'「……好，我去見西鄉。江戶的百萬人命，就交給我們兩個了。」',lose:'「龍馬，你回去吧。江戶，我自有打算。」'}};
+let D=null;
+async function debate(k){const o=OP[k],m=G.P[0];if(window.DBGWIN)return window.DBGLOSE?'lose':'win';const prev=SCN;SCN='debate';MW=null;
+ D={o,hp:o.hp,mhp:o.hp,z:30+m.lv*5,mz:30+m.lv*5,img:dBust(o.lk),shake:0};const info=o.info&&G.F[o.info];
+ await say(o.intro);await say('【論戰】對方的話裡藏著他重視的是「理」「情」還是「勢」。\n理剋情・情剋勢・勢剋理——找出剋制它的說法！'+(info?'\n（你已掌握'+o.n+'的心思，看穿對方不會錯。）':''));
+ let res=null;while(!res){const st=pick(o.w);let hint=st;if(!info&&Math.random()<.3)hint=(st+R(1,2))%3;
+  await say(o.n+'：「'+rnd(o.L[hint])+'」',{keep:1});let c=await ask(CMDS,{x:16,w:170});MW=null;
+  if(c===3){D.z=Math.max(1,D.z-(o.atk>>2));await say('龍馬靜靜觀察對方神色……\n——對方此刻真正看重的是「'+ST[st]+'」。',{keep:1});c=await ask(CMDS.slice(0,3),{x:16,w:170});MW=null}
+  await say('龍馬：'+rnd(PL[c]));const base=12+m.lv*1.4;
+  if((c+1)%3===st){const v=Math.round(base*1.8*(info?1.3:1));D.hp-=v;D.shake=14;SE.hit();await say(o.n+'的神色動搖了！（說服 +'+v+'）')}
+  else if(c===st){D.hp-=Math.round(base*.6);D.z-=o.atk>>1;await say(o.n+'不為所動，雙方僵持……')}
+  else{D.hp-=Math.round(base*.25);D.z-=o.atk;SE.dmg();await say('被'+o.n+'反駁得啞口無言，志氣受挫！')}
+  if(D.hp<=0)res='win';else if(D.z<=0)res='lose'}
+ await say(o.n+'：'+(res==='win'?o.win:o.lose));if(res==='lose')await say('龍馬的志氣耗盡，這次論戰失敗了。');MW=null;SCN=prev;D=null;return res}
+function pick(w){let s=w.reduce((a,b)=>a+b),r=Math.random()*s;for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0}
+function drawDebate(){X.drawImage(pic('room'),0,0,512,448);X.fillStyle='rgba(0,0,0,.35)';X.fillRect(0,0,W,H);
+ const sx=D.shake>0?(D.shake--%4<2?6:-6):0;X.drawImage(D.img,160+sx,70,192,192);
+ box(8,4,250,62);txt(D.o.n+' 動搖',24,16,'#ffd86a',14);px(X,'#333',24,38,220,12);px(X,'#e05050',24,38,220*(1-Math.max(0,D.hp)/D.mhp),12);
+ box(262,4,242,62);txt('龍馬 志氣 '+Math.max(0,D.z),278,16,'#9ad0ff',14);px(X,'#333',278,38,210,12);px(X,'#50a0e0',278,38,210*Math.max(0,D.z)/D.mz,12);
+ box(360,212,144,82);txt('理 剋 情',378,224,'#fff',14);txt('情 剋 勢',378,246,'#fff',14);txt('勢 剋 理',378,268,'#fff',14)}
+// ===== 劇情 =====
+let CUT=null,END=null;
+async function cut(p,lines){const prev=SCN;SCN='cut';CUT=p;MW=null;for(const l of lines)await say(l);SCN=prev;CUT=null}
+function goal(){const F=G.F,c=G.ch;
+ if(c===0)return !F.otome?{t:'在高知城下向乙女姊姊道別。',to:'kochi'}:!F.path?{t:'前往檮原，請那須俊平帶路越過山嶺。',to:'yusu'}:{t:'從檮原西邊的韮之峠脫藩！\n（地圖上原本是山的地方，出現了山道）',to:'yusu'};
+ if(c===1)return{t:'前往江戶，會一會幕臣勝海舟。\n（渡過海峽後一路往東）',to:'edo'};
+ if(c===2)return !F.ryo?{t:'到伏見的寺田屋落腳，打探京都的情勢。',to:'fushimi'}:{t:'到京都的薩摩藩邸，拜訪小松帶刀。',to:'kyoto'};
+ if(c===3)return !F.naka?{t:'前往下關，與中岡慎太郎會合。',to:'shimo'}:{t:'在下關說服桂小五郎與薩摩和解。\n（先向高杉打聽桂的心思會更有把握）',to:'shimo'};
+ if(c===4)return !F.saigo?{t:'渡海到鹿兒島，說服西鄉。\n（大久保或許知道西鄉的心思）',to:'kago'}:!F.guns?{t:'到長崎找英國商人格拉巴，以薩摩名義替長州買槍。',to:'naga'}:{t:'把槍送到下關交給桂小五郎。',to:'shimo'};
+ if(c===5)return{t:'到京都薩摩藩邸，促成薩長同盟！',to:'kyoto'};
+ if(F.route==='kougi')return c===6?{t:'回高知說服後藤象二郎，讓土佐提出大政奉還。',to:'kochi'}:c===7?{t:'到京都二條城，說服將軍的心腹永井尚志。',to:'kyoto'}:{t:'大政奉還成了。到京都近江屋歇歇腳吧。',to:'kyoto'};
+ return c===6?{t:'到伏見與薩摩軍會合，迎擊舊幕府軍！',to:'fushimi'}:{t:'趕往江戶，說服勝海舟，別讓江戶陷入戰火。\n（論戰只有一次機會）',to:'edo'}}
+function N(slot,s,t){const[x,y]=SLOT[slot];return{x,y,s,t,dir:0}}
+function buildNpcs(id){const t=TID[id],F=G.F,c=G.ch,K=F.route==='kougi',L=[N('inn','man',()=>inn(t)),N('shop','wom',()=>itemShop()),N('wpn','old',()=>wpnShop(t))],add=(...a)=>L.push(N(...a));
+ if(id==='kochi'){add('p1','wom',S.otome);add('D','sam',async()=>c===6&&K?S.goto():say('門衛：「這裡是土佐藩廳。鄉士不得擅入！」'));
+  add('p2','man','「上士穿木屐，下士只能赤腳。這就是土佐。」');add('p3','girl','「坂本家的愛哭鬼龍馬，現在劍術可厲害了。」');add('p4','sam2',c>=1?'「聽說那個龍馬脫藩了！真是膽大包天。」':'「武市先生的土佐勤王黨，最近聲勢很大。」');add('p5','old','「自從黑船來了，世道全變了。」')}
+ if(id==='yusu'){add('D','old',S.nasu);add('p1','wom','「這裡是通往伊予的山中村落。」');add('p2','man','「韮之峠的山道很險，晚上還有山狼出沒。」')}
+ if(id==='edo'){add('D','sam',S.katsu);add('E','girl',async()=>{healAll();SE.heal();await say('千葉佐那：「龍馬先生，北辰一刀流可不能荒廢喔。」\n（在道場稍作休息，全員回復了）')});
+  add('p2','man','「江戶八百八町，住了一百萬人呢！」');add('p3','girl','「千葉道場的佐那小姐，劍術比男人還強。」');add('p4','sam','「井伊大老在櫻田門外被殺了……幕府的威信掃地啊。」');add('p5','wom','「品川海上的炮台，是黑船來了以後趕工築的。」')}
+ if(id==='fushimi'){L[0].t=()=>c===2&&!F.ryo?S.teradaya():inn(t);add('F','sat',async()=>c===6&&!K?S.toba():say('薩摩兵：「這裡是薩摩藩伏見藩邸。」'));
+  add('p2','man','「伏見的酒好喝，因為水好。」');add('p3','wom','「寺田屋的阿登勢老闆娘，對志士們很照顧。」');add('p4','sold','「奉行所最近在搜捕可疑浪人。」')}
+ if(id==='kyoto'){add('F','sam2',S.komatsu);add('D','sold',async()=>c===7&&K?S.nijo():say('門番：「二條城，閒雜人等不得靠近！」'));add('E','man',async()=>c===8&&K?S.oumi():say('近江屋：「小店賣醬油，二樓偶爾借給熟客住。」'));
+  add('p2','shin','「看什麼看？新選組辦事！」');add('p3','wom','「池田屋那晚，鴨川都染紅了……」');add('p4','monk','「天子腳下，人心卻最亂。」');add('p5','man',c>=6?'「ええじゃないか！ええじゃないか！大家都瘋了似地跳舞！」':'「長州被趕出京都後，到處都是薩摩和會津的兵。」')}
+ if(id==='shimo'){if(c>=3&&!F.naka)add('p1','naka',S.naka);add('D','sam2',S.takasugi);add('F','sam',S.katsura);
+  add('p2','sold','「長州向外國船開炮，結果被四國艦隊打得落花流水。」');add('p3','man','「奇兵隊不問出身，農民、商人都能拿槍。」');add('p4','wom','「關門海峽的潮流很急哦。」')}
+ if(id==='kago'){add('p1','sat',S.okubo);add('D','sat',S.saigo);add('p2','sat','「薩摩隼人，從不退縮！」');add('p3','wom','「櫻島又在冒煙了。」');add('p4','man','「薩英戰爭之後，藩裡反而跟英國親近了。」')}
+ if(id==='naga'){add('D','west',S.glover);add('E','man',F.shachu?'社中夥伴：「船隨時可以出航！要去哪裡，從選單選「海路」就行。」':'「龜山的山腰上，有間空屋子。」');
+  add('p2','girl','「長崎蛋糕，要不要嚐嚐？」');add('p3','man','「英國商人格拉巴先生，在南山手蓋了洋館。」');add('p4','monk','「出島的荷蘭人，帶來了好多新奇的書。」')}
+ if(id==='osaka'){add('p1','man','「天下的廚房大坂，米價又漲了。」');add('p2','wom','「商人只認銀子，不認主子。」');add('p3','sam',c>=4?'「將軍大人親自坐鎮大坂城，要征討長州。」':'「大坂灣也有黑船出沒。」')}
+ return L}
+const S={
+ async otome(){const F=G.F;if(F.otome)return say(G.ch>=1?'乙女：「你寄來的信，姊姊每封都讀了好幾遍。」':'乙女：「去檮原找那須俊平先生，他會帶你越過山。」');
+  await say('乙女：「龍馬，你真的要走？……姊姊知道攔不住你。」');await say('乙女：「這把肥前忠廣是家裡最好的刀，還有這些盤纏，拿去吧。」');
+  F.otome=1;G.gold+=50;G.bag.push(G.P[0].wp);G.P[0].wp='肥前忠廣';SE.lv();await say('得到了肥前忠廣（已裝備）與 50 兩！\n乙女：「去檮原找那須俊平先生，他會帶你越過山。」')},
+ async nasu(){const F=G.F;if(G.ch>0)return say('那須俊平：「聽說你在外頭闖出名堂了。好啊！」');if(F.path)return say('那須俊平：「山道就在村子西邊。保重！」');
+  await say('那須俊平：「要脫藩，就得越過西邊的韮之峠。藩裡的追手可不好惹。」',{keep:1});const c=await ask(['我要脫藩，請帶路','……讓我再想想','還是留在土佐吧'],{x:220,w:276});MW=null;
+  if(c===0){F.path=1;refreshNpcs();await say('那須俊平：「好！山中密道已經打開了，就在村子西邊。」\n（世界地圖上的山，出現了一條山道）')}
+  else if(c===2){await say('龍馬：「……我，還是留在土佐吧。」',{keep:1});const d=await ask(['就這樣吧','不，我還是要走'],{x:280,w:216});MW=null;if(d===0)return ending('tosa')}
+  else await say('那須俊平：「想清楚再來。男子漢一旦出發，就別回頭。」')},
+ async pass(){await say('「站住！坂本龍馬，脫藩可是死罪！」\n土佐藩的追手擋住了山道。');const r=await battle(['otte'],{story:1,bg:'forest'});if(r!=='win')return;
+  G.F.otte=1;G.ch=1;await cut('sea',['越過韮之峠，龍馬脫藩了。','從此他不再是土佐的鄉士，而是一介浪人。','「日本的夜明前，就快到了。」','——目標，江戶。']);save()},
+ async katsu(){const c=G.ch,F=G.F;
+  if(c===1){const r=await debate('katsu1');if(r!=='win')return say('龍馬：「……今天先撤退，下次再來。」');G.ch=2;G.gold+=200;await say('勝海舟：「京都才是天下的中心。去伏見的寺田屋落腳吧，那裡的老闆娘很照顧人。」\n（得到旅費 200 兩）');save();return}
+  if(c===7&&F.route==='buryoku'){if(F.k2)return;F.k2=1;const r=await debate('katsu2');return ending(r==='win'?'muketsu':'taika')}
+  await say('勝海舟：「龍馬，日本的海軍，就靠你們這些年輕人了。」')},
+ async teradaya(){await say('寺田屋・登勢：「哎呀，坂本先生。今晚就住下吧，不收錢。」');await fade(async()=>healAll());
+  await cut('night',['深夜，寺田屋。','「龍馬先生！快起來！」','一名女子從浴室衝上樓梯，衣衫不整，大聲示警——','「伏見奉行所的捕吏，把這裡包圍了！」']);
+  const r=await battle(['torigashira'],{story:1,bg:'night'});if(r!=='win')return;G.F.ryo=1;join('ryo');refreshNpcs();
+  await say('那名女子叫做阿龍。\n阿龍：「我也要一起走！大家的傷，我來照顧。」');SE.lv();await say('阿龍加入了隊伍！\n（阿龍會使用回復招式「手當」）');G.home='fushimi';save()},
+ async komatsu(){const c=G.ch,F=G.F;
+  if(c===2){if(!F.ryo)return say('小松帶刀：「伏見最近不太平靜，先去那裡看看吧。」');G.ch=3;await say('小松帶刀：「坂本君，薩摩想與長州和解，卻沒有人能牽線……」');await say('小松帶刀：「中岡慎太郎正在下關奔走。你去跟他會合，說服長州的桂小五郎吧。」');return}
+  if(c===5)return S.alliance();await say('小松帶刀：「坂本君，辛苦了。薩摩藩邸隨時歡迎你。」')},
+ async naka(){G.F.naka=1;join('naka');refreshNpcs();await say('中岡慎太郎：「龍馬！我也正想撮合薩長。一起幹吧！」');SE.lv();await say('中岡慎太郎加入了隊伍！')},
+ async takasugi(){const F=G.F;if(G.ch===3&&!F.i_katsura){F.i_katsura=1;await say('高杉晉作：「你要說服桂？那傢伙嘴硬，但說出口的都是真心話。」');return say('高杉晉作：「他講什麼，你就針對什麼反駁。別想太多！」\n（得到情報：桂說的話不會口是心非）')}
+  await say(G.ch>=5?'高杉晉作：「我的身體撐不了多久了……新時代，就交給你們了。」':'高杉晉作：「奇兵隊，任何人都能成為武士！」')},
+ async katsura(){const c=G.ch,F=G.F;
+  if(c===3){const r=await debate('katsura');if(r!=='win')return say('龍馬：「……桂先生的心結，沒那麼容易解開。」');G.ch=4;await say('桂小五郎：「不過，長州被禁止購買武器。沒有新式槍砲，長州撐不下去。」');return say('中岡：「去薩摩吧！只要西鄉點頭，就能用薩摩的名義買槍！」');}
+  if(c===4){if(!F.guns)return say('桂小五郎：「長州需要的是新式的槍。」');if(F.kokura)return;
+   await say('桂小五郎：「槍到了！……可是幕府軍已經攻到小倉口了！」');const r=await battle(['kokura','hohei'],{story:1,bg:'sea'});if(r!=='win')return;
+   F.kokura=1;F.gun=1;G.ch=5;await say('高杉晉作：「幹得好，坂本！這把史密斯威森短筒送你，防身用。」');SE.lv();await say('得到了 S&W 短筒！\n（龍馬可使用招式「短筒射擊」）');await say('桂小五郎：「我這就去京都。坂本君，薩摩藩邸見！」');save();return}
+  await say('桂小五郎：「坂本君，保重。」')},
+ async okubo(){const F=G.F;if(G.ch===4&&!F.i_saigo){F.i_saigo=1;return say('大久保一藏：「吉之助那人，從不說違心之論。他說什麼，就是什麼。」\n（得到情報：西鄉說的話不會口是心非）')}await say('大久保一藏：「薩摩不會永遠只當幕府的手下。」')},
+ async saigo(){const F=G.F;if(G.ch===4&&!F.saigo){const r=await debate('saigo');if(r!=='win')return say('龍馬：「……改天再來拜訪。」');F.saigo=1;return say('西鄉：「去長崎找格拉巴吧，就說是薩摩要的槍。」')}await say('西鄉吉之助：「坂本先生，日本就拜託了。」')},
+ async glover(){const F=G.F;if(G.ch===4&&F.saigo&&!F.guns){await say('格拉巴：「薩摩的名義？No problem！米涅槍七千三百挺，成交！」');F.guns=1;F.shachu=1;
+   await cut('sea',['慶應元年，長崎・龜山。','龍馬與同志們成立了日本第一家商社——「龜山社中」。','用薩摩的名義買槍，用長州的米回報薩摩。','生意，也能改變天下。']);refreshNpcs();return say('（選單開放「海路」：可搭船前往去過的城鎮）\n下一步：把槍送到下關給桂！')}
+  await say(G.ch===4?'格拉巴：「長州被幕府禁止買武器……除非，用薩摩的名義？」':'格拉巴：「Business is business！」')},
+ async alliance(){await cut('room',['慶應二年正月，京都・薩摩藩邸。','桂小五郎與西鄉吉之助相對而坐，誰也不肯先開口。','龍馬一拍榻榻米：「都什麼時候了！為了日本，還要計較面子嗎！」','……西鄉深深低下了頭。','薩長同盟，就此締結。']);
+  await say('小松帶刀：「坂本君，接下來呢？幕府還不會輕易倒下。」',{keep:1});const c=await ask(['以公議實現無血變革','以武力推翻幕府'],{x:180,w:316,title:'龍馬的決斷'});MW=null;
+  G.F.route=c===1?'buryoku':'kougi';G.ch=6;refreshNpcs();await say(c===1?'龍馬：「舊的不打倒，新的就站不起來。」\n——前往伏見，與薩摩軍會合！':'龍馬：「讓將軍自己交出政權，就不必流血。」\n——回土佐，說服後藤象二郎！');save()},
+ async goto(){const r=await debate('goto');if(r!=='win')return say('龍馬：「……後藤這關，不好過啊。」');
+  await cut('sea',['慶應三年六月，夕顏丸船上。','龍馬向後藤口述了新國家的藍圖——','一、天下政權奉還朝廷。\n二、設上下議政局，萬機決於公論……','後世稱之為「船中八策」。']);G.ch=7;refreshNpcs();save()},
+ async nijo(){const r=await debate('keiki');if(r!=='win')return say('龍馬：「……還差一步。」');
+  await cut('castle',['慶應三年十月十四日，二條城。','將軍德川慶喜，向朝廷奉還政權。','二百六十年的德川幕府，在這一天落幕。','龍馬：「將軍的決斷……我願為他獻上這條命。」']);G.ch=8;refreshNpcs();save()},
+ async oumi(){await say('近江屋：「坂本先生，二樓已經收拾好了。」');healAll();
+  await cut('night',['慶應三年十一月十五日夜，近江屋二樓。','龍馬感冒了，正和中岡慎太郎圍著火盆閒聊。','「十津川鄉士求見——」','樓梯上，傳來急促的腳步聲……']);
+  const r=await battle(['sasaki','mimawari'],{story:'end',bg:'night'});return ending(r==='win'?'kaientai':'oumiya')},
+ async toba(){await cut('fire',['慶應四年正月三日，鳥羽・伏見。','薩長軍與舊幕府軍激戰，伏見街道陷入火海。','錦之御旗揚起——','「新選組殺過來了！」']);
+  const r=await battle(['hijikata','shinsen'],{story:1,bg:'war'});if(r!=='win')return;G.ch=7;refreshNpcs();await say('舊幕府軍敗走。官軍東進，目標江戶。\n龍馬必須比大軍更早趕到江戶！');save()}};
+const STORY={async enter(id){if(id==='fushimi'&&G.ch===6&&G.F.route==='buryoku')await S.toba()},pass:()=>S.pass()};
+// ===== 結局 =====
+const ENDS={kaientai:{n:'真結局・世界的海援隊',p:'dawn',L:['刺客倒下了。龍馬與中岡，活了下來。','明治元年。新政府依「船中八策」開設議會，萬機決於公論。','西鄉、桂、後藤都進了新政府，龍馬卻婉拒了官位。','「我啊，想當世界的海援隊。」','數年後，一艘掛著海援隊旗的蒸汽船，駛向了太平洋的朝陽。']},
+ muketsu:{n:'江戶無血開城',p:'castle',L:['慶應四年三月，勝海舟與西鄉吉之助會談。','江戶城無血開城，百萬江戶百姓免於戰火。','龍馬站在品川的海邊，望著遠方的蒸汽船。','「仗打完了，真正的工作才要開始啊。」','——日本，迎來了明治。']},
+ oumiya:{n:'近江屋之變',p:'night',L:['慶應三年十一月十五日。','坂本龍馬與中岡慎太郎，在近江屋遇刺。','龍馬享年三十三歲。','大政奉還的果實，他終究沒能親眼看到……','但他畫下的藍圖，仍引領著新的日本。']},
+ taika:{n:'江戶大火',p:'fire',L:['談判破裂，官軍發動總攻。','勝海舟依計點火，江戶八百八町陷入火海。','新時代在灰燼中誕生，但代價太過沉重。','龍馬跪在焦土上：「我……還是太慢了嗎……」']},
+ tosa:{n:'桂濱之月',p:'tosa',L:['龍馬終究沒有越過山嶺。','他當了一輩子土佐鄉士，每晚到桂濱看月亮。','黑船、攘夷、倒幕……那些風雲，都與他無關了。','「如果那時候走出去，會怎樣呢？」','海浪，沒有回答。']}};
+async function ending(k){const e=ENDS[k],got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');got[k]=1;localStorage.setItem('bmk_rpg_end',JSON.stringify(got));
+ MENUS=[];await cut(e.p,e.L);SCN='end';END={e,n:Object.keys(got).length};document.title='END:'+k;if(window.FLOW)return;await waitKey();await wait(30);await waitKey();END=null;MW=null;busy=false;toTitle()}
+// ===== 標題・主迴圈 =====
+async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
+ enterTown('kochi');G.y=12;SCN='field';await say('【操作】方向鍵／WASD：移動\nZ・Enter：對話・調查　X・Esc：選單\n手機請用畫面下方按鈕。');await say('先去找乙女姊姊道別吧。\n（不知道該做什麼時，打開選單看「目標」；地圖上的▼就是目的地）')}
+async function toTitle(){SCN='title';MW=null;MENUS=[];busy=true;
+ for(;;){const has=!!localStorage.getItem('bmk_rpg'),c=await ask(['從頭開始',(has?'':'~')+'繼續冒險','結局收集'],{x:176,y:290,w:160});
+  if(c===0){newGame();await opening();break}
+  if(c===1&&has){G=JSON.parse(localStorage.getItem('bmk_rpg'));NPCL=G.loc==='world'?[]:buildNpcs(G.loc);MV=null;SCN='field';await say(ERA()+'，'+(town()?town().n:'旅途中')+'。冒險繼續——');break}
+  if(c===2){const got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');await say(Object.keys(ENDS).map(k=>(got[k]?'◆ '+ENDS[k].n:'◇ ？？？')).join('\n').replace(/^((?:.*\n){2}.*)\n/,'$1\n')+'\n（共 5 種結局，已收集 '+Object.keys(got).length+' 種）')}}
+ busy=false}
+function drawTitle(){X.drawImage(pic('title'),0,0,512,448);X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
+ txt('幕末謀略錄',258,66,'#000',56,'center');txt('幕末謀略錄',256,62,'#f4e4b0',56,'center');txt('～ 龍馬奔走記 ～',256,134,'#e0c080',22,'center');txt('一八六二 ― 一八六八',256,170,'#aab',14,'center')}
+function drawEnd(){X.fillStyle='rgba(0,0,0,.55)';X.fillRect(0,0,W,H);txt('～ '+END.e.n+' ～',256,150,'#f4e4b0',28,'center');txt('完',256,206,'#fff',40,'center');txt('已收集結局 '+END.n+' / 5',256,290,'#ccc',16,'center');if(T%60<40)txt('按 Z 回到標題',256,330,'#aaa',14,'center')}
+function loop(){T++;fieldUpdate();
+ if(SCN==='title')drawTitle();else if(SCN==='field'&&G)drawField();else if(SCN==='battle'&&B)drawBattle();else if(SCN==='debate'&&D)drawDebate();
+ else if(SCN==='cut'||SCN==='end'){X.drawImage(pic(CUT||(END&&END.e.p)||'title'),0,0,512,448);if(SCN==='end'&&END)drawEnd()}
+ if(OVER)OVER();drawMW();drawMenus();if(FADE>0){X.fillStyle='rgba(0,0,0,'+FADE+')';X.fillRect(0,0,W,H)}requestAnimationFrame(loop)}
+// ===== 測試 =====
+async function flowTest(route){window.DBGWIN=1;window.FLOW=1;newGame();G.P[0]=newMem('ryoma',30);const log=[];
+ const call=async(tw,slot,q)=>{if(q)window.BOTQ=q.slice();enterTown(tw);const[x,y]=SLOT[slot],n=NPCL.find(n=>n.x===x&&n.y===y);if(!n)throw Error('no npc '+tw+' '+slot+' ch'+G.ch);if(typeof n.t==='function')await n.t(n);log.push(tw+slot+':'+G.ch)};
+ await call('kochi','p1');await call('yusu','D',[0]);if(!G.F.path)throw Error('path');await STORY.pass();await call('edo','D');await call('fushimi','inn');await call('kyoto','F');
+ await call('shimo','p1');await call('shimo','D');await call('shimo','F');await call('kago','p1');await call('kago','D');await call('naga','D');await call('shimo','F');
+ if(G.ch!==5||G.P.length!==3||!G.F.gun)throw Error('ch5 '+G.ch+' '+G.P.length);await call('kyoto','F',[route==='kougi'?0:1]);
+ if(route==='kougi'){await call('kochi','D');await call('kyoto','D');await call('kyoto','E')}else{await enterTown('fushimi');await STORY.enter('fushimi');await call('edo','D')}
+ document.title+=' FLOW '+route+' OK ch'+G.ch+' '+log.join(',')}
+async function balTest(){const cases=[['otte',[['ryoma',5]]],['torigashira',[['ryoma',10]]],['kokura,hohei',[['ryoma',16],['ryo',15],['naka',16]]],['hijikata,shinsen',[['ryoma',22],['ryo',21],['naka',22]]],['sasaki,mimawari',[['ryoma',25],['ryo',24],['naka',25]]],['shinsen,mimawari,hohei',[['ryoma',20],['ryo',19],['naka',20]]],['ronin,tori',[['ryoma',9]]],['wolf,bandit',[['ryoma',3]]]],out=[];
+ for(const[fs,ps]of cases){let w=0;for(let i=0;i<20;i++){newGame();G.P=ps.map(([id,lv])=>newMem(id,lv));G.P[0].wp=G.P[0].lv>=20?'陸奧守吉行':G.P[0].lv>=10?'備前長船':'肥前忠廣';G.P[0].ar=G.P[0].lv>=20?'陣羽織':G.P[0].lv>=10?'鎖帷子':'稽古胴';G.F.gun=G.P[0].lv>=16;
+  if(G.P[2]){G.P[2].wp=G.P[0].lv>=20?'長曾禰虎徹':'胴田貫';G.P[2].ar='陣羽織';G.P[1].wp='小型洋銃';G.P[1].ar='打掛'}SCN='field';const r=await battle(fs.split(','),{story:'end'});if(r==='win')w++}out.push(fs+':'+w+'/20')}document.title='BAL '+out.join(' ')}
+mkTiles();genWorld();requestAnimationFrame(loop);
+window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
+(async()=>{const t=Q.get('t'),dm=Q.get('demo');
+ if(t==='flow'){try{await flowTest('kougi');await flowTest('buryoku')}catch(e){document.title='ERR '+e.message}return}
+ if(t==='bal'){await balTest();return}
+ if(dm){newGame();G.P.push(newMem('ryo',8),newMem('naka',9));G.F.gun=1;G.P[0]=newMem('ryoma',10);
+  if(dm==='field'){G.loc='world';G.x=30;G.y=16;G.dir=3;G.trail=[[29,16,3],[28,16,3],[27,16,3]];SCN='field';G.vis={kochi:1,osaka:1,fushimi:1};G.ch=2}
+  else if(dm==='town'){enterTown('kyoto');G.y=9;G.trail=[[10,10,1],[10,11,1]];SCN='field'}
+  else if(dm==='battle'){SCN='field';run(()=>battle(['shinsen','ronin','tori'],{bg:'town'}))}
+  else if(dm==='debate'){SCN='field';run(()=>debate('saigo'))}
+  else if(dm==='cut'){SCN='cut';CUT=Q.get('p')||'room'}
+  else if(dm==='status'){enterTown('kyoto');SCN='field';OVER=statusDraw}
+  return}
+ toTitle()})();
+</script></body></html>
