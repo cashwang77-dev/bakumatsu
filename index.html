@@ -182,7 +182,7 @@ let _hintT=0;
 function passHint(c){if(window.BOTQ||window.FLOW||G.F.path||MAP.k!=='world')return;if(c!=='1'&&c!=='^')return;const t=Date.now();if(t-_hintT<6000)return;_hintT=t;
  run(async()=>say(c==='1'?'韮之峠的山路被封住了，沒有熟悉山路的人帶路過不去。\n去檮原請那須俊平帶路吧。（出城往西北走）':'山勢險峻，無法翻越。\n聽說檮原的那須俊平熟悉山中小徑……'))}
 // 大地圖：Gemini 材質（無縫128px，每格取32px）＋物件
-['grass','water','road','plank'].forEach(k=>ld('wt_'+k+'.png'));'tree mtn snow castle town vil volc camp pass'.split(' ').forEach(k=>ld('wo_'+k+'.png'));
+['grass','water','road','plank'].forEach(k=>ld('wt_'+k+'.png'));'tree mtn snow castle town vil volc camp pass'.split(' ').forEach(k=>ld('wo_'+k+'.png'));'castle town vil volc camp pass'.split(' ').forEach(k=>ld('wi_'+k+'.png'));
 ['goto','katsura','keiki','kishu','saigo','shungaku'].forEach(k=>ld('bust_'+k+'.png'));
 const WT={},WT2={};
 function wtx(n){if(WT2[n])return WT2[n];const i=ld('wt_'+n+'.png');if(!i)return null;return WT2[n]=mk(256,128,g=>{g.drawImage(i,0,0);g.drawImage(i,128,0)})}
@@ -190,8 +190,8 @@ function wtex(n,x,y,o=0){const k=n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];c
 function wobj(n,x,y,gate){const k='o'+n+(x&3)+','+(y&3)+(gate?'g':'');if(WT[k])return WT[k];const b=wtex('grass',x,y),i=ld('wo_'+n+'.png');if(!b||!i)return null;
  return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0);g.drawImage(i,0,0);if(gate){px(g,'#3a2414',3,14,3,16);px(g,'#3a2414',26,14,3,16);px(g,'#e8d4a0',2,17,28,3);px(g,'#a88850',2,19,28,1);for(const x of[8,15,22]){px(g,'#fff',x,20,2,6);px(g,'#ccc',x+1,23,1,3)}}})}
 function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if(c==='^')return wobj(y<9||hh(x,y)<.15?'snow':'mtn',x,y);if(c==='f')return wobj('tree',x,y);
- if(c==='=')return wtex('road',x,y);if(c==='-')return wtex('plank',x,y);if(c>='A'&&c<='N')return wobj(TOWNS[c.charCodeAt(0)-65].ic,x,y);
- if(DENT[c])return wobj(DENT[c].ic,x,y,c==='1'&&!G.F.path);return wtex('grass',x,y)}
+ if(c==='=')return wtex('road',x,y);if(c==='-')return wtex('plank',x,y);if(c>='A'&&c<='N')return wtex('grass',x,y);
+ if(DENT[c])return c==='1'?wobj(DENT[c].ic,x,y,!G.F.path):wtex('grass',x,y);return wtex('grass',x,y)}
 // 城鎮／室內：Gemini 材質與物件
 'pave dirt ishi paddy floor roof wall kabe tat0 tat1'.split(' ').forEach(k=>ld('tt_'+k+'.png'));
 'willow chaya stall kosatsu hinomi torii nobori boat gate fence sakura lantern well barrel pine bonsai'.split(' ').forEach(k=>ld('to_'+k+'.png'));
@@ -209,6 +209,21 @@ function tTile(c,x,y,an,m){const t=m.t,R=m.rows,st=()=>t.vil?ttx('dirt',x,y):ttx
   case 'c':return tob('fence',gr(),gk);case 's':return tob('sakura',gr(),gk);case 'l':return tob('lantern',st(),sk);case 'W':return tob('well',st(),sk);case 'b':return tob('barrel',ttx('dirt',x,y),'d'+(x&3)+(y&3))}
  return null}
 function rTile(c,x,y){const fl=()=>ttx('floor',x,y),fk='f'+(x&3)+(y&3);switch(c){case 'm':return t1('tat'+((x+y)&1));case 'F':return fl();case 'P':return tob('bonsai',fl(),fk);case 'b':return tob('barrel',fl(),fk)}return null}
+// 路人走動：店家(K)/頭目/敵人不動，其餘在原位兩格內閒晃
+function npcTick(){if(!MAP||MAP.k==='world'||window.FLOW||window.BOTQ)return;
+ for(const n of NPCL){if(n.mv){n.mv.t+=2;if(n.mv.t>=32)n.mv=null;continue}
+  if(busy||n.k==='K'||n.boss||n.foe||n.still)continue;if(n.hx===undefined){n.hx=n.x;n.hy=n.y;n.cd=60+(Math.random()*120|0)}
+  if(--n.cd>0)continue;n.cd=70+(Math.random()*150|0);const d=Math.random()*4|0;if(Math.random()<.3){n.dir=d;continue}
+  const nx=n.x+DX[d],ny=n.y+DY[d],c=tileAt(nx,ny);n.dir=d;
+  if(Math.abs(nx-n.hx)>2||Math.abs(ny-n.hy)>2||c==='d'||!walk(nx,ny)||(nx===G.x&&ny===G.y)||G.trail.some(p=>p[0]===nx&&p[1]===ny))continue;
+  n.mv={fx:n.x,fy:n.y,t:0};n.x=nx;n.y=ny}}
+function npcPos(n){if(!n.mv)return[n.x,n.y];const p=n.mv.t/32;return[n.mv.fx+(n.x-n.mv.fx)*p,n.mv.fy+(n.y-n.mv.fy)*p]}
+// 大地圖城鎮/據點圖示：裁掉透明邊後放大到約 1.6 格，疊在地圖上
+function wIcon(n){return ld('wi_'+n+'.png')}
+function wIconDraw(ox,oy){const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
+ for(let ty=ty0-1;ty<ty0+16;ty++)for(let tx=tx0-1;tx<tx0+18;tx++){const c=tileAt(tx,ty);let n=null;
+  if(c>='A'&&c<='N')n=TOWNS[c.charCodeAt(0)-65].ic;else if(DENT[c]&&c!=='1')n=DENT[c].ic;if(!n)continue;const im=wIcon(n);if(!im)continue;
+  const S=n==='castle'?54:48,s=S/Math.max(im.width,im.height),w=im.width*s,h=im.height*s;X.drawImage(im,tx*32-ox+16-w/2,ty*32-oy+30-h,w,h)}}
 // ===== 像素美術 =====
 function dmap(g,map,pal,ox=0,oy=0,flip=false){map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=pal[row[x]];if(c)px(g,c,ox+(flip?row.length-1-x:x),oy+y)}})}
 function hex6(c){return c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c}
@@ -585,12 +600,12 @@ function drawField(){const m=MAP,room=m.k==='room';let cx=G.x*32,cy=G.y*32;if(MV
  X.fillStyle='#000';X.fillRect(0,0,W,H);const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
  for(let ty=ty0;ty<ty0+15;ty++)for(let tx=tx0;tx<tx0+17;tx++){const c=tileAt(tx,ty),im=timg(c,tx,ty),sx=tx*32-ox,sy=ty*32-oy;if(im)X.drawImage(im,sx,sy,32,32);
   if(m.k==='world'&&c==='~'){X.fillStyle='rgba(230,240,255,'+(.45+.2*((T>>4)&1))+')';const L=(a,b)=>tileAt(a,b)!=='~';if(L(tx,ty-1))X.fillRect(sx,sy,32,3);if(L(tx,ty+1))X.fillRect(sx,sy+29,32,3);if(L(tx-1,ty))X.fillRect(sx,sy,3,32);if(L(tx+1,ty))X.fillRect(sx+29,sy,3,32)}}
- const wf=(T>>4)&1;
+ const wf=(T>>4)&1;if(m.k==='world')wIconDraw(ox,oy);
  if(m.k==='town')m.t.doors.forEach(([dx,dy],i)=>{const x=dx*32-ox+16,y=dy*32-oy-12,s=dsign(m.t,i);if(!s||x<-20||x>530||y<-20||y>470)return;X.fillStyle='#f4ead0';X.fillRect(x-12,y-12,24,22);X.strokeStyle='#3a2410';X.lineWidth=2;X.strokeRect(x-12,y-12,24,22);txt(s,x,y-9,'#3a2410',16,'center')});
- if(m.k==='world'){const lab=(n,x,y)=>{const px_=x*32-ox+16,py=y*32-oy-14;X.font='12px '+FONT;const w=X.measureText(n).width+6;X.fillStyle='rgba(0,0,0,.6)';X.fillRect(px_-w/2,py-2,w,15);txt(n,px_,py,'#fff',12,'center')};
+ if(m.k==='world'){const lab=(n,x,y)=>{const px_=x*32-ox+16,py=y*32-oy+31;X.font='12px '+FONT;const w=X.measureText(n).width+6;X.fillStyle='rgba(0,0,0,.6)';X.fillRect(px_-w/2,py-2,w,15);txt(n,px_,py,'#fff',12,'center')};
   const g=goal();TOWNS.forEach(t=>{if(G.vis[t.id]||g.to===t.id)lab(t.n,t.x,t.y)});for(const k in DENT){const d=DENT[k];if(G.vis[d.d]||g.to==='d'+k)lab(DUN[d.d].n,d.x,d.y)}
   const tg=g.to&&(TID[g.to]||DENT[g.to.slice(1)]);if(tg&&T%40<26)txt('▼',tg.x*32-ox+16,tg.y*32-oy-34,'#ffd040',18,'center')}
- for(const n of NPCL){const x=n.x*32-ox,y=n.y*32-oy;if(n.foe){X.drawImage(fimg(n.foe),x-8,y-16,48,48);continue}X.drawImage(spr(n.s)[(n.dir||0)*2+wf],x,y,32,32);if(n.boss&&T%40<20)txt('！',x+16,y-18,'#ff6040',16,'center')}
+ for(const n of NPCL){const q=npcPos(n),x=q[0]*32-ox,y=q[1]*32-oy;if(n.foe){X.drawImage(fimg(n.foe),x-8,y-16,48,48);continue}X.drawImage(spr(n.s)[(n.dir||0)*2+(n.mv?(n.mv.t>>3)&1:wf)],x,y,32,32);if(n.boss&&T%40<20)txt('！',x+16,y-18,'#ff6040',16,'center')}
  for(let i=G.P.length-1;i>=1;i--){const to=G.trail[i-1];if(!to)continue;const fr=G.trail[i];let x=to[0],y=to[1];if(MV&&fr){const p=MV.t/32;x=fr[0]+(to[0]-fr[0])*p;y=fr[1]+(to[1]-fr[1])*p}
   X.drawImage(spr(G.P[i].id)[(fr?fr[2]:to[2])*2+wf],x*32-ox,y*32-oy,32,32)}
  X.drawImage(spr('ryoma')[G.dir*2+(MV?((MV.t>>3)&1):wf)],cx-ox,cy-oy,32,32);
@@ -995,7 +1010,7 @@ async function toTitle(){SCN='title';MW=null;MENUS=[];busy=true;
 function drawTitle(){X.drawImage(pic('title'),0,0,512,448);X.fillStyle='rgba(0,0,0,.25)';X.fillRect(0,0,W,H);
  txt('幕末謀略錄',258,66,'#000',56,'center');txt('幕末謀略錄',256,62,'#f4e4b0',56,'center');txt('～ 龍馬奔走記 ～',256,134,'#e0c080',22,'center');txt('一八六二 ― 一八六八',256,170,'#aab',14,'center')}
 function drawEnd(){X.fillStyle='rgba(0,0,0,.55)';X.fillRect(0,0,W,H);txt('～ '+END.e.n+' ～',256,150,'#f4e4b0',28,'center');txt('完',256,206,'#fff',40,'center');txt('已收集結局 '+END.n+' / 5',256,290,'#ccc',16,'center');if(T%60<40)txt('按 Z 回到標題',256,330,'#aaa',14,'center')}
-function loop(){T++;fieldUpdate();
+function loop(){T++;fieldUpdate();npcTick();
  if(SCN==='title')drawTitle();else if(SCN==='field'&&G&&MAP)drawField();else if(SCN==='battle'&&B)drawBattle();else if(SCN==='debate'&&D)drawDebate();
  else if(SCN==='cut'||SCN==='end'){X.drawImage(pic(CUT||(END&&END.e.p)||'title'),0,0,512,448);if(SCN==='end'&&END)drawEnd()}
  if(OVER)OVER();drawMW();drawMenus();if(FADE>0){X.fillStyle='rgba(0,0,0,'+FADE+')';X.fillRect(0,0,W,H)}requestAnimationFrame(loop)}
