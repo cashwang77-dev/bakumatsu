@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幕末謀略錄</title>
+<style>
+:root{--ink:#1f1a14;--paper:#efe6d0;--paper2:#f7f1e3;--red:#b3341f;--blue:#2c4a7c;--gold:#c9a24a;--mute:#7a6d5a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 10%,#f4ecd8,#e3d6b8);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU","Microsoft JhengHei",serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--ink);background:var(--paper2);color:var(--ink);padding:6px 10px;margin:3px;border-radius:3px;font-size:14px}
+button:hover:not(:disabled){background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.4;cursor:not-allowed}
+header{background:var(--ink);color:#eadfc4;padding:8px 14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+header h1{margin:0;font-size:20px;color:var(--gold);letter-spacing:4px}
+header .st{font-size:14px}header .st b{color:#fff}
+header button{background:#3a3128;color:#eadfc4;border-color:#6b5c48}
+.nbar{flex:1;min-width:220px;height:18px;background:var(--blue);position:relative;border:1px solid #6b5c48}
+.nbar div{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
+.nbar span{position:absolute;width:100%;text-align:center;font-size:12px;color:#fff;line-height:18px;text-shadow:0 0 3px #000}
+main{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;padding:10px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.box{background:rgba(247,241,227,.85);border:1px solid #b9a988;padding:10px;border-radius:4px}
+svg{width:100%;height:auto;display:block}
+.prov{cursor:pointer}.prov:hover circle{stroke:var(--gold);stroke-width:4}
+h2{margin:0 0 8px;font-size:20px;border-bottom:2px solid var(--red);padding-bottom:4px}
+h2 small{font-size:13px;color:var(--mute)}
+.crow{display:flex;align-items:center;gap:8px;padding:5px;border-bottom:1px dashed #c8b996;cursor:pointer}
+.crow:hover{background:#efe2c4}
+.crow .nm{width:96px;font-weight:bold}
+.ib{flex:1;height:8px;background:#d9ccad;position:relative}
+.ib i{position:absolute;top:0;bottom:0;left:50%}
+.tag{font-size:12px;padding:1px 5px;border-radius:3px;color:#fff}
+.t-ally{background:var(--red)}.t-foe{background:var(--blue)}.t-me{background:var(--gold);color:#000}
+#logbox{margin:0 10px 10px;max-height:190px;overflow:auto;font-size:13px}
+#logbox p{margin:2px 0}.good{color:#2f6b2f}.bad{color:var(--red)}.evt{color:#7a4b00;font-weight:bold}
+#ov{position:fixed;inset:0;background:rgba(20,15,10,.6);display:flex;align-items:center;justify-content:center;z-index:9;padding:10px}
+#ov.hidden{display:none}
+#modal{background:var(--paper2);border:3px double var(--ink);max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:16px;border-radius:4px;box-shadow:0 10px 40px #000}
+.gauge{height:24px;background:#d6c8a7;position:relative;border:1px solid var(--ink);margin:8px 0}
+.gauge div{height:100%;background:linear-gradient(90deg,#c46b3c,var(--red))}
+.gauge span{position:absolute;inset:0;text-align:center;line-height:24px;font-weight:bold}
+.hint{background:#efe2c4;padding:8px;border-left:4px solid var(--gold);margin:8px 0}
+.hand{display:flex;flex-wrap:wrap;justify-content:center}
+.card{width:92px;height:110px;font-size:22px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card small{font-size:11px;font-weight:normal;margin-top:4px}
+.c-理{border-color:#2c4a7c;color:#2c4a7c}.c-情{border-color:#b3341f;color:#b3341f}.c-勢{border-color:#7a5a00;color:#7a5a00}
+.c-看破,.c-沉著{border-style:dashed}
+.dlog p{margin:3px 0;font-size:14px}
+.rule{text-align:center;color:var(--mute);font-size:13px}
+.title{max-width:900px;margin:30px auto;padding:20px}
+.title h1{font-size:46px;text-align:center;letter-spacing:12px;margin:10px 0;color:var(--ink)}
+.title .sub{text-align:center;color:var(--mute);margin-bottom:20px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pick .box{cursor:pointer}.pick .box:hover{border-color:var(--red);background:#fff8ea}
+.endg{display:flex;flex-wrap:wrap;gap:6px}.endg span{border:1px solid #b9a988;padding:3px 8px;font-size:13px}
+.endg .lk{color:#aaa}
+.choice{display:block;width:100%;text-align:left;padding:10px;margin:6px 0}
+.stars{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ov" class="hidden"><div id="modal"></div></div>
+<script>
+// ===== 基本工具 =====
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SEASON=['春','夏','秋','冬'];
+const BEAT={理:'情',情:'勢',勢:'理'};
+const STAT={理:'int',情:'cha',勢:'fame'};
+const STATN={理:'知',情:'魅',勢:'名'};
+const CON_NAME={義:'大義名分',利:'實利得失',勢:'天下時勢'};
+const SIDE={1:'倒幕',[-1]:'佐幕'};
+const END_T=44;
+const PROV={薩摩:{x:80,y:468,w:14},肥前:{x:52,y:392,w:7},長州:{x:140,y:330,w:14},宇和島:{x:172,y:418,w:3},土佐:{x:238,y:428,w:8},
+大坂:{x:292,y:356,w:3},京都:{x:318,y:304,w:14},越前:{x:302,y:236,w:5},江戶:{x:458,y:306,w:22},水戶:{x:494,y:240,w:4},會津:{x:442,y:168,w:7}};
+const EDGES=[['薩摩','肥前',1],['薩摩','宇和島',2],['肥前','長州',1],['長州','宇和島',2],['長州','大坂',1],['宇和島','土佐',1],['土佐','大坂',2],
+['大坂','京都',1],['京都','越前',1],['京都','江戶',2],['江戶','水戶',1],['江戶','會津',1],['水戶','會津',1],['越前','會津',2]];
+const STUDY=['江戶','肥前','長州','越前'],SWORD=['江戶','土佐','京都'],FUND=['大坂','肥前','江戶'];
+// 名,所屬,立場(+倒幕/-佐幕),知,魅,武,名聲,論戰偏好,關心,階級,行動派,逝世回合
+const RAW=`井伊直弼,江戶,-90,70,40,50,90,理,義,3,0,8
+德川慶喜,江戶,-35,92,70,45,80,理,勢,3,0,
+勝海舟,江戶,0,88,82,55,55,理,勢,1,1,
+小栗忠順,江戶,-70,85,50,40,55,理,利,2,1,
+榎本武揚,江戶,-55,80,60,50,35,勢,利,1,0,
+山岡鐵舟,江戶,-25,60,78,88,35,情,義,1,0,
+大久保一翁,江戶,10,78,65,30,50,理,勢,2,0,
+岩倉具視,京都,5,92,60,30,60,勢,勢,3,1,
+三條實美,京都,60,60,55,20,60,情,義,3,0,
+中川宮,京都,-40,70,55,20,65,理,義,3,0,
+近藤勇,浪士,-80,45,68,92,25,情,義,1,1,
+土方歲三,浪士,-85,72,50,92,20,勢,義,1,1,
+松平容保,會津,-85,62,72,50,80,情,義,3,0,
+秋月悌次郎,會津,-40,72,60,40,30,理,義,1,0,
+德川慶篤,水戶,-10,45,40,30,55,情,利,3,0,
+德川齊昭,水戶,35,72,62,50,80,情,義,2,0,10
+藤田小四郎,水戶,75,45,58,70,20,情,義,1,1,
+松平春嶽,越前,0,78,75,30,80,理,勢,3,0,
+橋本左內,越前,35,92,60,30,40,理,利,1,0,7
+橫井小楠,越前,20,92,62,20,50,理,利,2,0,
+由利公正,越前,15,72,58,30,25,理,利,1,0,
+緒方洪庵,大坂,10,88,72,10,50,理,利,1,0,22
+鴻池善右衛門,大坂,-10,62,50,10,55,勢,利,2,0,
+毛利敬親,長州,20,50,75,20,80,情,勢,3,0,
+吉田松陰,長州,90,88,92,30,45,情,義,1,1,7
+桂小五郎,長州,70,85,80,82,50,理,勢,2,1,
+高杉晉作,長州,85,86,82,78,40,勢,勢,1,1,37
+久坂玄瑞,長州,90,78,82,55,40,情,義,1,1,26
+伊藤博文,長州,60,82,72,40,15,理,利,1,0,
+周布政之助,長州,30,72,60,30,50,理,利,2,0,26
+島津久光,薩摩,-15,72,50,40,85,勢,勢,3,0,
+西鄉隆盛,薩摩,50,76,96,72,60,情,義,2,1,
+大久保利通,薩摩,30,95,60,40,50,理,勢,2,1,
+小松帶刀,薩摩,20,82,82,40,55,理,利,2,0,
+五代友厚,薩摩,20,82,66,40,30,理,利,1,0,
+中村半次郎,薩摩,70,30,52,96,20,勢,義,1,1,
+山內容堂,土佐,-30,78,62,50,80,勢,義,3,0,
+後藤象二郎,土佐,-10,76,72,40,50,勢,利,2,0,
+武市半平太,土佐,80,72,82,82,45,情,義,1,1,29
+坂本龍馬,土佐,60,82,96,82,30,情,利,1,1,39
+中岡慎太郎,土佐,80,76,76,72,30,情,義,1,1,
+岩崎彌太郎,土佐,0,78,50,20,20,理,利,1,0,
+鍋島直正,肥前,0,88,60,30,75,理,利,3,0,
+大隈重信,肥前,30,86,68,30,20,理,利,1,0,
+江藤新平,肥前,40,88,50,40,20,理,義,1,0,
+伊達宗城,宇和島,10,78,66,40,70,理,勢,3,0,`;
+const PLAYABLE=[
+ {n:'坂本龍馬',s:1,diff:'★★',d:'土佐鄉士。魅力無雙，善於斡旋。專屬劇情：脫藩、勝海舟門下、龜山社中、薩長同盟、船中八策、近江屋。'},
+ {n:'桂小五郎',s:1,diff:'★★',d:'長州藩重臣，智勇兼備的「逃跑的小五郎」。專屬劇情：八一八政變、禁門之變、出石潛伏、薩長同盟。'},
+ {n:'西鄉隆盛',s:1,diff:'★',d:'薩摩巨人，情義感人。專屬劇情：月照投海、違命流放、長州征討、江戶開城。'},
+ {n:'勝海舟',s:1,diff:'★★★',d:'幕臣中的開明派，身在幕府心向天下。（倒幕）專屬劇情：咸臨丸、會見西鄉、江戶開城。'},
+ {n:'勝海舟',s:-1,diff:'★★★',d:'以幕臣之身，力挽幕府於狂瀾。（佐幕・公議路線）專屬劇情同上，但走向不同。'},
+ {n:'近藤勇',s:-1,diff:'★★★★',d:'試衛館道場主，劍鬼。以刀守護幕府。專屬劇情：浪士組上洛、池田屋、內部肅清、甲陽鎮撫。'}];
+const ENDINGS={
+ koubu:{t:'大政奉還・公議新政',s:'倒幕',d:'不流一滴血，幕府奉還大政。諸侯與志士共坐一堂，以「萬機決於公論」開啟新時代。這是最理想的維新。'},
+ edo:{t:'江戶無血開城',s:'倒幕',d:'官軍兵臨江戶，勝與西鄉兩雄會談，百萬江戶町民免於戰火。新政府在妥協中誕生。'},
+ oussei:{t:'王政復古・薩長新政府',s:'倒幕',d:'以武力與政變奪下天下。薩長主導的新政府雷厲風行，但舊幕臣的怨恨埋下了日後的火種。'},
+ boshin:{t:'戊辰戰火・慘勝',s:'倒幕',d:'內戰延燒一年有餘，會津、箱館血流成河。你們贏了，代價卻是無數同胞的性命。'},
+ split:{t:'天下分裂・列強環伺',s:'通用',d:'倒幕與佐幕勢均力敵，日本陷入長期內亂。英法兩國各扶一方，國家主權岌岌可危……'},
+ fall:{t:'志士凋零',s:'通用',d:'你的同志一個個倒下，理想終究未能實現。歷史記住的，是別人的名字。'},
+ chuko:{t:'幕府中興・公武合體',s:'佐幕',d:'朝廷與幕府攜手，雄藩歸心。德川體制在改革中延續，以漸進之道迎向近代。'},
+ rekko:{t:'雄藩聯合・列侯會議',s:'佐幕',d:'德川為首、雄藩共治的「大君制」誕生。這是一個也許更溫和的日本近代化之路。'},
+ kugatsu:{t:'幕府苟存',s:'佐幕',d:'幕府勉強撐過了風暴，但威信盡失、財政破產，前途依舊晦暗不明。'},
+ ezo:{t:'蝦夷共和國',s:'佐幕',d:'本州已失。你與榎本率艦隊北上箱館，以選舉產生總裁——亞洲最初的共和國，在冰雪中短暫閃耀。'},
+ aizu:{t:'會津落日',s:'佐幕',d:'鶴城在砲火中陷落，白虎隊少年自刃於飯盛山。你們以「義」殉節，忠誠至死不渝。'},
+ death:{t:'殞命',s:'通用',d:'志士死於刀下，壯志未酬。'},
+ omiya:{t:'近江屋之夜',s:'通用',d:'慶應三年冬，京都近江屋。刺客的刀比你的話更快。若你還在，這個國家會是什麼模樣？'}};
+const ME=()=>G.chars[G.me],C=id=>G.chars[id],byN=n=>G.chars.find(c=>c.n==n);
+const alive=n=>{const c=byN(n);return c&&c.alive};
+let G=null;
+
+function adj(p){return EDGES.filter(e=>e[0]==p||e[1]==p).map(e=>({to:e[0]==p?e[1]:e[0],cost:e[2]}))}
+function dateStr(t){return `${1858+Math.floor(t/4)}年${SEASON[t%4]}`}
+function log(t,cls=''){G.log.push({t:dateStr(G.t)+'｜'+t,cls})}
+function push(c,amt){c.ideo=clamp(Math.round(c.ideo+amt*G.s),-100,100)} // 正值=往玩家陣營
+function toward(c,side,amt){c.ideo=clamp(Math.round(c.ideo+amt*side),-100,100)}
+function ideoLabel(v){return v>=60?'倒幕':v>=20?'尊王':v>-20?'公武合體':v>-60?'佐幕':'佐幕強硬'}
+function weight(c){return (c.rank==3?4:c.rank==2?2:1)*(0.5+c.fame/100)}
+function stance(d){let a=0,b=0;for(const c of G.chars)if(c.alive&&c.d==d){const w=weight(c);a+=w*c.ideo;b+=w}return b?a/b:0}
+function nation(){let a=0,b=0;for(const d in PROV){a+=PROV[d].w*stance(d);b+=PROV[d].w}return a/b}
+function isAlly(n){const c=byN(n);return c&&c.alive&&c.ally}
+function fl(k){return G.flags[k]}
+
+// ===== 開新局 =====
+function newGame(pi){
+ const pk=PLAYABLE[pi],s=pk.s;
+ const chars=RAW.trim().split('\n').map((l,i)=>{const f=l.split(',');return{id:i,n:f[0],d:f[1],loc:f[1]=='浪士'?'江戶':f[1],ideo:+f[2],int:+f[3],cha:+f[4],war:+f[5],fame:+f[6],pref:f[7],con:f[8],rank:+f[9],act:f[10]=='1',die:f[11]?+f[11]:null,fr:30,alive:true,known:false,ally:false}});
+ const me=chars.find(c=>c.n==pk.n);
+ me.isP=true;me.ideo=s*80;me.die=null;me.known=true;
+ G={t:0,s,me:me.id,chars,ap:4,money:50,hp:100,susp:10,letters:{},log:[],sel:me.loc,flags:{},queue:[],done:{},over:false,db:null};
+ for(const c of chars){if(c.isP)continue;
+  c.fr=30+(c.d==me.d?20:0)+(c.ideo*s>40?10:0)-(c.ideo*s<-50?10:0);
+  if(c.d==me.d&&c.ideo*s>=50){c.ally=true;c.fr=60}}
+ if(pk.n=='勝海舟'){me.ideo=s*60;if(s==-1){byN('小栗忠順').ally=true}}
+ log(`你以「${me.n}」之身，投身${SIDE[s]}之志。`,'evt');
+ G.queue.push({title:'序章・黑船之後',text:`嘉永六年，美國黑船叩關。五年後的今天，「開國」與「攘夷」、「尊王」與「佐幕」撕裂了整個日本。<br><br>你是<b>${me.n}</b>，志在<b>${SIDE[s]}</b>。<br>以口舌、以人脈、以計謀，甚至以刀——在慶應四年(1868)冬天之前，讓天下大勢倒向你這一方。<br><br><small>提示：論戰是本作核心。先「探聽」對方的關心與偏好，再選對話題、讀對方的神色出牌。</small>`});
+ checkStories();render();
+}
+
+// ===== 畫面 =====
+function render(){
+ if(!G){titleScreen();return}
+ const me=ME(),n=nation();
+ $('#app').innerHTML=`<header><h1>幕末謀略錄</h1>
+ <span class=st>${dateStr(G.t)}　行動力<b>${G.ap}</b>　金<b>${G.money}</b>兩　體力<b>${G.hp}</b>　嫌疑<b style="color:${G.susp>=50?'#ff8a70':'#fff'}">${G.susp}</b></span>
+ <span class=st>${me.n}　知<b>${me.int}</b> 魅<b>${me.cha}</b> 武<b>${me.war}</b> 名<b>${me.fame}</b></span>
+ <div class=nbar title="天下大勢"><div style="width:${(n+100)/2}%"></div><span>天下大勢 倒幕 ${Math.round((n+100)/2)}% ｜ 佐幕 ${Math.round((100-n)/2)}%</span></div>
+ <button onclick="endTurn()">結束本季 ▶</button><button onclick="helpBox()">說明</button><button onclick="saveGame(1)">存檔</button><button onclick="G=null;render()">標題</button></header>
+ <main><div class=box>${mapSVG()}<div style="font-size:12px;color:var(--mute)">紅＝倒幕　藍＝佐幕　數字＝藩論　虛線＝海路(行動力2)　點擊藩國查看</div></div>
+ <div class=box>${provPanel()}</div></main>
+ <div id=logbox class=box>${G.log.slice(-60).reverse().map(l=>`<p class="${l.cls}">${l.t}</p>`).join('')}</div>`;
+ flushQueue();
+}
+function col(v){const a=Math.min(1,Math.abs(v)/70);return v>=0?`rgba(179,52,31,${.25+a*.75})`:`rgba(44,74,124,${.25+a*.75})`}
+function mapSVG(){
+ const me=ME();let s=`<svg viewBox="0 0 560 520"><rect width=560 height=520 fill="#cfdde0" opacity=".45"/>
+ <polygon points="30,368 95,356 122,400 116,470 96,506 52,500 32,452 18,402" fill="#e8dcbc" stroke="#9c8b68"/>
+ <polygon points="160,398 262,392 284,416 252,452 200,447 160,432" fill="#e8dcbc" stroke="#9c8b68"/>
+ <polygon points="98,330 160,298 262,290 288,228 360,198 420,138 472,88 524,108 534,200 522,262 482,322 400,334 330,342 280,372 200,362 118,362" fill="#e8dcbc" stroke="#9c8b68"/>`;
+ for(const[a,b,c]of EDGES){const A=PROV[a],B=PROV[b];s+=`<line x1=${A.x} y1=${A.y} x2=${B.x} y2=${B.y} stroke="#6b5c48" stroke-width=2 ${c>1?'stroke-dasharray="5 5"':''}/>`}
+ const nb=adj(me.loc).map(x=>x.to);
+ for(const p in PROV){const P=PROV[p],v=stance(p),allies=G.chars.filter(c=>c.alive&&c.ally&&c.loc==p).length;
+  s+=`<g class=prov onclick="G.sel='${p}';render()"><circle cx=${P.x} cy=${P.y} r=${14+P.w/2} fill="${col(v)}" stroke="${G.sel==p?'#c9a24a':nb.includes(p)?'#1f1a14':'#6b5c48'}" stroke-width="${G.sel==p?4:nb.includes(p)?2:1}"/>
+  <text x=${P.x} y=${P.y+4} text-anchor=middle font-size=13 font-weight=bold fill="#fff">${Math.round(v)}</text>
+  <text x=${P.x} y=${P.y-20-P.w/2} text-anchor=middle font-size=14 font-weight=bold fill="#1f1a14">${p}</text>
+  ${me.loc==p?`<text x=${P.x+18+P.w/2} y=${P.y+5} font-size=18>🏯</text>`:''}${allies?`<text x=${P.x-24-P.w/2} y=${P.y+5} font-size=12 fill="#b3341f">★${allies}</text>`:''}</g>`}
+ return s+'</svg>'}
+function provPanel(){
+ const me=ME(),p=G.sel,v=stance(p),here=p==me.loc;
+ const e=adj(me.loc).find(x=>x.to==p);
+ let h=`<h2>${p} <small>藩論 ${Math.round(v)}（${ideoLabel(v)}）・天下影響力 ${PROV[p].w}${G.letters[p]?'・持有介紹狀':''}</small></h2>`;
+ const cs=G.chars.filter(c=>c.alive&&c.loc==p);
+ h+=cs.map(c=>`<div class=crow onclick="openChar(${c.id})"><span class=nm>${c.n}</span>
+  <span class=ib><i style="${c.ideo>=0?`left:50%;width:${c.ideo/2}%;background:var(--red)`:`left:${50+c.ideo/2}%;width:${-c.ideo/2}%;background:var(--blue)`}"></i></span>
+  <span style="width:60px;font-size:12px">${ideoLabel(c.ideo)}</span>
+  ${c.isP?'<span class="tag t-me">你</span>':c.ally?'<span class="tag t-ally">同志</span>':(c.act&&c.ideo*G.s<=-50)?'<span class="tag t-foe">敵</span>':''}${c.rank==3?'<span class="tag" style="background:#7a5a00">首腦</span>':''}</div>`).join('')||'<p>（此地無要人）</p>';
+ if(here){
+  h+=`<h2 style="margin-top:10px">行動 <small>在${p}</small></h2>
+  <button onclick="act('speech')">街頭遊說(1)</button><button onclick="act('hide')">潛伏(1)</button><button onclick="act('rest')">休養(1)</button>
+  ${FUND.includes(p)?`<button onclick="act('fund')">籌措資金(1)</button>`:''}${STUDY.includes(p)?`<button onclick="act('study')">修習學問(1・5兩)</button>`:''}${SWORD.includes(p)?`<button onclick="act('sword')">劍術修行(1)</button>`:''}`;
+  h+=`<div style="margin-top:6px">${adj(p).map(x=>`<button onclick="move('${x.to}')" ${G.ap<x.cost||blocked()?'disabled':''}>→${x.to}(${x.cost})</button>`).join('')}</div>`;
+ }else if(e){h+=`<p><button onclick="move('${p}')" ${G.ap<e.cost||blocked()?'disabled':''}>前往${p}（行動力${e.cost}）</button></p>`}
+ else h+=`<p style="color:var(--mute)">距離遙遠，需經由鄰近藩國前往。</p>`;
+ return h}
+function blocked(){return G.flags.exile&&G.t<G.flags.exile}
+
+// ===== 對話框 =====
+function show(html,noClose){$('#modal').innerHTML=html+(noClose?'':`<p style="text-align:right"><button onclick="closeM()">關閉</button></p>`);$('#ov').classList.remove('hidden')}
+function closeM(){$('#ov').classList.add('hidden');render()}
+function isOpen(){return !$('#ov').classList.contains('hidden')}
+function toast(t){log(t,'bad');render()}
+function flushQueue(){
+ if(isOpen()||!G||!G.queue.length)return;
+ const q=G.queue.shift();
+ if(q.story){const S=STORY[q.story];show(`<h2>📜 ${S.title} <small>${dateStr(G.t)}</small></h2><p>${S.text(G)}</p>${S.ch.map((c,i)=>`<button class=choice onclick="choose('${q.story}',${i})">▶ ${typeof c.l=='function'?c.l():c.l}</button>`).join('')}`,true);return}
+ if(q.attack){attackBox(q.attack);return}
+ if(q.ending){endingBox(q.ending);return}
+ show(`<h2>${q.title}</h2><p>${q.text}</p><p style="text-align:right"><button onclick="closeM()">確定</button></p>`,true);
+}
+function choose(id,i){const S=STORY[id];const r=S.ch[i].f(G)||'';$('#ov').classList.add('hidden');
+ log(`【${S.title}】${typeof S.ch[i].l=='function'?S.ch[i].l():S.ch[i].l}`,'evt');if(chkDeath('death'))return;if(r)G.queue.unshift({title:S.title,text:r});render()}
+
+// ===== 移動與一般行動 =====
+function useAP(n){if(G.ap<n){toast('行動力不足');return false}G.ap-=n;return true}
+function move(to){const me=ME(),e=adj(me.loc).find(x=>x.to==to);if(!e||blocked())return;if(!useAP(e.cost))return;
+ me.loc=to;G.sel=to;log(`抵達${to}。`);if(stance(to)*G.s<-20){G.susp+=5;log(`${to}為敵方勢力範圍，行蹤引人注目（嫌疑+5）`,'bad')}render()}
+function act(k){const me=ME(),p=me.loc;if(!useAP(1))return;
+ if(k=='speech'){let c=0;for(const x of G.chars)if(x.alive&&!x.isP&&x.loc==p){push(x,(1+me.cha/30)*(x.rank==3?.3:1)*Math.random()*2);c++}
+  me.fame=Math.min(100,me.fame+2);const sp=stance(p)*G.s<0?12:5;G.susp+=sp;log(`在${p}街頭慷慨陳詞，名聲+2（嫌疑+${sp}）`)}
+ if(k=='hide'){G.susp=Math.max(0,G.susp-20);log('隱姓埋名，避人耳目（嫌疑-20）')}
+ if(k=='rest'){G.hp=Math.min(100,G.hp+25);log('靜養身體（體力+25）')}
+ if(k=='fund'){const g=8+Math.floor(me.int/6)+(p=='大坂'?6:0);G.money+=g;log(`奔走商家籌得${g}兩`,'good')}
+ if(k=='study'){if(G.money<5){G.ap++;return toast('金錢不足')}G.money-=5;const g=R(1,3);me.int=Math.min(100,me.int+g);log(`潛心學問，知略+${g}`,'good')}
+ if(k=='sword'){const g=R(1,3);me.war=Math.min(100,me.war+g);log(`苦練劍術，武勇+${g}`,'good')}
+ render()}
+
+// ===== 人物 =====
+function rankName(c){return c.rank==3?(c.d=='京都'?'朝廷重臣':c.d=='江戶'?'幕府首腦':'藩主'):c.rank==2?'重臣':c.d=='浪士'?'浪士':'藩士'}
+function openChar(id){
+ const c=C(id),me=ME(),here=c.loc==me.loc&&!c.isP&&c.alive;
+ let h=`<h2>${c.n} <small>${c.d}・${rankName(c)}</small></h2>
+ <p>知 ${c.int}　魅 ${c.cha}　武 ${c.war}　名 ${c.fame}</p>
+ <p>立場：<b>${ideoLabel(c.ideo)}</b>${c.known?`（${c.ideo}）`:''}　交情：${c.isP?'—':c.fr}</p>
+ <p>論戰偏好：<b>${c.known?c.pref+'（'+STATN[c.pref]+'）':'？'}</b>　關心話題：<b>${c.known?CON_NAME[c.con]:'？'}</b></p>
+ ${c.ally?'<p class=good>★ 你的同志。行動派同志會每季自動在所在地遊說。</p>':''}${!c.ally&&c.act&&c.ideo*G.s<=-50?'<p class=bad>⚠ 敵方行動派：會遊說各地、獵殺志士。</p>':''}`;
+ if(here){
+  const tk=c.talked===G.t;
+  h+=`<hr><button onclick="scout(${id})">探聽虛實(1)</button>
+  <button onclick="gift(${id})">宴請贈禮(1・10兩)</button>
+  <button onclick="bribe(${id})">重金收買(1・30兩)</button>
+  <button onclick="debateStart(${id})" ${tk?'disabled':''}>論戰說服(2)${tk?'・本季已談':''}</button>
+  <button onclick="rumor(${id})">散布流言(1・10兩)</button>
+  <button onclick="threat(${id})">威嚇(1)</button>
+  <button onclick="assassin(${id})" style="color:var(--red)">暗殺(2)</button>`;
+  if(c.ally)h+=`<hr><b>同志請託：</b><button onclick="ask(${id},'money')">借貸資金</button><button onclick="ask(${id},'letter')">求取${c.d}介紹狀</button><button onclick="ask(${id},'send')">派遣他地</button>`;
+ }
+ show(h)}
+function scout(id){const c=C(id),me=ME();if(!useAP(1))return;
+ if(c.int>me.int+15&&Math.random()<.5){log(`${c.n}城府極深，探聽不出什麼。`,'bad')}else{c.known=true;log(`探得${c.n}虛實：偏好「${c.pref}」、關心「${CON_NAME[c.con]}」、立場${c.ideo}。`,'good')}openChar(id)}
+function gift(id){const c=C(id);if(G.money<10)return toast('金錢不足');if(!useAP(1))return;G.money-=10;
+ const g=(c.con=='利'?15:c.con=='勢'?10:6)+R(0,4);c.fr=Math.min(100,c.fr+g);log(`宴請${c.n}，交情+${g}`);openChar(id)}
+function bribe(id){const c=C(id);if(G.money<30)return toast('金錢不足');if(!useAP(1))return;G.money-=30;
+ if(c.con=='利'){push(c,15);c.fr+=5;log(`${c.n}收下重金，態度明顯軟化。`,'good')}
+ else if(c.con=='勢'&&Math.random()<.5){push(c,8);log(`${c.n}掂了掂份量，略有動搖。`,'good')}
+ else{c.fr=Math.max(0,c.fr-20);log(`${c.n}怒道：「以金錢辱我耶！」交情-20`,'bad')}openChar(id)}
+function rumor(id){const c=C(id),me=ME();if(G.money<10)return toast('金錢不足');if(!useAP(1))return;G.money-=10;
+ if(me.int+R(0,40)>c.int+R(0,40)){c.fame=Math.max(0,c.fame-8);log(`流言四起，${c.n}名聲受損（名-8，其影響力下降）。`,'good')}
+ else{G.susp+=15;c.fr=Math.max(0,c.fr-15);log(`流言被識破，${c.n}知道是你在背後搞鬼！`,'bad')}openChar(id)}
+function threat(id){const c=C(id),me=ME();if(!useAP(1))return;G.susp+=10;
+ if(me.war+R(0,40)>c.war+R(0,40)){push(c,10);c.fr=Math.max(0,c.fr-20);log(`你按刀相逼，${c.n}被迫讓步（立場移動，交情大減）。`)}
+ else{G.hp-=15;me.fame=Math.max(0,me.fame-3);log(`${c.n}毫不畏懼，反將你擊退（體力-15）。`,'bad')}if(!chkDeath('death'))openChar(id)}
+function assassin(id){const c=C(id),me=ME();if(!useAP(2))return;
+ if(me.war+R(0,50)>c.war+(c.rank==3?40:0)+R(0,50)){c.alive=false;G.susp+=40;G.flags.kills=(G.flags.kills||0)+1;
+  const sd=Math.sign(c.ideo)||1;for(const x of G.chars)if(x.alive&&!x.isP&&x.d==c.d&&Math.sign(x.ideo)==sd){toward(x,sd,10);x.fr=Math.max(0,x.fr-20)}
+  log(`你斬殺了${c.n}！但其同藩之人誓言復仇。（嫌疑+40）`,'bad')}
+ else{G.hp-=40;G.susp+=30;log(`暗殺${c.n}失敗，負傷逃走（體力-40）。`,'bad')}
+ if(!chkDeath('death'))closeM()}
+function ask(id,k){const c=C(id);
+ if(k=='money'){if(c.lent===G.t)return toast('本季已向其借過');if(c.fr<50)return toast('交情不足50');const g=10+Math.floor(c.fame/5);G.money+=g;c.fr-=5;c.lent=G.t;log(`${c.n}慷慨解囊，得${g}兩。`,'good');return openChar(id)}
+ if(k=='letter'){if(c.rank<2&&c.fame<40)return toast('此人地位不足，無法引薦');if(c.d=='浪士')return toast('浪士無藩可引薦');G.letters[c.d]=true;log(`取得${c.n}所寫的${c.d}介紹狀，可謁見${c.d}首腦。`,'good');return openChar(id)}
+ if(k=='send'){show(`<h2>派遣${c.n}前往何處？</h2><p>同志將於下季抵達並在當地遊說。</p>${Object.keys(PROV).map(p=>`<button onclick="C(${id}).assign='${p}';log('派遣${c.n}前往${p}');closeM()">${p}</button>`).join('')}`)}}
+
+// ===== 論戰 =====
+function debateStart(id){const c=C(id),me=ME();
+ if(c.rank==3&&!(me.fame>=60||c.fr>=55||G.letters[c.d]))return show(`<h2>${c.n}</h2><p>門前侍衛冷冷擋下：「無名之輩，豈能面見${rankName(c)}？」</p><p>需要：名聲60以上、或交情55以上、或持有${c.d}介紹狀（向該藩同志請託）。</p>`);
+ if(G.ap<2)return toast('行動力不足（論戰需2）');
+ show(`<h2>與${c.n}論戰——選擇話題</h2><p>選對對方關心的話題，開局心意大幅提升；選錯則會被冷淡以對。${c.known?`<br>（已探知：對方關心「${CON_NAME[c.con]}」）`:'<br>（尚未探聽，只能憑直覺）'}</p>
+ <button class=choice onclick="debateGo(${id},'義')">▶ 大義名分 —— 談尊王、忠義、武士之道</button>
+ <button class=choice onclick="debateGo(${id},'利')">▶ 實利得失 —— 談富國、貿易、藩的存續</button>
+ <button class=choice onclick="debateGo(${id},'勢')">▶ 天下時勢 —— 談列強威脅、時代潮流</button>`)}
+function debateGo(id,topic){const c=C(id);if(!useAP(2))return;c.talked=G.t;
+ let g=40+(c.fr-30)/3+(topic==c.con?15:-8)-Math.max(0,-c.ideo*G.s)/6-(c.rank==3?8:0);
+ G.db={id,g:clamp(g,10,80),round:1,max:6,hand:[],last:[],msg:[topic==c.con?`${c.n}眼睛一亮：「此事正合我意，願聞其詳。」`:`${c.n}興致缺缺地喝了口茶……`]};
+ fillHand();oppPlan();renderDebate()}
+function rndCard(){const r=Math.random();if(r<.1)return{t:'看破'};if(r<.18)return{t:'沉著'};return{t:['理','情','勢'][R(0,2)],s:R(1,3)}}
+function fillHand(){while(G.db.hand.length<5)G.db.hand.push(rndCard())}
+function oppPlan(){const d=G.db,c=C(d.id),me=ME(),w={理:1,情:1,勢:1};w[c.pref]+=2;
+ const L=d.last;if(L.length>=2&&L[L.length-1]==L[L.length-2]){const k=Object.keys(BEAT).find(k=>BEAT[k]==L[L.length-1]);w[k]+=3;if(Math.random()<.6)d.msg.push(`<i>${c.n}似乎看穿了你的套路……</i>`)}
+ let r=Math.random()*(w.理+w.情+w.勢),t='理';for(const k in w){if((r-=w[k])<0){t=k;break}}
+ d.next={t,s:R(1,3)};d.acc=clamp(.55+(me.int-c.int)/150+(c.known?.15:0),.3,.92);
+ d.hint=Math.random()<d.acc?t:['理','情','勢'].filter(x=>x!=t)[R(0,1)];d.reveal=false}
+function pPow(k){const me=ME();return 6+k.s*5+me[STAT[k.t]]/8}
+function renderDebate(){const d=G.db,c=C(d.id);
+ const H={理:'對方翻開典籍、整理衣冠——似要引經據典，據理力爭。',情:'對方眼眶微紅、語氣漸熱——似要動之以情。',勢:'對方冷笑一聲、指向窗外——似要以時局與權勢壓人。'};
+ show(`<h2>論戰：${c.n} <small>第${Math.min(d.round,d.max)}/${d.max}回合</small></h2>
+ <div class=gauge><div style="width:${d.g}%"></div><span>${c.n}的心意 ${Math.round(d.g)} / 100</span></div>
+ <div class=rule>理 剋 情　｜　情 剋 勢　｜　勢 剋 理　　（心意達100即說服，降至0則論戰失敗）</div>
+ <div class=hint>${d.reveal?`👁 <b>看破！</b>對方必出「${d.next.t}」（力${'●'.repeat(d.next.s)}）`:`${H[d.hint]}<br><small>你的判讀把握：約${Math.round(d.acc*100)}%（受知略差距與是否探聽影響）</small>`}</div>
+ <div class=hand>${d.hand.map((k,i)=>`<button class="card c-${k.t}" onclick="play(${i})">${k.t}${k.s?'<br>'+'●'.repeat(k.s):''}<small>${k.s?`以${STATN[k.t]}・威力${Math.round(pPow(k))}`:k.t=='看破'?'看穿對方出牌':'防守並穩住局面'}</small></button>`).join('')}</div>
+ <div class=dlog>${d.msg.slice(-6).map(m=>`<p>${m}</p>`).join('')}</div>
+ <p style="text-align:right"><button onclick="debateEnd('quit')">拂袖而去</button></p>`,true)}
+function play(i){const d=G.db,c=C(d.id),k=d.hand.splice(i,1)[0],o=d.next;
+ if(k.t=='看破'){d.reveal=true;d.msg.push('你凝神觀察對方的一舉一動……');fillHand();return renderDebate()}
+ const op=6+o.s*5+c[STAT[o.t]]/8;
+ if(k.t=='沉著'){const x=Math.round(op*.4);d.g+=6-x;d.msg.push(`你沉住氣靜聽${c.n}以「${o.t}」發難，從容化解。（${6-x>=0?'+':''}${6-x}）`)}
+ else{const pp=pPow(k);
+  if(BEAT[k.t]==o.t){const x=Math.round(pp*1.5);d.g+=x;d.msg.push(`你以「${k.t}」破其「${o.t}」，${c.n}一時語塞！<b class=good>(+${x})</b>`)}
+  else if(BEAT[o.t]==k.t){const x=Math.round(op*1.5);d.g-=x;d.msg.push(`${c.n}以「${o.t}」破你的「${k.t}」，你啞口無言。<b class=bad>(-${x})</b>`)}
+  else{const x=Math.round((pp-op)*1.2);d.g+=x;d.msg.push(`雙方皆以「${k.t}」相爭，${x>=0?'你略勝一籌':'對方略佔上風'}。(${x>=0?'+':''}${x})`)}}
+ d.last.push(k.t);d.round++;d.g=clamp(d.g,0,100);
+ if(d.g>=100)return debateEnd('win');if(d.g<=0)return debateEnd('lose');if(d.round>d.max)return debateEnd(d.g>=65?'part':'draw');
+ fillHand();oppPlan();renderDebate()}
+function debateEnd(r){const c=C(G.db.id),me=ME();G.db=null;let t;
+ if(r=='win'){toward(c,G.s,30+me.cha/5);c.fr=Math.min(100,c.fr+15);me.fame=Math.min(100,me.fame+(c.rank==3?8:4));
+  t=`${c.n}長嘆一聲：「閣下所言甚是……」立場轉為「${ideoLabel(c.ideo)}」。`;
+  if(c.rank==3)t+=`<br><b>${c.d}的藩論為之一變！</b>`;
+  if(c.ideo*G.s>=30&&!c.ally){c.ally=true;t+=`<br><b class=good>★ ${c.n}成為你的同志！</b>`}log(`說服${c.n}成功！`,'good')}
+ else if(r=='part'){push(c,12);c.fr+=5;t=`${c.n}沉吟良久：「容我再想想。」立場略有鬆動。`;log(`與${c.n}論戰，略有成果。`)}
+ else if(r=='draw'||r=='quit'){c.fr=Math.max(0,c.fr-3);t=`雙方各執一詞，不歡而散。`;log(`與${c.n}論戰無果。`)}
+ else{c.fr=Math.max(0,c.fr-10);me.fame=Math.max(0,me.fame-2);t=`${c.n}拍案而起：「豎子不足與謀！」交情-10、名聲-2。`;if(c.ideo*G.s<-40){G.susp+=10;t+='<br>對方似乎向官府告發了你（嫌疑+10）。'}log(`論戰敗給${c.n}。`,'bad')}
+ show(`<h2>論戰結束</h2><p>${t}</p>`)}
+
+// ===== 回合推進 =====
+function endTurn(){if(G.over)return;const me=ME();
+ // 行動派 AI
+ for(const a of G.chars){if(!a.alive||a.isP||!a.act)continue;
+  const side=a.ally?G.s:(Math.abs(a.ideo)>=50?Math.sign(a.ideo):0);if(!side)continue;
+  if(a.ally&&a.assign&&a.assign!=a.loc){a.loc=a.assign;log(`同志${a.n}抵達${a.loc}。`);continue}
+  if(!a.ally&&Math.random()<.22){const ns=adj(a.loc);a.loc=(Math.random()<.4&&ns.some(x=>x.to=='京都'))?'京都':ns[R(0,ns.length-1)].to;continue}
+  const ts=G.chars.filter(c=>c.alive&&!c.isP&&c!==a&&c.loc==a.loc&&c.ideo*side<70);
+  if(ts.length){const tg=ts[R(0,ts.length-1)];
+   if(Math.random()<.35+(a.cha+a.int-tg.int*1.3)/300){toward(tg,side,(5+R(0,8))*(tg.rank==3?.4:1));
+    if(a.ally)log(`同志${a.n}在${a.loc}遊說${tg.n}，有所進展。`,'good');else if(tg.ally||tg.rank==3)log(`敵方${a.n}在${a.loc}遊說${tg.n}。`,'bad')}}
+  if(!a.ally&&side==-G.s&&a.war>=85&&Math.random()<.06){const v=G.chars.find(c=>c.alive&&c.ally&&!c.isP&&c.loc==a.loc);
+   if(v&&v.war+R(0,40)<a.war+R(0,40)){v.alive=false;log(`噩耗：同志${v.n}在${v.loc}遭${a.n}襲殺！`,'bad')}}}
+ for(const c of G.chars)if(c.ally&&c.alive&&c.ideo*G.s<10){c.ally=false;log(`${c.n}思想動搖，脫離同志行列。`,'bad')}
+ // 收支
+ const inc=5+(stance(me.d=='浪士'?me.loc:me.d)*G.s>0?8:2)+(fl('shachu')?12:0);G.money+=inc;
+ G.susp=Math.max(0,G.susp-5);G.hp=Math.min(100,G.hp+(me.loc==me.d?20:10));
+ G.t++;G.ap=4;
+ for(const c of G.chars)if(c.alive&&!c.isP&&c.die===G.t){c.alive=false;log(`${c.n}離開了人世。`,'bad')}
+ if(G.t>=END_T){finalEnding();return}
+ events();checkStories();
+ // 追殺
+ if(!G.queue.some(q=>q.attack)){const hs=G.chars.filter(a=>a.alive&&!a.isP&&a.act&&a.ideo*G.s<=-50&&a.war>=75&&a.loc==me.loc);
+  if(hs.length&&Math.random()<(G.susp-25)/110){G.queue.push({attack:{n:hs[0].n,war:hs[0].war,int:hs[0].int,fr:hs[0].fr}})}}
+ checkWin();saveGame();render()}
+
+function attackBox(a){const me=ME(),guard=G.chars.find(c=>c.alive&&c.ally&&!c.isP&&c.loc==me.loc&&c.war>=70);
+ G.atk=a;show(`<h2>⚔ 遇襲！</h2><p>夜深人靜，${a.n}帶人包圍了你的住處！</p>
+ <button class=choice onclick="atk('fight')">▶ 拔刀迎戰（武${me.war} 對 ${a.war}）</button>
+ <button class=choice onclick="atk('run')">▶ 機智脫身（以知略逃往鄰國）</button>
+ <button class=choice onclick="atk('talk')">▶ 曉以大義（以魅力說退對方）</button>
+ ${guard?`<button class=choice onclick="atk('guard')">▶ 同志${guard.n}挺身掩護</button>`:''}`,true)}
+function atk(k){const a=G.atk,me=ME();let t;
+ if(k=='fight'){if(me.war+R(0,50)>a.war+R(0,50)){me.fame+=3;t=`一番惡鬥，你擊退了${a.n}！名聲+3。`}else{const d=R(25,45);G.hp-=d;t=`寡不敵眾，你身負重傷（體力-${d}）。`}}
+ if(k=='run'){if(me.int+R(0,50)>a.int+R(0,40)+20){const ns=adj(me.loc);me.loc=ns[R(0,ns.length-1)].to;G.sel=me.loc;G.susp=Math.max(0,G.susp-10);t=`你從屋頂翻出，連夜逃往${me.loc}。`}else{const d=R(15,30);G.hp-=d;t=`逃跑時被砍中（體力-${d}）。`}}
+ if(k=='talk'){if(a.fr>=50||me.cha+R(0,40)>a.int+a.war/2+R(0,40)+30){t=`${a.n}收刀：「……今夜就當沒見過你。」`}else{const d=R(30,50);G.hp-=d;t=`「少廢話！」對方一刀劈來（體力-${d}）。`}}
+ if(k=='guard'){const g=G.chars.find(c=>c.alive&&c.ally&&!c.isP&&c.loc==me.loc&&c.war>=70);g.fr-=5;t=`${g.n}擋住刺客，你得以脫身。`}
+ G.atk=null;$('#ov').classList.add('hidden');log(t,G.hp<60?'bad':'');
+ if(chkDeath(fl('omiyaNow')?'omiya':'death'))return;G.flags.omiyaNow=0;G.queue.unshift({title:'夜襲之後',text:t});render()}
+function chkDeath(e){if(G.hp<=0){G.hp=0;G.over=true;G.queue=[{ending:e}];$('#ov').classList.add('hidden');render();return true}return false}
+
+// ===== 歷史事件 =====
+function ev(title,text){G.queue.push({title:'📅 '+title,text});log(title,'evt')}
+function inDom(d,f){for(const c of G.chars)if(c.alive&&!c.isP&&c.d==d)f(c)}
+function events(){const t=G.t,me=ME();
+ if(t==1){ev('安政大獄','大老井伊直弼簽訂通商條約，並大舉整肅反對派。尊攘志士紛紛下獄。');for(const c of G.chars)if(c.alive&&!c.isP&&c.ideo>40&&['江戶','京都'].includes(c.loc))c.fame=Math.max(0,c.fame-5);if(alive('井伊直弼'))byN('井伊直弼').fame+=5}
+ if(t==7)ev('松陰、左內刑死','吉田松陰、橋本左內於江戶傳馬町刑場就義。長州子弟悲憤填膺。'),inDom('長州',c=>toward(c,1,10));
+ if(t==8){ev('櫻田門外之變','雪中，水戶浪士襲殺大老井伊直弼。幕府威信一落千丈。');inDom('江戶',c=>toward(c,1,8))}
+ if(t==12){ev('和宮降嫁','皇妹和宮下嫁將軍家茂，「公武合體」成為朝野主流。');inDom('京都',c=>toward(c,-1,8))}
+ if(t==17){ev('寺田屋騷動・生麥事件','島津久光率兵上洛，鎮壓藩內激進派；歸途中隨從斬殺英國人。');inDom('薩摩',c=>{if(c.ideo>50)toward(c,-1,10)});if(alive('島津久光'))byN('島津久光').fame+=10}
+ if(t==20){ev('浪士組上洛・新選組成立','幕府召募浪士守衛京都，試衛館一派留京，成為「新選組」。');for(const n of['近藤勇','土方歲三']){const c=byN(n);if(c.alive&&!c.isP)c.loc='京都'}}
+ if(t==22){ev('八月十八日政變','薩摩與會津聯手，將長州勢力逐出京都。三條實美等七卿流亡長州。');for(const c of G.chars)if(c.alive&&!c.isP&&c.d=='長州'&&c.loc=='京都')c.loc='長州';if(alive('三條實美'))byN('三條實美').loc='長州';inDom('京都',c=>toward(c,-1,10));if(alive('松平容保'))byN('松平容保').fame+=10}
+ if(t==26){if(fl('kinmonStop'))ev('禁門之變——避免','在桂的力阻下，長州軍未進犯御所。久坂玄瑞得以存活，長州保住了元氣。');
+  else{ev('禁門之變','長州軍進攻御所，被會津、薩摩擊退。久坂玄瑞自刃，長州成為「朝敵」。');inDom('長州',c=>{c.fame=Math.max(0,c.fame-5);toward(c,1,10)})}}
+ if(t==27){ev('第一次長州征討','幕府號令諸藩征討長州。長州藩內保守派掌權，向幕府恭順。');if(alive('毛利敬親'))toward(byN('毛利敬親'),-1,fl('lenient')?8:25)}
+ if(t==28&&alive('高杉晉作')){ev('功山寺舉兵','高杉晉作率奇兵隊於功山寺起兵，奪回長州藩政。');if(alive('毛利敬親'))toward(byN('毛利敬親'),1,20)}
+ if(t==32&&!fl('satchoDone')){const sa=stance('薩摩'),ch=stance('長州');
+  if(G.s==1&&sa>10&&ch>30){G.flags.satcho=1;ev('薩長同盟','宿敵薩摩與長州於京都秘密結盟，倒幕之勢已成。');inDom('薩摩',c=>toward(c,1,10));inDom('長州',c=>toward(c,1,10))}
+  else if(sa>10&&ch>30){ev('薩長同盟','你未能阻止薩長兩藩的密約——倒幕派的力量大增。');inDom('薩摩',c=>toward(c,1,10))}
+  else ev('薩長交惡','薩摩與長州積怨難消，同盟之議胎死腹中。')}
+ if(t==34){if(stance('長州')>0){ev('第二次長州征討失敗','幕府大軍在四境戰爭中敗給裝備新式武器的長州。將軍家茂病逝，一橋慶喜繼任將軍。');inDom('江戶',c=>{c.fame=Math.max(0,c.fame-8);toward(c,1,6)})}
+  else{ev('長州屈服','長州藩不戰而降，幕府威信暫時回穩。慶喜繼任將軍。');inDom('長州',c=>toward(c,-1,15))}if(alive('德川慶喜'))byN('德川慶喜').fame+=10}
+ if(t==39){const n=nation();if(alive('德川慶喜')&&(n>0||fl('route')=='公議'&&G.s==1)){G.flags.taisei=1;ev('大政奉還','將軍慶喜於二條城宣布奉還政權於朝廷。幕府兩百六十年的統治，名義上結束了。');toward(byN('德川慶喜'),1,25)}
+  else ev('奉還之議遭拒','幕府拒絕奉還大政，各方劍拔弩張。');
+  const ry=byN('坂本龍馬');if(ry.alive&&!ry.isP&&Math.random()<.6){ry.alive=false;log('坂本龍馬於近江屋遇刺身亡。','bad')}}
+ if(t==40){const sd=Math.sign(nation())||1;ev('鳥羽伏見之戰・戊辰戰爭爆發','新政府軍與舊幕府軍在京都南郊開戰。天下諸藩紛紛選邊——大勢將決於此年。');for(const c of G.chars)if(c.alive&&!c.isP&&c.rank<3)toward(c,sd,5)}
+}
+
+// ===== 劇情線 =====
+const P_=n=>G&&ME().n==n;
+const STORY={
+ // --- 坂本龍馬 ---
+ ry1:{who:'坂本龍馬',t:[16,17],title:'脫藩',text:()=>'土佐藩容不下下士的志向。武市半平太的勤王黨也走到了瓶頸。你望著國境的山——要不要拋下藩籍，以一介浪人之身為天下奔走？',
+  ch:[{l:'脫藩！天下才是我的舞台',f:g=>{const m=ME();m.d='浪士';m.fame+=8;g.flags.dappan=1;g.susp+=10;inDom('土佐',c=>c.fr-=10);return '你越過了國境。從此無藩可依，卻也無人可縛。（名聲+8，土佐交情-10，失去藩的俸祿）'}},
+   {l:'留在土佐，與勤王黨共進退',f:g=>{if(alive('武市半平太'))byN('武市半平太').fr+=15;ME().fame+=2;return '你選擇留下，與武市並肩。（武市交情+15）'}}]},
+ ry2:{who:'坂本龍馬',t:[16,24],cond:g=>ME().loc=='江戶'&&alive('勝海舟')&&!g.done.ry2x,title:'拜訪勝海舟',text:()=>'你懷揣著刀，來到幕臣勝海舟的宅邸。有人說他是主張開國的「奸賊」——',
+  ch:[{l:'先聽聽他怎麼說',f:g=>{const k=byN('勝海舟');k.fr=80;k.known=true;if(G.s==1){toward(k,1,40);k.ally=true}ME().int+=8;g.flags.katsu=1;return '勝海舟攤開世界地圖：「攘夷？你連敵人長什麼樣都不知道。」——你當場拜他為師。（知略+8，勝海舟成為同志）'}},
+   {l:'拔刀！為天下除奸',f:g=>{const k=byN('勝海舟');k.fr=0;g.susp+=15;return '勝海舟從容閃開，冷笑：「年輕人，刀是砍不出國家的。」你被護衛逐出。（嫌疑+15）'}}]},
+ ry3:{who:'坂本龍馬',t:[24,30],cond:g=>['長州','薩摩','肥前'].includes(ME().loc)&&(g.flags.katsu||ME().fame>=40),title:'龜山社中',text:()=>'長崎港帆檣林立。你想到：若以貿易結社替各藩買船買槍，既能賺錢，又能把各藩串連起來……',
+  ch:[{l:'創立龜山社中',f:g=>{g.flags.shachu=1;g.money+=40;return '日本最初的商社誕生了。（金+40，此後每季收入+12）'}},
+   {l:'專心政事，不涉商賈',f:g=>{ME().fame+=5;return '你把心力放在奔走遊說上。（名聲+5）'}}]},
+ ry4:{who:'坂本龍馬',t:[31,32],title:'薩長同盟斡旋',text:()=>`禁門之變的血仇讓薩摩與長州勢如水火。但若兩藩不聯手，倒幕永無可能。${isAlly('西鄉隆盛')&&isAlly('桂小五郎')?'西鄉與桂都視你為同志——機會來了。':'你需要西鄉與桂都成為你的同志，斡旋才有把握。'}`,
+  ch:[{l:'親自斡旋，促成同盟',f:g=>{g.flags.satchoDone=1;if(isAlly('西鄉隆盛')&&isAlly('桂小五郎')){g.flags.satcho=1;inDom('薩摩',c=>toward(c,1,15));inDom('長州',c=>toward(c,1,15));ME().fame+=15;log('薩長同盟成立！','good');return '小松帶刀宅邸中，你一聲「為了日本！」讓西鄉與桂伸出了手。薩長同盟成立！（兩藩大幅倒向倒幕，名聲+15）'}ME().fame-=3;return '雙方互不相讓，會談破裂……（名聲-3）'}},
+   {l:'時機未到，交給天意',f:g=>''}]},
+ ry5:{who:'坂本龍馬',t:[37,38],title:'船中八策',text:()=>'在駛往京都的夕顏丸上，你寫下了新國家的藍圖：「大政奉還朝廷、設上下議政局、萬機決於公論……」這要以什麼方式實現？',
+  ch:[{l:'獻策土佐藩，以和平的大政奉還實現',f:g=>{g.flags.route='公議';if(alive('後藤象二郎')){const x=byN('後藤象二郎');toward(x,1,30);x.ally=x.ideo*G.s>=30}if(alive('山內容堂'))toward(byN('山內容堂'),1,20);return '後藤象二郎拍案叫好，山內容堂也動心了。和平之路已鋪好。（公議路線）'}},
+   {l:'和平太天真，唯有武力倒幕',f:g=>{g.flags.route='武力';if(alive('西鄉隆盛'))byN('西鄉隆盛').fr+=10;return '你把八策收進懷裡，轉向薩長的大砲。（武力路線）'}}]},
+ ry6:{who:'坂本龍馬',t:[39,39],title:'近江屋',text:()=>ME().loc=='京都'?'慶應三年十一月十五日，你感冒窩在近江屋二樓，與中岡慎太郎吃著軍雞鍋。樓下傳來：「十津川鄉士，求見坂本先生——」':'你人不在京都。聽說有人在近江屋附近徘徊打聽你的下落……',
+  ch:[{l:'讓他上來',f:g=>{if(ME().loc!='京都')return '你遠離京都，逃過一劫。';if(G.susp<30)return '來人真的只是送信的鄉士。虛驚一場。';g.flags.omiyaNow=1;g.queue.unshift({attack:{n:'見迴組刺客',war:88,int:50,fr:0}});return ''}},
+   {l:'起疑，從後門離開',f:g=>{g.susp=Math.max(0,g.susp-10);return '你披上外衣從後門溜走。那一夜，近江屋二樓的榻榻米上空無一人。'}}]},
+ // --- 桂小五郎 ---
+ kg1:{who:'桂小五郎',t:[22,22],title:'八月十八日政變',text:()=>'一夜之間，長州被逐出京都。同藩的人都撤回國了——你要走，還是留？',
+  ch:[{l:'變裝留京，潛伏打探',f:g=>{ME().loc='京都';g.sel='京都';g.susp+=20;ME().int+=3;return '你化身乞丐，躲在三條大橋下。（留在京都，嫌疑+20，知略+3）'}},
+   {l:'隨藩撤回長州',f:g=>{ME().loc='長州';g.sel='長州';inDom('長州',c=>c.fr+=5);return '你回到萩城，整頓人心。（長州交情+5）'}}]},
+ kg2:{who:'桂小五郎',t:[25,25],title:'進發京都之議',text:()=>'久坂玄瑞與來島又兵衛主張率兵進京「清君側」。你知道這是自取滅亡——但群情激憤。',
+  ch:[{l:'力排眾議，阻止出兵',f:g=>{const m=ME();if(m.cha+m.int/2+R(0,40)>130){g.flags.kinmonStop=1;const k=byN('久坂玄瑞');if(k.alive)k.die=null;if(alive('周布政之助'))byN('周布政之助').die=null;m.fame+=10;return '你一夜未眠，逐一說服各隊長。出兵之議撤回了！（避免禁門之變，久坂存活）'}return '「膽小鬼！」眾人推開了你。大軍還是出發了……'}},
+   {l:'隨軍進京',f:g=>{ME().loc='京都';g.sel='京都';g.susp+=30;g.hp-=20;ME().fame+=5;return '你隨軍進入京都。戰火將至。（嫌疑+30，體力-20）'}}]},
+ kg3:{who:'桂小五郎',t:[27,27],title:'出石潛伏',text:()=>'禁門之變後，幕府懸賞緝拿長州志士。你的畫像貼滿京都大街小巷。',
+  ch:[{l:'化身商人，潛伏但馬出石',f:g=>{g.susp=0;g.ap=1;return '你在出石經營雜貨鋪，避過了風頭。（嫌疑歸零，本季行動力只剩1）'}},
+   {l:'返回長州，重整藩論',f:g=>{ME().loc='長州';g.sel='長州';if(alive('毛利敬親'))toward(byN('毛利敬親'),1,10);return '你冒險回國，向藩主進言。'}}]},
+ kg4:{who:'桂小五郎',t:[31,32],title:'與宿敵握手',text:()=>'坂本龍馬帶來了薩摩的提議——與那個在禁門之變中殺了你同志的薩摩結盟。',
+  ch:[{l:'放下私怨，為天下結盟',f:g=>{g.flags.satchoDone=1;if(isAlly('西鄉隆盛')||(alive('西鄉隆盛')&&byN('西鄉隆盛').fr>=50)){g.flags.satcho=1;inDom('薩摩',c=>toward(c,1,15));inDom('長州',c=>toward(c,1,15));ME().fame+=12;return '你與西鄉在京都小松邸簽下六條密約。薩長同盟成立！'}return '西鄉對你仍存戒心，遲遲不肯出面……（需與西鄉交情50或同志）'}},
+   {l:'長州靠自己就夠了',f:g=>{g.flags.satchoDone=1;g.flags.alone=1;inDom('長州',c=>toward(c,1,10));inDom('薩摩',c=>c.fr-=10);return '長州決意獨力抗幕。（長州更激進，薩摩交情-10）'}}]},
+ // --- 西鄉隆盛 ---
+ sg1:{who:'西鄉隆盛',t:[3,3],title:'月照',text:()=>'安政大獄的追捕延伸到了薩摩。勤王僧月照走投無路，藩府命你將他「送往日向」——實則是要你在國境殺了他。',
+  ch:[{l:'與月照相擁投入錦江灣',f:g=>{g.hp-=40;ME().fame+=8;ME().cha+=3;return '冰冷的海水吞沒了兩人。你被救起，月照卻死了。你從此背負著這條命活下去。（體力-40，名聲+8，魅力+3）'}},
+   {l:'抗命，護送月照逃亡',f:g=>{g.susp+=25;if(alive('島津久光'))byN('島津久光').fr-=15;return '你帶著月照夜奔。（嫌疑+25，久光交情-15）'}}]},
+ sg2:{who:'西鄉隆盛',t:[17,17],title:'久光之命',text:()=>'島津久光要你在下關待命，你卻聽說京都的志士們正蠢蠢欲動，可能釀成大禍。',
+  ch:[{l:'遵命待在下關',f:g=>{if(alive('島津久光'))byN('島津久光').fr+=15;return '你壓下焦急，按兵不動。（久光交情+15）'}},
+   {l:'違命赴京，安撫志士',f:g=>{g.flags.exile=g.t+6;ME().loc='薩摩';g.sel='薩摩';ME().int+=10;ME().fame+=6;inDom('薩摩',c=>{if(c.ideo>40)c.fr+=10});return '久光大怒，將你流放沖永良部島。在牢檻中你讀遍群書。（一年半內不得離開薩摩，知略+10，名聲+6）'}}]},
+ sg3:{who:'西鄉隆盛',t:[27,27],title:'征長參謀',text:()=>'你被任命為征長軍參謀。長州已然恭順，如何處置？',
+  ch:[{l:'寬大處置，保存長州元氣',f:g=>{g.flags.lenient=1;inDom('長州',c=>{c.fr+=20;toward(c,1,5)});return '你只要求三家老切腹便撤兵。長州人記住了你的寬大。（長州交情+20）'}},
+   {l:'嚴懲，削其領地',f:g=>{inDom('長州',c=>{c.fr-=20;toward(c,-1,10)});inDom('江戶',c=>c.fr+=10);return '長州元氣大傷，卻也恨透了薩摩。'}}]},
+ // --- 勝海舟 ---
+ kt1:{who:'勝海舟',t:[8,8],title:'咸臨丸',text:()=>'幕府派遣使節赴美換約。你有機會指揮咸臨丸橫渡太平洋。',
+  ch:[{l:'率艦橫渡太平洋',f:g=>{ME().int+=8;ME().fame+=8;g.ap=1;return '舊金山的街道、議會與鐵路——你親眼看見了世界。（知略+8，名聲+8）'}},
+   {l:'留守江戶',f:g=>{ME().fame+=2;return '你留在江戶處理海軍事務。'}}]},
+ kt2:{who:'勝海舟',t:[25,26],title:'會見西鄉',text:()=>'薩摩的西鄉隆盛前來大坂拜訪你。這個巨漢眼神誠懇，問你：「幕府還有救嗎？」',
+  ch:[{l:'坦言：幕府已不可為，當行雄藩共和',f:g=>{const s=byN('西鄉隆盛');if(s.alive){s.fr+=25;s.known=true;if(G.s==1){toward(s,1,15);s.ally=true}}ME().fame+=5;if(G.s==-1)g.susp+=20;return G.s==1?'西鄉深深一拜。從此他視你為知己。':'你的直言傳回江戶，幕閣對你起了疑心。（嫌疑+20）'}},
+   {l:'勸說：唯有幕府主導改革才是正道',f:g=>{const s=byN('西鄉隆盛');if(s.alive){toward(s,-1,15);s.fr+=10}return '西鄉沉思良久，沒有反駁。'}}]},
+ // --- 近藤勇 ---
+ kd1:{who:'近藤勇',t:[20,20],title:'浪士組上洛',text:()=>'清河八郎率浪士組抵京後，竟宣稱要為尊攘而戰！他要帶大家回江戶。',
+  ch:[{l:'留在京都，守護將軍',f:g=>{ME().loc='京都';g.sel='京都';g.flags.shinsen=1;ME().war+=5;ME().fame+=8;if(alive('松平容保'))byN('松平容保').fr+=20;return '你與土方等人留京，投入會津藩麾下——新選組誕生。（武+5，名+8，容保交情+20）'}},
+   {l:'隨清河回江戶',f:g=>{ME().loc='江戶';g.sel='江戶';return '你回到試衛館。'}}]},
+ kd2:{who:'近藤勇',t:[25,25],cond:g=>g.flags.shinsen,title:'池田屋',text:()=>'密探回報：長州、土佐志士聚集在三條小橋的池田屋，密謀火燒御所、劫持天皇！',
+  ch:[{l:'即刻突入池田屋',f:g=>{const m=ME();if(m.war+R(0,40)>100){m.fame+=15;for(const c of G.chars)if(c.alive&&!c.isP&&c.loc=='京都'&&c.ideo>50&&c.rank<3&&Math.random()<.5){c.alive=false;log(`${c.n}於池田屋殞命。`,'good')}inDom('長州',c=>toward(c,1,10));return '「御用改！」——你親率四人突入，血戰兩小時。新選組威震天下！（名聲+15，但長州更加激憤）'}g.hp-=35;return '寡不敵眾，你負傷撤退。（體力-35）'}},
+   {l:'按兵不動，先行諜報',f:g=>{ME().int+=5;if(alive('桂小五郎'))byN('桂小五郎').known=true;return '你掌握了更多長州志士的動向。（知略+5）'}}]},
+ kd3:{who:'近藤勇',t:[35,35],cond:g=>g.flags.shinsen,title:'隊內分裂',text:()=>'參謀伊東甲子太郎率一派脫隊，自稱「御陵衛士」，暗中與薩摩往來。',
+  ch:[{l:'肅清——於油小路伏擊',f:g=>{ME().war+=3;g.susp+=10;inDom('薩摩',c=>c.fr-=10);return '月光下的油小路，叛徒倒在血泊中。（嫌疑+10，薩摩交情-10）'}},
+   {l:'好言慰留，以和為貴',f:g=>{ME().cha+=4;return '你放他們離去。（魅力+4）'}}]},
+ kd4:{who:'近藤勇',t:[41,41],title:'甲陽鎮撫隊',text:()=>'鳥羽伏見大敗後，你被派往甲府阻擋新政府軍。土方說：「近藤さん，往北走吧，會津與蝦夷還在。」',
+  ch:[{l:'死守甲府',f:g=>{if(ME().war+R(0,50)<110){g.hp-=50}ME().fame+=5;return '勝沼一戰，砲火如雨。'}},
+   {l:'北上，與榎本艦隊會合',f:g=>{g.flags.north=1;const e=byN('榎本武揚');if(e.alive){e.ally=true;e.fr=80}ME().loc='會津';g.sel='會津';return '你們踏上了北方之路。（榎本成為同志）'}}]},
+ // --- 共通 ---
+ edo:{who:null,t:[41,41],cond:g=>(P_('西鄉隆盛')||P_('勝海舟'))&&alive('勝海舟')&&alive('西鄉隆盛'),title:'江戶城總攻擊前夜',text:()=>'官軍已至品川。勝與西鄉在薩摩藩邸對坐，決定百萬江戶町民的命運。',
+  ch:[{l:'無血開城',f:g=>{g.flags.edoOpen=1;inDom('江戶',c=>toward(c,1,20));return '「我來擔保。」兩人一言而決。江戶城不戰而開。'}},
+   {l:()=>G.s==-1?'拒絕——江戶決一死戰':'總攻擊',f:g=>{g.flags.edoBurn=1;for(const c of G.chars)if(c.alive&&!c.isP)c.fr-=5;return '砲火燒紅了江戶的夜空……'}}]},
+ route:{who:null,t:[36,37],cond:g=>!g.flags.route,title:'路線抉擇',text:()=>G.s==1?'倒幕已是大勢所趨，但要如何結束兩百六十年的幕府？':'幕府風雨飄搖。要以何種姿態迎接新時代？',
+  ch:[{l:'公議路線：促幕府奉還政權，諸侯共議國事',f:g=>{g.flags.route='公議';for(const n of['松平春嶽','山內容堂','伊達宗城','德川慶喜'])if(alive(n))byN(n).fr+=10;return '你開始串聯開明的諸侯。（公議路線）'}},
+   {l:()=>G.s==1?'武力路線：以兵戈一舉推翻幕府':'主戰路線：以武力鎮壓叛藩',f:g=>{g.flags.route='武力';ME().war+=3;return '你決定以刀槍說話。（武力路線）'}}]}
+};
+function checkStories(){const me=ME();
+ for(const id in STORY){const S=STORY[id];if(G.done[id])continue;if(S.who&&me.n!=S.who)continue;
+  if(G.t<S.t[0])continue;if(G.t>S.t[1]){G.done[id]=1;continue}
+  if(S.cond&&!S.cond(G))continue;G.done[id]=1;G.queue.push({story:id})}}
+
+// ===== 勝負判定與結局 =====
+function checkWin(){if(G.over)return;const n=nation()*G.s,k=stance('京都')*G.s;
+ if(G.t>=16&&n>=35&&k>=20){let e;
+  if(G.s==1)e=(fl('route')=='公議'&&alive('德川慶喜')&&byN('德川慶喜').ideo>=0)||fl('taisei')&&fl('route')=='公議'?'koubu':fl('edoOpen')||(isAlly('勝海舟')&&isAlly('西鄉隆盛'))?'edo':'oussei';
+  else e=fl('route')=='公議'?'rekko':'chuko';
+  G.over=true;G.queue.push({ending:e})}
+ else if(G.t>=24&&n<=-55){G.over=true;G.queue.push({ending:G.s==-1&&fl('north')&&alive('榎本武揚')?'ezo':G.s==-1&&stance('會津')<-40?'aizu':'fall'})}}
+function finalEnding(){const n=nation()*G.s;let e;
+ if(n>=15)e=G.s==1?(fl('edoOpen')?'edo':'boshin'):'kugatsu';
+ else if(n>-10)e='split';
+ else if(G.s==-1)e=(fl('north')||isAlly('榎本武揚'))&&alive('榎本武揚')?'ezo':stance('會津')<-40?'aizu':'fall';
+ else e='fall';
+ G.over=true;G.queue=[{ending:e}];render()}
+function endingBox(e){const E=ENDINGS[e];const got=JSON.parse(localStorage.getItem('bmk_end')||'{}');got[e]=1;localStorage.setItem('bmk_end',JSON.stringify(got));localStorage.removeItem('bmk_save');
+ const me=ME(),allies=G.chars.filter(c=>c.alive&&c.ally).map(c=>c.n);
+ show(`<h2>🏯 結局：${E.t}</h2><p style="font-size:17px;line-height:1.8">${E.d}</p><hr>
+ <p>${me.n}（${SIDE[G.s]}）｜${dateStr(Math.min(G.t,END_T-1))}<br>天下大勢：倒幕 ${Math.round((nation()+100)/2)}%<br>名聲 ${me.fame}｜存活同志 ${allies.length} 人：${allies.join('、')||'無'}</p>
+ <p>已解鎖結局 ${Object.keys(got).length} / ${Object.keys(ENDINGS).length}</p>
+ <button onclick="G=null;closeM()">回到標題</button>`,true)}
+
+// ===== 存讀檔、標題、說明 =====
+function saveGame(manual){if(!G||G.over)return;localStorage.setItem('bmk_save',JSON.stringify(G));if(manual){log('已存檔。','good');render()}}
+function loadGame(){const s=localStorage.getItem('bmk_save');if(!s)return;G=JSON.parse(s);render()}
+function titleScreen(){const got=JSON.parse(localStorage.getItem('bmk_end')||'{}');
+ $('#app').innerHTML=`<div class=title><h1>幕末謀略錄</h1><div class=sub>一八五八 — 一八六八｜以言語與謀略，改寫維新</div>
+ ${localStorage.getItem('bmk_save')?`<p style="text-align:center"><button onclick="loadGame()">▶ 繼續上次的遊戲</button></p>`:''}
+ <h2>選擇你的志士</h2><div class=pick>${PLAYABLE.map((p,i)=>`<div class=box onclick="newGame(${i})"><b style="font-size:18px">${p.n}</b> <span class="tag ${p.s==1?'t-ally':'t-foe'}">${SIDE[p.s]}</span> <span class=stars>${p.diff}</span><p style="font-size:13px;margin:6px 0 0">${p.d}</p></div>`).join('')}</div>
+ <h2 style="margin-top:20px">結局收集 ${Object.keys(got).length}/${Object.keys(ENDINGS).length}</h2>
+ <div class=endg>${Object.entries(ENDINGS).map(([k,e])=>got[k]?`<span title="${e.d}">${e.t}<small>（${e.s}）</small></span>`:`<span class=lk>？？？（${e.s}）</span>`).join('')}</div>
+ <p style="text-align:center;margin-top:20px"><button onclick="helpBox()">遊戲說明</button></p></div>`}
+function helpBox(){show(`<h2>遊戲說明</h2><div style="font-size:14px;line-height:1.7">
+<b>目標</b>：1858春～1868冬，共44季。讓「天下大勢」倒向你的陣營（≥35%優勢且京都藩論站在你這邊）即提前勝利；時間到則依大勢判定結局。<br>
+<b>天下大勢</b>＝各藩藩論加權平均；藩論＝藩內人物立場依「階級×名聲」加權。<b>藩主/首腦權重最大</b>——說服藩主就能扭轉一藩。<br>
+<b>每季4點行動力</b>：移動(陸路1、海路2)、街頭遊說、籌錢、修行、潛伏、休養，以及對同地人物的各種謀略。<br>
+<b>鬥智手段</b>：<br>・探聽虛實——得知對方的論戰偏好與關心話題，也讓論戰中的判讀更準。<br>・宴請贈禮——提高交情；重視「實利」者最吃這套。<br>・重金收買——只對「實利」者有效，「大義」者會被激怒。<br>・散布流言——打擊對手名聲，削弱其在藩內的影響力。<br>・威嚇／暗殺——立竿見影，但嫌疑暴增，暗殺更會激起同藩反彈。<br>・同志請託——借錢、取得介紹狀（謁見藩主必備）、派遣到他地自動遊說。<br>
+<b>論戰</b>：先選話題（正中對方關心可大幅加分）。每回合依對方神色判讀其出牌：<b>理剋情、情剋勢、勢剋理</b>。判讀可能是假的——知略越高、事先探聽過越準。「看破」必定看穿，「沉著」用來防守。同一招連出，對方會看穿你的套路！<br>
+<b>嫌疑</b>：在敵方地盤活動會升高。嫌疑高時，敵方劍客（新選組、人斬）會來襲擊你。<br>
+<b>劇情線</b>：每位志士都有專屬劇情與抉擇，加上共通的歷史事件與路線抉擇，共有13種結局等你收集。</div>`)}
+render();
+</script>
+</body>
+</html>
