@@ -177,7 +177,7 @@ function bbg(n){return ld('bbg_'+n+'.jpg')||_bbg(n)}
 function fimg(k){return ld('foe_'+k+'.png')||_fimg(k)}
 const SPR2={};function spr(k){if(SPR2[k])return SPR2[k];const i=IM['spr_'+k+'.png']&&ld('spr_'+k+'.png');if(!i)return _spr(k);const fr={};for(let f=0;f<8;f++)fr[f]=mk(32,32,g=>g.drawImage(i,f*32,0,32,32,0,0,32,32));return SPR2[k]=fr}
 // 未開通的韮之峠：山＋注連繩柵欄
-function gateT(){return tile('gate',g=>{g.drawImage(mtnT(0),0,0);px(g,'#4a2e18',2,8,2,8);px(g,'#4a2e18',12,8,2,8);px(g,'#7a5030',2,8,1,8);px(g,'#7a5030',12,8,1,8);px(g,'#d8c090',1,9,14,2);px(g,'#a88850',1,10,14,1);for(const x of[4,8,11]){px(g,'#fff',x,11,1,3);px(g,'#ddd',x+1,12,1,2)}px(g,'#c02020',7,4,2,3);px(g,'#fff',7,5,2,1)})}
+function passGateT(){return tile('pgate',g=>{g.drawImage(mtnT(0),0,0);px(g,'#4a2e18',2,8,2,8);px(g,'#4a2e18',12,8,2,8);px(g,'#7a5030',2,8,1,8);px(g,'#7a5030',12,8,1,8);px(g,'#d8c090',1,9,14,2);px(g,'#a88850',1,10,14,1);for(const x of[4,8,11]){px(g,'#fff',x,11,1,3);px(g,'#ddd',x+1,12,1,2)}px(g,'#c02020',7,4,2,3);px(g,'#fff',7,5,2,1)})}
 let _hintT=0;
 function passHint(c){if(window.BOTQ||window.FLOW||G.F.path||MAP.k!=='world')return;if(c!=='1'&&c!=='^')return;const t=Date.now();if(t-_hintT<6000)return;_hintT=t;
  run(async()=>say(c==='1'?'韮之峠的山路被封住了，沒有熟悉山路的人帶路過不去。\n去檮原請那須俊平帶路吧。（出城往西北走）':'山勢險峻，無法翻越。\n聽說檮原的那須俊平熟悉山中小徑……'))}
@@ -192,6 +192,23 @@ function wobj(n,x,y,gate){const k='o'+n+(x&3)+','+(y&3)+(gate?'g':'');if(WT[k])r
 function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if(c==='^')return wobj(y<9||hh(x,y)<.15?'snow':'mtn',x,y);if(c==='f')return wobj('tree',x,y);
  if(c==='=')return wtex('road',x,y);if(c==='-')return wtex('plank',x,y);if(c>='A'&&c<='N')return wobj(TOWNS[c.charCodeAt(0)-65].ic,x,y);
  if(DENT[c])return wobj(DENT[c].ic,x,y,c==='1'&&!G.F.path);return wtex('grass',x,y)}
+// 城鎮／室內：Gemini 材質與物件
+'pave dirt ishi paddy floor roof wall kabe tat0 tat1'.split(' ').forEach(k=>ld('tt_'+k+'.png'));
+'willow chaya stall kosatsu hinomi torii nobori boat gate fence sakura lantern well barrel pine bonsai'.split(' ').forEach(k=>ld('to_'+k+'.png'));
+function ttx(n,x,y){const k='t'+n+(x&3)+','+(y&3);if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;return WT[k]=mk(32,32,g=>g.drawImage(i,(x&3)*32,(y&3)*32,32,32,0,0,32,32))}
+function t1(n){const k='t1'+n;if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;return WT[k]=mk(32,32,g=>g.drawImage(i,0,0,32,32))}
+function tob(n,b,bk){const k='to'+n+bk;if(WT[k])return WT[k];const i=ld('to_'+n+'.png');if(!b||!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,0,0)})}
+function troof(col,x,y,top,bot){const k='tr'+col+(x&3)+(y&3)+top+bot;if(WT[k])return WT[k];const b=ttx('roof',x,y);if(!b)return null;
+ return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0);g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,32,32);g.globalCompositeOperation='source-over';if(top){px(g,shade(col,1.5),0,0,32,3);px(g,'rgba(0,0,0,.35)',0,3,32,1)}if(bot){px(g,'rgba(0,0,0,.5)',0,27,32,5);px(g,shade(col,1.3),0,26,32,1)}})}
+function tTile(c,x,y,an,m){const t=m.t,R=m.rows,st=()=>t.vil?ttx('dirt',x,y):ttx('pave',x,y),gr=()=>wtex('grass',x,y),sk=(t.vil?'d':'p')+(x&3)+(y&3),gk='g'+(x&3)+(y&3);
+ switch(c){case '~':return wtex('water',x,y,an*16);case '=':return wtex('plank',x,y);case 'T':return tob('pine',gr(),gk);case 'g':return gr();case ',':return st();case '.':return ttx('dirt',x,y);
+  case 'r':return troof(t.roof,x,y,(R[y-1]||'')[x]!=='r',(R[y+1]||'')[x]!=='r');case 'R':return troof('#3a3a48',x,y,(R[y-1]||'')[x]!=='R',(R[y+1]||'')[x]!=='R');
+  case 'w':return t1('wall');case 'k':return t1('kabe');case 'Q':return ttx('ishi',x,y);case 'f':return ttx('paddy',x,y);
+  case 'Y':return tob('willow',gr(),gk);case 'U':return tob('chaya',st(),sk);case 'V':return tob('stall',st(),sk);case 'Z':return tob('kosatsu',st(),sk);case 'H':return tob('hinomi',st(),sk);
+  case 'I':return tob('torii',st(),sk);case 'n':return tob('nobori',st(),sk);case 'N':return tob('boat',wtex('water',x,y,an*16),'w'+an+(x&3)+(y&3));case 'G':return tob('gate',st(),sk);
+  case 'c':return tob('fence',gr(),gk);case 's':return tob('sakura',gr(),gk);case 'l':return tob('lantern',st(),sk);case 'W':return tob('well',st(),sk);case 'b':return tob('barrel',ttx('dirt',x,y),'d'+(x&3)+(y&3))}
+ return null}
+function rTile(c,x,y){const fl=()=>ttx('floor',x,y),fk='f'+(x&3)+(y&3);switch(c){case 'm':return t1('tat'+((x+y)&1));case 'F':return fl();case 'P':return tob('bonsai',fl(),fk);case 'b':return tob('barrel',fl(),fk)}return null}
 // ===== 像素美術 =====
 function dmap(g,map,pal,ox=0,oy=0,flip=false){map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=pal[row[x]];if(c)px(g,c,ox+(flip?row.length-1-x:x),oy+y)}})}
 function hex6(c){return c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c}
@@ -553,8 +570,8 @@ const DTH={mtn:['#5a9a44','#7a6a50'],war:['','#6a5a40'],volc:['#7a6656','#5a4a40
 function gnd(th,x,y){if(th==='mtn')return grassT(gv(x,y),DTH.mtn[0]);if(th==='volc')return tile('vg'+(gv(x,y)),g=>speck(g,'#7a6656',['#6a5646','#8a7666','#5a4a3a'],gv(x,y)*4+6,gv(x,y)+11));return dirtT(th==='fire'?2:hh(x,y)<.8?0:1)}
 function timg(c,x,y){const m=MAP,an=(T>>5)&1;
  if(m.k==='world'){{const r=wTile(c,x,y,an);if(r)return r}if(c==='~')return waterT(an);if(c==='^')return mtnT(y<9||hh(x,y)<.15);if(c==='f')return TREE();if(c==='=')return roadT();if(c==='-')return bridgeT();
-  if(c>='A'&&c<='N')return icon(TOWNS[c.charCodeAt(0)-65].ic);if(DENT[c])return c==='1'&&!G.F.path?gateT():icon(DENT[c].ic);return grassT(gv(x,y))}
- if(c==='X')return null;if(c==='~')return waterT(an);if(c==='=')return bridgeT();if(c==='T')return TREE();
+  if(c>='A'&&c<='N')return icon(TOWNS[c.charCodeAt(0)-65].ic);if(DENT[c])return c==='1'&&!G.F.path?passGateT():icon(DENT[c].ic);return grassT(gv(x,y))}
+ if(c==='X')return null;if(m.k==='town'){const r=tTile(c,x,y,an,m);if(r)return r}if(m.k==='room'){const r=rTile(c,x,y);if(r)return r}if(c==='~')return waterT(an);if(c==='=')return bridgeT();if(c==='T')return TREE();
  if(m.k==='town'){const t=m.t;switch(c){case 'g':return grassT(gv(x,y),t.vil?'#62a84a':undefined);case ',':return t.vil?dirtT(0):paveT();case '.':return dirtT(gv(x,y));
   case 'r':return roofT(t.roof,(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return wallT(x%3===1?1:0);case 'd':return doorT(dkind(t,t.doors.findIndex(d=>d[0]===x&&d[1]===y)));
   case 'R':return roofT('#2a2a34',(m.rows[y-1]||'')[x]!=='R',(m.rows[y+1]||'')[x]!=='R');case 'k':return kabeT(x);case 'Q':return ishiT();case 'Y':return willowT();case 'U':return chayaT();case 'V':return stallT();case 'Z':return kosatsuT();case 'H':return hinomiT();case 'I':return toriiT();case 'n':return noborT(x&1?'#2a4a8a':'#c8341e');case 'N':return boatT(an);case 'G':return gateT();
