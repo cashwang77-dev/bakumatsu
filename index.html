@@ -183,6 +183,24 @@ const BBG={};function bbg(n){return BBG[n]||(BBG[n]=mk(256,100,g=>{
  if(n==='inside'){for(let x=0;x<256;x+=32){px(g,'#ece2c8',x+3,6,26,50);px(g,'#c8bca0',x+15,6,1,50)}}
  if(n==='fire'){roofs(g,60,'#1a0a06','#2a1408');for(let i=0;i<20;i++){const x=hh(i,5)*256|0;px(g,'#ff8020',x,30+hh(i,6)*20|0,5,10);px(g,'#ffd050',x+1,36+hh(i,6)*20|0,3,4)}}
  if(n==='plain'){px(g,'#7a8a9a',30,40,60,20);px(g,'#7a8a9a',50,30,30,10);px(g,'#7a8a9a',170,36,70,24)}}))}
+// ===== 町屋追加圖塊 =====
+const GB=()=>grassT(0,'#5aa84a');
+function toriiT(){return tile('tor',g=>{g.drawImage(dirtT(0),0,0);px(g,'#c8341e',0,2,16,2);px(g,'#1a1a1a',0,1,16,1);px(g,'#c8341e',1,5,14,1);px(g,'#c8341e',2,4,2,12);px(g,'#c8341e',12,4,2,12);px(g,'#8a2010',2,13,2,3);px(g,'#8a2010',12,13,2,3);px(g,'#e8e0c8',6,5,4,2)})}
+function kosatsuT(){return tile('kos',g=>{g.drawImage(GB(),0,0);px(g,'rgba(0,0,0,.25)',1,13,15,3);px(g,'#5a3a1a',2,6,2,9);px(g,'#5a3a1a',12,6,2,9);px(g,'#3a2a1a',0,1,16,2);px(g,'#e8dcc0',1,3,14,7);for(let i=0;i<4;i++)px(g,'#222',3+i*3,4,1,5);px(g,'#6a5a3a',1,10,14,1);px(g,'#8a8a80',0,14,16,2)})}
+function hinomiT(){return tile('hnm',g=>{g.drawImage(GB(),0,0);px(g,'#4a3020',3,4,1,12);px(g,'#4a3020',12,4,1,12);for(let y=6;y<16;y+=3){px(g,'#6a4a2a',3,y,10,1)}px(g,'#3a2414',2,0,12,2);px(g,'#4a3020',4,2,8,2);px(g,'#d8b040',7,2,2,2);px(g,'#222',1,1,14,1)})}
+function chayaT(){return tile('chy',g=>{g.drawImage(dirtT(0),0,0);px(g,'rgba(0,0,0,.2)',2,13,13,2);px(g,'#c8241e',1,9,14,3);px(g,'#e84a3a',1,9,14,1);px(g,'#3a2414',2,12,1,3);px(g,'#3a2414',13,12,1,3);px(g,'#7a3a2a',7,0,2,9);px(g,'#d8341e',0,0,16,3);px(g,'#f8584a',3,0,10,1);px(g,'#a81e14',0,3,16,1)})}
+function boatT(f){return tile('bt'+f,g=>{g.drawImage(waterT(f),0,0);px(g,'#5a3a1a',1,8+f,14,4);px(g,'#7a5430',2,8+f,12,1);px(g,'#3a2414',0,9+f,1,2);px(g,'#3a2414',15,7+f,1,3);px(g,'#7a5a3a',7,1+f,1,7);px(g,'#ece4d0',4,1+f,3,6)})}
+function ishiT(){return tile('ish',g=>{px(g,'#8a8478',0,0,16,16);for(let y=0;y<16;y+=4)for(let x=(y/4&1)*3;x<16;x+=6){px(g,'#a8a294',x,y,5,3);px(g,'#6a6458',x,y+3,6,1)}})}
+function willowT(){return tile('wil',g=>{g.drawImage(GB(),0,0);px(g,'rgba(0,0,0,.2)',3,13,11,3);px(g,'#5a3a1a',7,6,2,9);px(g,'#6aaa3a',2,1,12,3);for(const x of[2,4,6,9,11,13])px(g,x%3?'#7ac24a':'#4a8a2a',x,3,1,6+(x%4));px(g,'#8ad25a',5,1,5,1)})}
+function stallT(){return tile('stl',g=>{g.drawImage(dirtT(0),0,0);px(g,'#6a4a2a',1,8,14,6);px(g,'#8a6a3a',1,8,14,1);px(g,'#e8a040',3,6,3,3);px(g,'#7ac04a',7,6,3,3);px(g,'#d84a3a',11,6,3,3);px(g,'#ece4d0',0,0,16,4);px(g,'#2a3a6a',0,1,16,1);px(g,'#3a2414',1,4,1,10);px(g,'#3a2414',14,4,1,10)})}
+function benchT(){return tile('bnc',g=>{g.drawImage(floorT(),0,0);px(g,'#c8241e',1,5,14,5);px(g,'#e84a3a',1,5,14,1);px(g,'#3a2414',2,10,2,4);px(g,'#3a2414',12,10,2,4);px(g,'#e8e0c8',6,6,2,2);px(g,'#3a6a3a',6,6,2,1)})}
+function deskT(){return tile('dsk',g=>{g.drawImage(tatT(0),0,0);px(g,'#5a3418',2,5,12,6);px(g,'#7a4a24',2,5,12,2);px(g,'#3a2010',3,11,1,3);px(g,'#3a2010',12,11,1,3);px(g,'#ece4d0',4,6,4,3);px(g,'#222',10,6,2,1)})}
+function kamaT(){return tile('kam',g=>{g.drawImage(floorT(),0,0);px(g,'#8a8478',1,4,14,11);px(g,'#a8a294',1,4,14,2);px(g,'#1a1a1a',4,9,3,4);px(g,'#1a1a1a',9,9,3,4);px(g,'#ff8030',5,11,1,2);px(g,'#ff8030',10,11,1,2);px(g,'#3a3a3a',3,1,4,4);px(g,'#3a3a3a',9,1,4,4)})}
+function yuT(f){return tile('yu'+f,g=>{px(g,'#7a5430',0,0,16,16);px(g,'#6ab8c8',1,1,14,14);px(g,'#8ad0d8',2,2,12,3);for(let i=0;i<3;i++)px(g,'rgba(255,255,255,.6)',2+i*5+f,4+((i+f)%2)*3,2,4)})}
+function noborT(c){return tile('nb'+c,g=>{g.drawImage(GB(),0,0);px(g,'#4a3020',3,0,1,16);px(g,c,4,1,8,12);px(g,shade(c,1.3),4,1,8,1);px(g,'#fff',6,4,4,1);px(g,'#fff',6,7,4,1);px(g,'#fff',6,10,3,1)})}
+function gateT(){return tile('gat',g=>{g.drawImage(paveT(),0,0);px(g,'#3a2414',0,0,3,16);px(g,'#3a2414',13,0,3,16);px(g,'#2a1a0a',0,0,16,3);px(g,'#5a3a20',1,3,1,13);px(g,'#5a3a20',14,3,1,13)})}
+Object.assign(NOREN,{tea:'#c8541e',bath:'#2a6a8a',school:'#3a3a3a',smith:'#4a4a4a'});
+function kabeT(x){return tile('kb'+(x%3),g=>{px(g,'#f0ece0',0,0,16,16);px(g,'#d8d0c0',0,13,16,3);px(g,'#2a2a30',0,15,16,1);if(x%3===1){px(g,'#1a1a1a',5,4,6,6);px(g,'#4a4a4a',7,4,1,6);px(g,'#4a4a4a',9,4,1,6)}})}
 // ===== 資料 =====
 const PAL={ryoma:{h:'#2a1a10',s:'#f0c090',b:'#3a3a52',k:'#5a4a3a',f:'#2a1a10'},ryo:{h:'#140c0c',s:'#f6d0a8',b:'#c84a6a',k:'#c84a6a',y:'#f0d060',long:1,cr:'#e8c040'},naka:{h:'#111',s:'#e0b080',b:'#2a4a3a',k:'#3a3a3a'},
  sam:{h:'#111',s:'#f0c090',b:'#4a4a6a',k:'#33334a'},sam2:{h:'#222',s:'#e8b888',b:'#6a3a2a',k:'#3a2a20'},old:{h:'#ccc',s:'#e8c098',b:'#6a6a50',k:'#4a4a3a'},
@@ -237,22 +255,65 @@ const FIMG={};function fimg(k){return FIMG[k]||(FIMG[k]=dFoe(Object.assign({sw:F
 const ENC=[['dog','dog','mamushi'],['wolf','bandit','mamushi','dog'],['wolf','bandit','hanri'],['hanri','ronin','tori','bandit'],['ronin','tori','joi'],['joi','pirate','ronin','tori'],['joi','pirate','shinsen','ronin'],['shinsen','mimawari','pirate'],['shinsen','mimawari','hohei'],['mimawari','hohei','shinsen']];
 // ===== 城鎮 =====
 const TOWNS=[
- {id:'tosa',n:'土佐',x:27,y:26,ic:'castle',roof:'#4a4a5a',inn:6,wp:['打刀','稽古胴','龍之根付'],it:['握飯','漢方藥','毒消草','煙玉'],B:[['house','坂本家','坂'],['dojo','武市道場','武'],['han','土佐藩廳','藩']]},
- {id:'yusu',n:'檮原',x:21,y:24,ic:'vil',roof:'#b8964a',inn:4,vil:1,wp:['打刀','稽古胴'],it:['握飯','毒消草','煙玉'],B:[['house','那須家','那'],['house','庄屋','庄'],['temple','三嶋神社','社']]},
- {id:'bakan',n:'馬關',x:11,y:14,ic:'town',roof:'#5a3a3a',inn:14,wp:['胴田貫','鎖帷子','打掛','羽織袴'],it:['握飯','漢方藥','仁丹','毒消草','焙烙玉','煙玉'],B:[['house','白石邸','白'],['han','長州藩會所','長'],['house','漁師町','漁']]},
- {id:'naga',n:'長崎',x:4,y:24,ic:'town',roof:'#8a3a2a',inn:18,wp:['小型洋銃','西洋外套','羽織袴','萬國公法','月琴'],it:['握飯','漢方藥','萬金丹','仁丹','毒消草','氣付藥','焙烙玉'],B:[['west','格拉巴邸','洋'],['house','龜山社中','龜'],['house','清風亭','清']]},
- {id:'satsu',n:'薩摩',x:9,y:32,ic:'castle',roof:'#3a3a44',inn:16,wp:['胴田貫','陣羽織','羽織袴'],it:['握飯','漢方藥','仁丹','毒消草','氣付藥','酒'],B:[['han','鶴丸城','城'],['house','大久保邸','大'],['house','西鄉邸','西']]},
- {id:'osaka',n:'大坂',x:34,y:17,ic:'castle',roof:'#3a3a48',inn:12,wp:['備前長船','鎖帷子','打掛','羽織袴','銀簪'],it:['握飯','漢方藥','萬金丹','仁丹','毒消草','氣付藥','焙烙玉','酒'],B:[['house','米問屋','米'],['han','土佐藩藏屋敷','土'],['house','適塾','塾']]},
- {id:'fushimi',n:'伏見',x:36,y:13,ic:'town',roof:'#4a3a30',inn:10,wp:['備前長船','鎖帷子','打掛','薙刀'],it:['握飯','漢方藥','仁丹','毒消草','酒','煙玉'],B:[['han','薩摩藩邸','薩'],['han','伏見奉行所','奉'],['house','酒藏','酒']],innN:'寺田屋'},
- {id:'kyo',n:'京',x:37,y:10,ic:'castle',roof:'#2a2a38',inn:20,wp:['陸奧守吉行','長曾禰虎徹','陣羽織','西洋外套','連發洋銃','數珠'],it:['握飯','漢方藥','萬金丹','仁丹','毒消草','氣付藥','焙烙玉'],B:[['han','薩摩藩邸','薩'],['han','二條城','城'],['shop','近江屋','近']]},
- {id:'edo',n:'江戶',x:55,y:11,ic:'castle',roof:'#34343e',inn:15,wp:['備前長船','鎖帷子','打掛','羽織袴','小型洋銃','龍之根付'],it:['握飯','漢方藥','仁丹','毒消草','氣付藥','酒','煙玉'],B:[['dojo','千葉道場','千'],['han','勝邸','勝'],['house','長屋','長']]},
- {id:'kobe',n:'神戶',x:31,y:15,ic:'town',roof:'#3a4a5a',inn:10,wp:['備前長船','鎖帷子','薙刀'],it:['握飯','漢方藥','仁丹','毒消草','煙玉'],B:[['dojo','海軍操練所','海'],['house','網元','網'],['house','長屋','長']]},
- {id:'fukui',n:'越前福井',x:39,y:7,ic:'castle',roof:'#3a3a3a',inn:10,wp:['備前長船','鎖帷子','數珠'],it:['握飯','漢方藥','仁丹','毒消草','煙玉'],B:[['house','橫井邸','橫'],['han','福井藩邸','藩'],['house','三岡邸','三']]},
- {id:'tomo',n:'鞆之浦',x:23,y:16,ic:'vil',roof:'#6a5a4a',inn:12,wp:['陣羽織','打掛','銀簪'],it:['握飯','漢方藥','萬金丹','毒消草','酒'],B:[['temple','福禪寺','寺'],['house','魚屋萬藏宅','魚'],['house','保命酒屋','酒']]},
- {id:'dazai',n:'太宰府',x:7,y:20,ic:'vil',roof:'#7a5a3a',inn:12,vil:1,wp:['胴田貫','羽織袴','數珠'],it:['握飯','漢方藥','仁丹','毒消草','煙玉'],B:[['temple','延壽王院','院'],['house','梅枝餅屋','餅'],['house','宿坊','坊']]}];
+ {id:'tosa',n:'土佐',x:27,y:26,ic:'castle',L:'castle',roof:'#4a4a5a',inn:6,wp:['打刀','稽古胴','龍之根付'],it:['握飯','漢方藥','毒消草','煙玉'],B:[['house','坂本家','坂'],['dojo','武市道場','武'],['han','土佐藩廳','藩'],['dojo','日根野道場','日'],['shop','才谷屋','才']]},
+ {id:'yusu',n:'檮原',x:21,y:24,ic:'vil',L:'vil',roof:'#b8964a',inn:4,vil:1,wp:['打刀','稽古胴'],it:['握飯','毒消草','煙玉'],B:[['house','那須家','那'],['house','庄屋','庄'],['temple','三嶋神社','社']]},
+ {id:'bakan',n:'馬關',x:11,y:14,ic:'town',L:'port',roof:'#5a3a3a',inn:14,wp:['胴田貫','鎖帷子','打掛','羽織袴'],it:['握飯','漢方藥','仁丹','毒消草','焙烙玉','煙玉'],B:[['house','白石邸','白'],['han','長州藩會所','長'],['house','漁師町','漁'],['house','伊藤家','伊'],['dojo','奇兵隊屯所','奇'],['temple','阿彌陀寺','寺']]},
+ {id:'naga',n:'長崎',x:4,y:24,ic:'town',L:'port',roof:'#8a3a2a',inn:18,wp:['小型洋銃','西洋外套','羽織袴','萬國公法','月琴'],it:['握飯','漢方藥','萬金丹','仁丹','毒消草','氣付藥','焙烙玉'],B:[['west','格拉巴邸','洋'],['house','龜山社中','龜'],['house','清風亭','清'],['house','小曾根家','曾'],['shop','大浦屋','浦'],['west','出島商館','蘭']]},
+ {id:'satsu',n:'薩摩',x:9,y:32,ic:'castle',L:'castle',roof:'#3a3a44',inn:16,wp:['胴田貫','陣羽織','羽織袴'],it:['握飯','漢方藥','仁丹','毒消草','氣付藥','酒'],B:[['han','鶴丸城','城'],['house','大久保邸','大'],['house','西鄉邸','西'],['house','小松邸','小'],['west','集成館','集']]},
+ {id:'osaka',n:'大坂',x:34,y:17,ic:'castle',L:'town',roof:'#3a3a48',inn:12,wp:['備前長船','鎖帷子','打掛','羽織袴','銀簪'],it:['握飯','漢方藥','萬金丹','仁丹','毒消草','氣付藥','焙烙玉','酒'],B:[['house','米問屋','米'],['han','土佐藩藏屋敷','土'],['house','適塾','塾'],['house','賭場','賭'],['temple','天滿宮','天']]},
+ {id:'fushimi',n:'伏見',x:36,y:13,ic:'town',L:'town',roof:'#4a3a30',inn:10,wp:['備前長船','鎖帷子','打掛','薙刀'],it:['握飯','漢方藥','仁丹','毒消草','酒','煙玉'],B:[['han','薩摩藩邸','薩'],['han','伏見奉行所','奉'],['house','酒藏','酒'],['house','材木小屋','材']],innN:'寺田屋'},
+ {id:'kyo',n:'京',x:37,y:10,ic:'castle',L:'castle',roof:'#2a2a38',inn:20,wp:['陸奧守吉行','長曾禰虎徹','陣羽織','西洋外套','連發洋銃','數珠'],it:['握飯','漢方藥','萬金丹','仁丹','毒消草','氣付藥','焙烙玉'],B:[['han','薩摩藩邸','薩'],['han','二條城','城'],['shop','近江屋','近'],['house','小松邸','小'],['inn','池田屋','池'],['inn','扇岩','扇'],['shop','酢屋','酢']]},
+ {id:'edo',n:'江戶',x:55,y:11,ic:'castle',L:'castle',roof:'#34343e',inn:15,wp:['備前長船','鎖帷子','打掛','羽織袴','小型洋銃','龍之根付'],it:['握飯','漢方藥','仁丹','毒消草','氣付藥','酒','煙玉'],B:[['dojo','千葉道場','千'],['han','勝邸','勝'],['house','長屋','長'],['han','越前藩邸','越'],['dojo','玄武館','玄']]},
+ {id:'kobe',n:'神戶',x:31,y:15,ic:'town',L:'port',roof:'#3a4a5a',inn:10,wp:['備前長船','鎖帷子','薙刀'],it:['握飯','漢方藥','仁丹','毒消草','煙玉'],B:[['dojo','海軍操練所','海'],['house','網元','網'],['house','長屋','長'],['house','勝塾','勝'],['temple','生田神社','生']]},
+ {id:'fukui',n:'越前福井',x:39,y:7,ic:'castle',L:'castle',roof:'#3a3a3a',inn:10,wp:['備前長船','鎖帷子','數珠'],it:['握飯','漢方藥','仁丹','毒消草','煙玉'],B:[['house','橫井邸','橫'],['han','福井藩邸','藩'],['house','三岡邸','三'],['temple','足羽神社','足']],innN:'莨屋'},
+ {id:'tomo',n:'鞆之浦',x:23,y:16,ic:'vil',L:'port',roof:'#6a5a4a',inn:12,wp:['陣羽織','打掛','銀簪'],it:['握飯','漢方藥','萬金丹','毒消草','酒'],B:[['temple','福禪寺','寺'],['house','魚屋萬藏宅','魚'],['house','保命酒屋','酒'],['house','桝屋','桝']]},
+ {id:'dazai',n:'太宰府',x:7,y:20,ic:'vil',L:'vil',roof:'#7a5a3a',inn:12,vil:1,shrine:1,wp:['胴田貫','羽織袴','數珠'],it:['握飯','漢方藥','仁丹','毒消草','煙玉'],B:[['temple','延壽王院','院'],['house','梅枝餅屋','餅'],['house','宿坊','坊'],['temple','天滿宮','天']]},
+ {id:'naga2',n:'伊予長濱',x:16,y:23,ic:'vil',L:'port',roof:'#7a6a5a',inn:6,vil:1,wp:['打刀','稽古胴','守袋'],it:['握飯','漢方藥','毒消草','煙玉'],B:[['house','船宿','船'],['house','網元','網'],['han','大洲藩番所','番']]}];
 const TID={};TOWNS.forEach((t,i)=>{TID[t.id]=t;t.i=i});
-const TMAP=["TTTTTTTTTTTTTTTTTTTTTTTT","TsgrrrrrrggggggrrrrrrrsT","TggrrrrrrgglgggrrrrrrrgT","TggwwwdwwggggggwwdwwwwWT","Tg,,,,,,,,,,,,,,,,,,,,gT","Tg,gggggggb,,gggggggg,gT","Tg,grrrrrgg,,grrrrrgs,gT","Tg,grrrrrgg,,grrrrrgg,gT","Tg,gwwdwwlg,,gwdwwwgl,gT","Tg,,,,,,,,,,,,,,,,,,,,gT","T~~~~~~~~~~==~~~~~~~~~~T","Tgrrrrrrgff,,ffgrrrrrrgT","Tgrrrrrrgff,,ffgrrrrrrgT","TgwwwdwwTff,,ffTwwwdwwgT","Tg,,,,,,,,,,,,,,,,,,,,gT","Tslggbgsgg,,,,ggsgbgglsT","TTTTTTTTTTT,,TTTTTTTTTTT","TTTTTTTTTTT,,TTTTTTTTTTT"];
-const PS={p1:[4,4],p2:[19,9],p3:[14,5],p4:[8,14],p5:[17,15],p6:[20,4],p7:[3,9]};
+// ===== 町並生成 =====
+const GEN={nagaya:{n:'長屋',room:'house',ty:'house'},minka:{n:'民家',room:'house',ty:'house'},farm:{n:'農家',room:'house',ty:'house'},fisher:{n:'漁師之家',room:'house',ty:'house'},
+ tea:{n:'茶屋',sg:'茶',room:'tea',ty:'tea'},bath:{n:'湯屋',sg:'湯',room:'bath',ty:'bath'},school:{n:'寺子屋',sg:'學',room:'school',ty:'school'},kami:{n:'髮結床',sg:'髮',room:'shop',ty:'shop'},
+ soba:{n:'蕎麥屋',sg:'蕎',room:'tea',ty:'tea'},kawara:{n:'瓦版屋',sg:'瓦',room:'shop',ty:'shop'},smith:{n:'鍛冶屋',sg:'鍛',room:'smith',ty:'smith'},shichi:{n:'質屋',sg:'質',room:'shop',ty:'shop'},
+ tera:{n:'寺',sg:'卍',room:'temple',ty:'temple'},banya:{n:'自身番',sg:'番',room:'house',ty:'han'},sake:{n:'酒屋',sg:'酒',room:'shop',ty:'shop'},yaku:{n:'藥種問屋',sg:'藥',room:'shop',ty:'shop'}};
+const GPOOL={castle:'tea nagaya bath school kawara minka kami soba smith nagaya shichi tera banya sake yaku nagaya minka tea',town:'tea nagaya bath kawara school minka kami soba nagaya smith sake shichi tera nagaya yaku minka',
+ port:'tea fisher bath kawara fisher school minka smith soba fisher sake tera nagaya kami',vil:'tea farm farm school smith farm tera minka farm bath'};
+const TSZ={castle:[44,34],town:[40,30],port:[40,30],vil:[34,26]};
+function genTown(t){const L=t.L,[W,H]=TSZ[L],cx=W>>1;let s=t.i*7919+101;const r=()=>(s=(s*16807)%2147483647)/2147483647,ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+ const m=[];for(let y=0;y<H;y++)m.push(Array(W).fill('g'));const set=(x,y,c)=>{if(x>0&&y>0&&x<W-1&&y<H-1)m[y][x]=c};
+ for(let y=0;y<H;y++){m[y][0]=m[y][W-1]='T'}for(let x=0;x<W;x++){m[0][x]=m[H-1][x]='T'}
+ const st=t.vil?'.':',';let y0=2;
+ if(L==='castle'){for(let x=cx-7;x<=cx+6;x++){set(x,1,'R');set(x,2,'R');set(x,3,'k');set(x,4,'Q');set(x,5,'Q')}for(let x=cx-4;x<=cx+3;x++){set(x,1,'g');}for(let x=1;x<W-1;x++){if(m[1][x]==='g')set(x,1,r()<.5?'T':'g');if(m[4][x]==='g')set(x,4,r()<.3?'Y':'g');if(m[5][x]==='g')set(x,5,r()<.3?'s':'g');set(x,6,'~')}for(let x=1;x<cx-7;x++)set(x,2,r()<.6?'T':'g');for(let x=cx+7;x<W-1;x++)set(x,2,r()<.6?'T':'g');set(cx-1,6,'=');set(cx,6,'=');y0=7}
+ if(L==='port'){for(let y=1;y<=3;y++)for(let x=1;x<W-1;x++)set(x,y,'~');for(let i=0;i<6;i++)set(ri(2,W-3),ri(1,2),'N');for(let y=1;y<=3;y++){set(cx-1,y,'=');set(cx,y,'=')}y0=4}
+ const vs=W>=40?[cx-12,cx+11]:[cx-9,cx+8],blocks=[];let y=y0;
+ while(y+5<=H-5){blocks.push(y);y+=5}const last=y;
+ for(const by of[...blocks,last])for(let x=1;x<W-1;x++)set(x,by,st);
+ for(const by of blocks){for(let yy=by+1;yy<by+5;yy++){set(cx-1,yy,st);set(cx,yy,st);vs.forEach(v=>set(v,yy,st))}
+  const segs=[[2,vs[0]-1],[vs[0]+1,cx-2],[cx+1,vs[1]-1],[vs[1]+1,W-3]];
+  for(const[a,b]of segs){let x=a+ri(0,1);while(x+3<=b){const w=Math.min(ri(4,6),b-x+1);if(w<4)break;
+    if(t.vil&&r()<.2){for(let yy=by+2;yy<by+5;yy++)for(let xx=x;xx<x+w;xx++)set(xx,yy,'f')}
+    else{for(let xx=x;xx<x+w;xx++){set(xx,by+2,'r');set(xx,by+3,'r');set(xx,by+4,'w')}set(x+1+Math.floor(r()*(w-2)),by+4,'d')}
+    x+=w;if(x<=b){set(x,by+4,t.vil?'c':r()<.5?'b':'T');set(x,by+3,t.vil?'c':'g');x++}}}
+  for(let x=2;x<W-2;x++){if(m[by+1][x]!=='g'||m[by+2][x]==='g')continue;const q=r();if(q<.1)set(x,by+1,'s');else if(q<.17)set(x,by+1,'l');else if(q<.22)set(x,by+1,'Y');else if(q<.26&&!t.vil)set(x,by+1,'V');else if(q<.29)set(x,by+1,'U')}}
+ for(let yy=last+1;yy<H-1;yy++){set(cx-1,yy,st);set(cx,yy,st)}
+ for(let yy=last+1;yy<H-1;yy++)for(let x=1;x<W-1;x++)if(m[yy][x]==='g'){const q=r();if(t.vil&&yy>last+1&&Math.abs(x-cx)>3)set(x,yy,q<.75?'f':'g');else if(q<.18&&Math.abs(x-cx)>2)set(x,yy,'T')}
+ set(cx-3,last+1,'Z');set(cx+2,last+1,'W');set(cx-1,H-1,st);set(cx,H-1,st);m[H-1][cx-1]=m[H-1][cx]=st;
+ if(L==='castle'||L==='town'){set(cx-1,last+2,'G');set(cx,last+2,'G');set(cx+3,last+1,'H')}else set(cx+3,last+1,'H');
+ if(t.shrine||t.vil){set(cx-1,last+3,'I');set(cx,last+3,'I')}
+ set(cx-2,last+2,'n');set(cx+1,last+2,'n');
+ const doors=[];m.forEach((row,yy)=>row.forEach((c,x)=>{if(c==='d')doors.push([x,yy])}));
+ doors.sort((a,b)=>(b[1]-a[1])||(Math.abs(a[0]-cx)-Math.abs(b[0]-cx)));
+ const D=[{ty:'inn',n:t.innN||'旅籠',sg:'宿',room:'inn'},{ty:'shop',n:'道具屋',sg:'道',room:'shop'},{ty:'wpn',n:'武具屋',sg:'武',room:'shop'}];
+ t.B.forEach(([ty,n,sg])=>D.push({ty,n,sg,room:ty==='temple'?'han':ty==='wpn'?'shop':ty}));
+ const pool=GPOOL[L].split(' ');let k=0;while(D.length<doors.length){const g=GEN[pool[k%pool.length]];D.push(Object.assign({g:pool[k%pool.length]},g));k++}
+ // 故事建築往中段分散
+ const fx=D.slice(0,3),bs=D.slice(3,3+t.B.length),gs=D.slice(3+t.B.length),out=[...fx],step=Math.max(1,Math.floor(gs.length/(bs.length+1)));
+ bs.forEach((b,i)=>{out.push(b);out.push(...gs.splice(0,i===0?1:step-1>0?step-1:0))});out.push(...gs);
+ if(doors.length<3+t.B.length)throw Error('doors '+t.id);t.rows=m.map(r=>r.join(''));t.D=D;t.doors=D.map(d=>doors[out.indexOf(d)]);t.sp=[cx-1,H-3];
+ const ps=[];const ok=(x,yy)=>{const c=m[yy][x];return(c===st||c==='g')&&Math.abs(x-cx+.5)>1.5&&m[yy-1][x]!=='d'&&m[yy-1][x-1]!=='d'&&m[yy-1][x+1]!=='d'&&!vs.includes(x)&&m[yy+1][x]!=='d'};
+ for(let i=0;i<400&&ps.length<14;i++){const by=[...blocks,last][ri(0,blocks.length)],x=ri(2,W-3),yy=r()<.6?by:by+1;if(yy<H-1&&ok(x,yy)&&!ps.some(p=>Math.abs(p[0]-x)+Math.abs(p[1]-yy)<4))ps.push([x,yy])}
+ t.ps={};ps.forEach((p,i)=>t.ps['p'+(i+1)]=p)}
+TOWNS.forEach(genTown);
+let PS={};
 const ROOM={inn:["xxxxxxxxxxxx","xBmmmmmmmmhx","xmmmmmmmmmmx","xmmOmmmmOmmx","xFFFFFFFFFFx","xCCCCFFFFDpx","xFFFFFFFFFFx","xPFFFFFFFFbx","xxxxxEExxxxx"],
  shop:["xxxxxxxxxxxx","xDDDDDhDDDpx","xFFFFFFFFFFx","xFFFFFFFFFFx","xFFFFFFFbbFx","xCCCCFFFFFFx","xFFFFFFFFFFx","xPFFFFFFFFPx","xxxxxEExxxxx"],
  house:["xxxxxxxxxxxx","xkmmmBxDDpPx","xmmmmmxFFFFx","xmmKmmFFFFFx","xmmmmmxFFbFx","xOmmmOxFFFFx","xFFFFFFFFFFx","xPFFFFFFFFpx","xxxxxEExxxxx"],
@@ -260,9 +321,13 @@ const ROOM={inn:["xxxxxxxxxxxx","xBmmmmmmmmhx","xmmmmmmmmmmx","xmmOmmmmOmmx","xF
  dojo:["xxxxxxxxxxxx","xYYFFkkFFYYx","xFFFFFFFFFFx","xFFFFFFFFFFx","xFFFFFFFFFFx","xFFFFFFFFFFx","xFFFFFFFFFFx","xPhFFFFFFhPx","xxxxxEExxxxx"],
  west:["xxxxxxxxxxxx","xDhFFkkFFhDx","xFFFFFFFFFFx","xFOOFFFFOOFx","xFFFFFFFFFFx","xPFFFFFFFFPx","xFFFFFFFFFFx","xpFFFFFFFFpx","xxxxxEExxxxx"],
  oumi2:["xxxxxxxxxxxx","xkmmmhxmmmSx","xmmmmmxmmmmx","xmmKmmmmmmmx","xmmmmmxmmmmx","xBmmmOxmmmmx","xxxxxxxxxxxx"]};
+ROOM.tea=['xxxxxxxxxxxx','xGGFFkFFDpPx','xFFFFFFFFFFx','xUUFFUUFFUUx','xFFFFFFFFFFx','xUUFFFFFFUUx','xFFFFFFFFFFx','xPFFFFFFFFbx','xxxxxEExxxxx'];
+ROOM.bath=['xxxxxxxxxxxx','xooooxxoooox','xooooxxoooox','xFFFFxxFFFFx','xFFFFFFFFFFx','xCCCFFFFFFbx','xFFFFFFFFFFx','xPFFFFFFFFPx','xxxxxEExxxxx'];
+ROOM.school=['xxxxxxxxxxxx','xkmmmmmmmmhx','xmZmmZmmZmmx','xmmmmmmmmmmx','xmZmmZmmZmmx','xmmmmmmmmmmx','xFFFFFFFFFFx','xPFFFFFFFFDx','xxxxxEExxxxx'];
+ROOM.smith=['xxxxxxxxxxxx','xYYFFGGFFbbx','xFFFFFFFFFFx','xFFFFFFFFFFx','xFFFFFFFFFFx','xCCCFFFFFFFx','xFFFFFFFFFFx','xPFFFFFFFFPx','xxxxxEExxxxx'];
 ROOM.temple=ROOM.han;
 const RS={inn:{K:[2,4],a:[8,2],b:[4,3],c:[9,6]},shop:{K:[2,4],a:[8,3],b:[9,6],c:[6,2]},house:{a:[3,2],b:[8,3],c:[4,6],d:[9,6]},han:{a:[5,2],b:[2,3],c:[9,3],d:[7,6]},dojo:{a:[5,2],b:[3,4],c:[8,4],d:[5,6]},west:{a:[5,2],b:[3,4],c:[8,4],d:[6,6]}};
-RS.temple=RS.han;
+RS.temple=RS.han;RS.tea={a:[4,2],b:[3,4],c:[8,4],d:[9,6]};RS.bath={K:[2,4],a:[8,3],b:[3,3],c:[9,6]};RS.school={a:[5,1],b:[3,3],c:[7,3],d:[4,5]};RS.smith={K:[2,4],a:[5,2],b:[8,3],c:[9,6]};RS.shop.d=[3,2];RS.inn.d=[6,6];
 // ===== 迷宮 =====
 const DUN={
  nira:{n:'韮之峠',th:'mtn',bg:'forest',enc:['dog','wolf','mamushi','bandit'],ex:{'<':['world',20,24],'>':['world',18,24]},start:[22,4,2],
@@ -283,7 +348,7 @@ function inPoly(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){co
 function line4(a,b,f){let[x,y]=a;f(x,y);while(x!==b[0]||y!==b[1]){if(Math.abs(b[0]-x)>=Math.abs(b[1]-y))x+=Math.sign(b[0]-x);else y+=Math.sign(b[1]-y);f(x,y)}}
 const LAND=[[[9,13],[12,10],[18,8],[24,7],[30,6],[36,5],[42,5],[48,6],[54,7],[58,9],[58,14],[52,16],[46,17],[42,18],[38,20],[35,21],[33,18],[30,18],[26,18],[22,18],[17,18],[12,17],[9,15]],
  [[16,22],[20,21],[26,21],[32,21],[34,23],[32,27],[28,29],[24,27],[20,27],[17,25],[15,23]],[[8,18],[12,18],[14,21],[14,26],[13,31],[10,34],[7,33],[6,29],[3,27],[2,24],[4,21],[6,19]]];
-const ROADS=[[[27,26],[21,24]],[[21,24],[17,22]],[[17,17],[11,14]],[[17,17],[24,16],[30,16],[34,17],[36,13],[37,10],[44,10],[50,11],[55,11]],[[11,14],[11,16]],[[11,18],[8,21],[4,24]],[[8,21],[10,27],[9,32]],[[37,10],[37,8],[39,8]]];
+const ROADS=[[[18,24],[16,23]],[[27,26],[21,24]],[[21,24],[17,22]],[[17,17],[11,14]],[[17,17],[24,16],[30,16],[34,17],[36,13],[37,10],[44,10],[50,11],[55,11]],[[11,14],[11,16]],[[11,18],[8,21],[4,24]],[[8,21],[10,27],[9,32]],[[37,10],[37,8],[39,8]]];
 const DENT={1:{x:19,y:24,ic:'pass',d:'nira'},2:{x:10,y:19,ic:'camp',d:'kokura'},3:{x:11,y:30,ic:'volc',d:'kiri'}};
 function genWorld(){WM=[];for(let y=0;y<MWH;y++){const r=[];for(let x=0;x<MWW;x++){let t='~';if(LAND.some(p=>inPoly(p,x+.5,y+.5))){const n=(hh(x,y)+hh(x>>1,y>>1,1)+hh(x>>2,y>>2,2))/3;t=n>.6?'^':n>.5?'f':'.'}r.push(t)}WM.push(r)}
  for(let y=20;y<=28;y++)if(WM[y][19]!=='~')WM[y][19]='^';
@@ -303,25 +368,24 @@ const atkOf=m=>m.atk+EQ[m.wp].v+acv(m,'a'),defOf=m=>m.def+EQ[m.ar].v+acv(m,'d'),
 function healAll(){G.P.forEach(m=>{m.hp=m.mhp;m.mp=m.mmp;m.stun=0;m.poi=0})}
 function join(id){const m=newMem(id,Math.max(1,G.P[0].lv-(id==='ryo'?1:0)));G.P.push(m);return m}
 // ===== 地圖引擎 =====
-const DOORS=[];TMAP.forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='d')DOORS.push([x,y])}));
-const dkind=(t,i)=>i===0?'inn':i===1?'shop':i===2?'wpn':t.B[i-3][0];
-const dname=(t,i)=>i===0?(t.innN||'旅籠'):i===1?'道具屋':i===2?'武具屋':t.B[i-3][1];
-const dsign=(t,i)=>i===0?'宿':i===1?'道':i===2?'武':t.B[i-3][2];
+const dkind=(t,i)=>(t.D[i]||{ty:'house'}).ty;
+const dname=(t,i)=>t.D[i].n;
+const dsign=(t,i)=>t.D[i].sg;
 function mapOf(loc){if(loc==='world')return{k:'world',n:'日本'};
  if(DUN[loc]){const d=DUN[loc];return{k:'dun',id:loc,d,rows:d.rows,n:d.n}}
  if(loc==='oumi2')return{k:'room',id:loc,rows:ROOM.oumi2,n:'近江屋・二樓',ty:'house'};
- const[tid,di]=loc.split(':'),t=TID[tid];if(di==null)return{k:'town',id:loc,t,rows:TMAP,n:t.n};
- const i=+di,ty=i===1||i===2?'shop':i===0?'inn':t.B[i-3][0];return{k:'room',id:loc,t,i,ty,rows:ROOM[ty],n:dname(t,i)}}
+ const[tid,di]=loc.split(':'),t=TID[tid];if(di==null)return{k:'town',id:loc,t,rows:t.rows,n:t.n};
+ const i=+di,ty=t.D[i].room;return{k:'room',id:loc,t,i,ty,rows:ROOM[ty],n:dname(t,i)}}
 function goMap(loc,x,y,dir=1){G.loc=loc;MAP=mapOf(loc);G.x=x;G.y=y;G.dir=dir;G.trail=[];MV=null;if(MAP.k==='town')G.vis[MAP.t.id]=1;if(MAP.k==='dun')G.vis[loc]=1;NPCL=buildNpcs(loc)}
-function enterTown(id){goMap(id,11,15,1)}
+function enterTown(id){const t=TID[id];goMap(id,t.sp[0],t.sp[1],1)}
 function toWorld(){const t=MAP.t;goMap('world',t.x,t.y,0);G.cool=3}
 function refreshNpcs(){NPCL=buildNpcs(G.loc)}
 async function enterDun(id){const d=DUN[id];await fade(async()=>goMap(id,d.start[0],d.start[1],d.start[2]));await say('——　'+d.n+'　——')}
 function tileAt(x,y){if(MAP.k==='world')return(WM[y]&&WM[y][x])||'~';return(MAP.rows[y]&&MAP.rows[y][x])||'X'}
 function npcAt(x,y){return NPCL.find(n=>n.x===x&&n.y===y)}
 function walk(x,y){const c=tileAt(x,y),k=MAP.k;
- if(k==='world')return '.f=-23'.includes(c)||(c>='A'&&c<='M')||(c==='1'&&!!G.F.path);
- if(npcAt(x,y))return false;if(k==='town')return ',.g=d'.includes(c);if(k==='room')return 'mFEOS'.includes(c);return ':.,=o<>'.includes(c)}
+ if(k==='world')return '.f=-23'.includes(c)||(c>='A'&&c<='N')||(c==='1'&&!!G.F.path);
+ if(npcAt(x,y))return false;if(k==='town')return ',.g=dGI'.includes(c);if(k==='room')return 'mFEOS'.includes(c);return ':.,=o<>'.includes(c)}
 // ===== 移動 =====
 function fieldUpdate(){if(MV){MV.t+=4;if(MV.t>=32){MV=null;arrive()}return}
  if(busy||handler||SCN!=='field')return;for(const k of['u','d','l','r'])if(held[k]){tryMove(DK[k]);break}}
@@ -331,13 +395,13 @@ function encounter(tb,bg,r){if(G.cool>0){G.cool--;return}if(window.NOENC||Math.r
  run(async()=>{const n=Math.min(G.ch<=1&&MAP.k==='world'?R(1,2):R(1,3),G.P.length+1),ks=[];for(let i=0;i<n;i++)ks.push(rnd(tb));await battle(ks,{bg})})}
 function arrive(){const c=tileAt(G.x,G.y),k=MAP.k;G.steps++;
  if(G.steps%3===0)G.P.forEach(m=>{if(m.poi&&m.hp>1)m.hp--});
- if(k==='town'){if(G.y>=16)return run(()=>fade(async()=>toWorld()));
-  if(c==='d'){const i=DOORS.findIndex(d=>d[0]===G.x&&d[1]===G.y);return run(async()=>{SE.sel();await fade(async()=>goMap(MAP.id+':'+i,5,7,1));await STORY.room(G.loc)})}return}
- if(k==='room'){if(c==='E'&&G.loc!=='oumi2'){const[tid,i]=G.loc.split(':'),d=DOORS[+i];return run(()=>fade(async()=>goMap(tid,d[0],d[1]+1,0)))}return}
+ if(k==='town'){if(G.y>=MAP.rows.length-1)return run(()=>fade(async()=>toWorld()));
+  if(c==='d'){const i=MAP.t.doors.findIndex(d=>d[0]===G.x&&d[1]===G.y);return run(async()=>{SE.sel();await fade(async()=>goMap(MAP.id+':'+i,5,7,1));await STORY.room(G.loc)})}return}
+ if(k==='room'){if(c==='E'&&G.loc!=='oumi2'){const[tid,i]=G.loc.split(':'),d=TID[tid].doors[+i];return run(()=>fade(async()=>goMap(tid,d[0],d[1]+1,0)))}return}
  if(k==='dun'){const d=MAP.d;if(d.ex[c]){const[l,x,y]=d.ex[c];return run(()=>fade(async()=>{goMap(l,x,y,0);G.cool=3}))}
   if(c==='o'){healAll();SE.heal();return run(()=>say('泡進了山中的溫泉，熱氣讓人通體舒暢。\n（全員回復）'))}
   return encounter(d.enc,d.bg,1/14)}
- if(c>='A'&&c<='M'){const t=TOWNS[c.charCodeAt(0)-65];return run(async()=>{await fade(async()=>enterTown(t.id));await STORY.enter(t.id)})}
+ if(c>='A'&&c<='N'){const t=TOWNS[c.charCodeAt(0)-65];return run(async()=>{await fade(async()=>enterTown(t.id));await STORY.enter(t.id)})}
  if(c==='1'&&!G.F.otte)return run(()=>enterDun('nira'));
  if(c==='2'&&G.F.kgo&&!G.F.kokura)return run(()=>enterDun('kokura'));
  if(c==='3')return run(()=>enterDun('kiri'));
@@ -365,13 +429,14 @@ const DTH={mtn:['#5a9a44','#7a6a50'],war:['','#6a5a40'],volc:['#7a6656','#5a4a40
 function gnd(th,x,y){if(th==='mtn')return grassT(gv(x,y),DTH.mtn[0]);if(th==='volc')return tile('vg'+(gv(x,y)),g=>speck(g,'#7a6656',['#6a5646','#8a7666','#5a4a3a'],gv(x,y)*4+6,gv(x,y)+11));return dirtT(th==='fire'?2:hh(x,y)<.8?0:1)}
 function timg(c,x,y){const m=MAP,an=(T>>5)&1;
  if(m.k==='world'){if(c==='~')return waterT(an);if(c==='^')return mtnT(y<9||hh(x,y)<.15);if(c==='f')return TREE();if(c==='=')return roadT();if(c==='-')return bridgeT();
-  if(c>='A'&&c<='M')return icon(TOWNS[c.charCodeAt(0)-65].ic);if(DENT[c])return c==='1'&&!G.F.path?mtnT(0):icon(DENT[c].ic);return grassT(gv(x,y))}
+  if(c>='A'&&c<='N')return icon(TOWNS[c.charCodeAt(0)-65].ic);if(DENT[c])return c==='1'&&!G.F.path?mtnT(0):icon(DENT[c].ic);return grassT(gv(x,y))}
  if(c==='X')return null;if(c==='~')return waterT(an);if(c==='=')return bridgeT();if(c==='T')return TREE();
  if(m.k==='town'){const t=m.t;switch(c){case 'g':return grassT(gv(x,y),t.vil?'#62a84a':undefined);case ',':return t.vil?dirtT(0):paveT();case '.':return dirtT(gv(x,y));
-  case 'r':return roofT(t.roof,(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return wallT(x%3===1?1:0);case 'd':return doorT(dkind(t,DOORS.findIndex(d=>d[0]===x&&d[1]===y)));
+  case 'r':return roofT(t.roof,(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return wallT(x%3===1?1:0);case 'd':return doorT(dkind(t,t.doors.findIndex(d=>d[0]===x&&d[1]===y)));
+  case 'R':return roofT('#2a2a34',(m.rows[y-1]||'')[x]!=='R',(m.rows[y+1]||'')[x]!=='R');case 'k':return kabeT(x);case 'Q':return ishiT();case 'Y':return willowT();case 'U':return chayaT();case 'V':return stallT();case 'Z':return kosatsuT();case 'H':return hinomiT();case 'I':return toriiT();case 'n':return noborT(x&1?'#2a4a8a':'#c8341e');case 'N':return boatT(an);case 'G':return gateT();
   case 'c':return fenceT();case 'f':return paddyT();case 's':return sakT();case 'l':return lantT();case 'W':return wellT();case 'b':return barT()}return grassT(0)}
  if(m.k==='room'){switch(c){case 'x':return rwallT(y===0&&x%3===1?1:0);case 'm':return tatT((x+y)&1);case 'F':return floorT();case 'C':return cntT();case 'D':return tanT();case 'p':return potT();case 'h':return andT();case 'B':return byoT();
-  case 'k':return scrT();case 'K':return hearthT();case 'O':return cushT();case 'Y':return rackT();case 'E':return exitT();case 'S':return stairT();case 'P':return plantT();case 'b':return barT(floorT())}return floorT()}
+  case 'k':return scrT();case 'K':return hearthT();case 'O':return cushT();case 'Y':return rackT();case 'E':return exitT();case 'S':return stairT();case 'P':return plantT();case 'b':return barT(floorT());case 'U':return benchT();case 'o':return yuT(an);case 'Z':return deskT();case 'G':return kamaT()}return floorT()}
  const th=m.d.th;switch(c){case '%':return cliffT(DTH[th][1]);case 'J':return chestT(G.op[G.loc+':'+x+','+y]?1:0);case 'o':return spT(an);case 'v':return tentT();case 'y':return barrT();case 'q':return canT();case 'z':return fireT(an);
   case 'r':return roofT('#3a3036',(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return wallT(0);case '<':case '>':return exitT()}return gnd(th,x,y)}
 function drawField(){const m=MAP,room=m.k==='room';let cx=G.x*32,cy=G.y*32;if(MV){const p=MV.t-32;cx+=DX[MV.d]*p;cy+=DY[MV.d]*p}
@@ -380,7 +445,7 @@ function drawField(){const m=MAP,room=m.k==='room';let cx=G.x*32,cy=G.y*32;if(MV
  for(let ty=ty0;ty<ty0+15;ty++)for(let tx=tx0;tx<tx0+17;tx++){const c=tileAt(tx,ty),im=timg(c,tx,ty),sx=tx*32-ox,sy=ty*32-oy;if(im)X.drawImage(im,sx,sy,32,32);
   if(m.k==='world'&&c==='~'){X.fillStyle='rgba(230,240,255,'+(.45+.2*((T>>4)&1))+')';const L=(a,b)=>tileAt(a,b)!=='~';if(L(tx,ty-1))X.fillRect(sx,sy,32,3);if(L(tx,ty+1))X.fillRect(sx,sy+29,32,3);if(L(tx-1,ty))X.fillRect(sx,sy,3,32);if(L(tx+1,ty))X.fillRect(sx+29,sy,3,32)}}
  const wf=(T>>4)&1;
- if(m.k==='town')DOORS.forEach(([dx,dy],i)=>{const x=dx*32-ox+16,y=dy*32-oy-12,s=dsign(m.t,i);X.fillStyle='#f4ead0';X.fillRect(x-12,y-12,24,22);X.strokeStyle='#3a2410';X.lineWidth=2;X.strokeRect(x-12,y-12,24,22);txt(s,x,y-9,'#3a2410',16,'center')});
+ if(m.k==='town')m.t.doors.forEach(([dx,dy],i)=>{const x=dx*32-ox+16,y=dy*32-oy-12,s=dsign(m.t,i);if(!s||x<-20||x>530||y<-20||y>470)return;X.fillStyle='#f4ead0';X.fillRect(x-12,y-12,24,22);X.strokeStyle='#3a2410';X.lineWidth=2;X.strokeRect(x-12,y-12,24,22);txt(s,x,y-9,'#3a2410',16,'center')});
  if(m.k==='world'){const lab=(n,x,y)=>{const px_=x*32-ox+16,py=y*32-oy-14;X.font='12px '+FONT;const w=X.measureText(n).width+6;X.fillStyle='rgba(0,0,0,.6)';X.fillRect(px_-w/2,py-2,w,15);txt(n,px_,py,'#fff',12,'center')};
   const g=goal();TOWNS.forEach(t=>{if(G.vis[t.id]||g.to===t.id)lab(t.n,t.x,t.y)});for(const k in DENT){const d=DENT[k];if(G.vis[d.d]||g.to==='d'+k)lab(DUN[d.d].n,d.x,d.y)}
   const tg=g.to&&(TID[g.to]||DENT[g.to.slice(1)]);if(tg&&T%40<26)txt('▼',tg.x*32-ox+16,tg.y*32-oy-34,'#ffd040',18,'center')}
@@ -551,13 +616,13 @@ let CUT=null,END=null;
 async function cut(p,lines){const prev=SCN;SCN='cut';CUT=p;MW=null;for(const l of lines)await say(l);SCN=prev;CUT=null}
 const giveK=k=>{G.key[k]=1},takeK=k=>{delete G.key[k]};
 function goal(){const F=G.F,c=G.ch,K=F.route==='kougi';
- if(c===0)return !F.otome?{t:'到城下的坂本家，向乙女姊姊道別。',to:'tosa'}:!F.path?{t:'前往檮原，請那須俊平帶路越過山嶺。\n（出城往西北走）',to:'yusu'}:{t:'從檮原西邊的韮之峠脫藩！',to:'d1'};
- if(c===1)return{t:'前往江戶，會一會開國派的幕臣勝海舟。\n（聽說千葉道場的人與勝家有往來）',to:'edo'};
+ if(c===0)return !F.otome?{t:'到城下的坂本家，向乙女姊姊道別。',to:'tosa'}:!F.path?{t:'前往檮原，請那須俊平帶路越過山嶺。\n（出城往西北走）',to:'yusu'}:!F.otte?{t:'從檮原西邊的韮之峠脫藩！',to:'d1'}:{t:'下山到伊予長濱的船宿，搭船前往長州。',to:'naga2'};
+ if(c===1)return !F.shira?{t:'到馬關拜訪豪商白石正一郎。\n（他是許多志士的後援）',to:'bakan'}:{t:'前往江戶，會一會開國派的幕臣勝海舟。\n（聽說千葉道場的人與勝家有往來）',to:'edo'};
  if(c===2)return !hasK('五千兩')?{t:'帶著勝先生的書狀，到越前福井向松平春嶽公借錢。\n（橫井小楠先生最懂春嶽公的心思）',to:'fukui'}:{t:'把五千兩送到神戶海軍操練所的勝先生手上。',to:'kobe'};
- if(c===3)return !F.ryo?{t:'到伏見的寺田屋落腳。',to:'fushimi'}:{t:'到京的薩摩藩邸拜訪小松帶刀。',to:'kyo'};
+ if(c===3)return !F.ougi?{t:'到京的旅籠「扇岩」，打聽志士的消息。',to:'kyo'}:!F.oyabun?{t:'阿龍的妹妹被賣到大坂的賭場，去把她救回來！',to:'osaka'}:!F.tose?{t:'帶阿龍到伏見的寺田屋，託老闆娘登勢照顧。',to:'fushimi'}:{t:'到京的薩摩藩邸拜訪小松帶刀。',to:'kyo'};
  if(c===4)return !F.naka?{t:'到筑前太宰府的延壽王院，與中岡慎太郎會合。',to:'dazai'}:{t:'在馬關的長州藩會所說服桂小五郎。\n（白石邸的高杉晉作最懂桂的心思）',to:'bakan'};
  if(c===5)return !F.saigo?{t:'到薩摩說服西鄉吉之助。\n（大久保一藏最了解西鄉）',to:'satsu'}:!F.guns?{t:'到長崎的格拉巴邸，向英國商人買槍。',to:'naga'}:!F.kgo?{t:'把槍的事告訴馬關的桂小五郎。',to:'bakan'}:{t:'渡過海峽，支援小倉口的長州軍，擊退幕府軍！',to:'d2'};
- if(c===6)return{t:'到京的薩摩藩邸，促成薩長同盟！',to:'kyo'};
+ if(c===6)return !F.alli?{t:'到京的小松帶刀宅邸「御花畑」，促成薩長同盟！',to:'kyo'}:{t:'同盟成了！回伏見的寺田屋歇腳。',to:'fushimi'};
  if(c===7)return !F.kaientai?{t:'到長崎的料亭清風亭，與土佐的後藤象二郎會面。'+(F.yama?'':'\n（也可以和阿龍到薩摩的霧島山走走）'),to:'naga'}:{t:'到鞆之浦的福禪寺，與紀州藩談判伊呂波丸的賠償。\n（長崎賣的「萬國公法」能派上用場）',to:'tomo'};
  if(K)return c===8?{t:'回土佐藩廳，說服後藤讓土佐提出大政奉還。',to:'tosa'}:c===9?{t:'到京的二條城，說服將軍的心腹永井尚志。',to:'kyo'}:{t:'大政奉還成了。到京的近江屋歇歇腳吧。',to:'kyo'};
  return c===8?{t:'到伏見的薩摩藩邸與薩摩軍會合，迎擊舊幕府軍！',to:'fushimi'}:{t:'趕往江戶勝邸，說服勝海舟，別讓江戶陷入戰火。\n（論戰只有一次機會）',to:'edo'}}
@@ -569,12 +634,12 @@ const DUNNPC={nira:()=>G.F.otte?[]:[[[3,10],'sam',()=>S.otte(),'boss',{boss:1}]]
 function buildNpcs(loc){const m=MAP,L=[],F=G.F,c=G.ch,K=F.route==='kougi',add=(...a)=>L.push(N(...a));
  if(m.k==='world')return L;if(m.k==='dun'){(DUNNPC[m.id]||(()=>[]))().forEach(a=>add(...a));return L}
  if(loc==='oumi2'){add([4,3],'naka','中岡：「龍馬，小心！」','n');if(!F.oumi)add([8,3],'assas','……','a1'),add([9,2],'assas','……','a2'),add([10,2],'assas','……','a3');return L}
- if(m.k==='town'){const f=TNPC[m.t.id];if(f)f(add,c,F,K);return L}
+ if(m.k==='town'){PS=m.t.ps;const f=TNPC[m.t.id];if(f)f(add,c,F,K);const O=[...OUT.all,...OUT[m.t.L]];for(let j=8;PS['p'+j];j++){const o=O[(j*5+m.t.i*3)%O.length];add(PS['p'+j],o[0],o[2]?()=>say(o[1]+'「號外號外！'+NEWS(c,K)+'」'):o[1],'o'+j)}return L}
  const t=m.t,i=m.i,rs=RS[m.ty];
- if(i===0){add(rs.K,'wom',()=>t.id==='fushimi'&&c===3&&!F.ryo?S.terada():inn(t,t.id==='fushimi'?'登勢':''),'K');add(rs.b,'man','旅人：'+RUM[c],'g')}
+ if(i===0){add(rs.K,'wom',()=>t.id==='fushimi'&&c===3&&F.ryo&&!F.tose?S.terada():t.id==='fushimi'&&c===6&&F.alli&&!F.tatk?S.teradaAtk():inn(t,t.id==='fushimi'?'登勢':''),'K');add(rs.b,'man','旅人：'+RUM[c],'g')}
  else if(i===1){add(rs.K,'man',()=>itemShop(t),'K');add(rs.a,'wom','客人：'+RUM[Math.max(0,c-1)],'g')}
  else if(i===2)add(rs.K,'old',()=>wpnShop(t),'K');
- else{const f=RNPC[t.id+':'+i];if(f)f(add,rs,c,F,K)}return L}
+ else{const f=RNPC[t.id+':'+i],d=t.D[i];if(f)f(add,rs,c,F,K);else if(d.g&&GNPC[d.g])GNPC[d.g](add,rs,c,F,K)}return L}
 const TNPC={
  tosa:(a,c)=>{a(PS.p1,'man','「上士穿木屐，下士只能打赤腳。這就是土佐。」');a(PS.p3,'girl',c<1?'「坂本家的愛哭鬼龍馬，現在劍術可厲害了。」':'「聽說龍馬脫藩了！乙女小姐倒是一點都不擔心。」');
   a(PS.p4,'sam2',c<3?'「武市先生的土佐勤王黨，主張一藩勤王。」':c<5?'「勤王黨被容堂公整肅，武市先生下了獄……」':'「武市先生在獄中切腹了。土佐的風向，全變了。」');a(PS.p6,'old','「自從黑船來了，世道全變了。」');a(PS.p2,'wom','「從城下往西北走，就是山裡的檮原。」')},
@@ -616,7 +681,7 @@ const RNPC={
  'kyo:5':(a,r)=>{a(r.K,'man',()=>S.oumi(),'oumi');a(r.a,'wom','「近江屋的醬油，京都第一。」')},
  'osaka:3':(a,r)=>a(r.a,'man','米商：「長州的米？只要價錢對，什麼都好說。」'),'osaka:4':(a,r)=>a(r.a,'sam','藩吏：「土佐的物產，都從這裡運往各地。」'),
  'osaka:5':(a,r)=>{a(r.a,'old','「這裡是緒方洪庵先生的蘭學塾。」');a(r.b,'man','塾生：「荷蘭語的醫書，讀起來真費勁。」')},
- 'bakan:3':(a,r)=>{a(r.a,'sam2',()=>S.takasugi(),'takasugi');a(r.b,'man','白石正一郎：「我是商人，也是志士們的後援。」')},
+ 'bakan:3':(a,r)=>{a(r.a,'sam2',()=>S.takasugi(),'takasugi');a(r.b,'man',()=>S.shira(),'shira')},
  'bakan:4':(a,r)=>{a(r.a,'sam',()=>S.katsura(),'katsura');a(r.d,'sold','奇兵隊士：「桂先生在裡面。」')},'bakan:5':(a,r)=>a(r.a,'old','漁夫：「河豚雖有毒，好吃得很。」'),
  'dazai:3':(a,r,c,F)=>{if(!F.naka)a(r.a,'naka',()=>S.naka(),'naka');a(r.b,'noble','三條實美：「麿等雖落難，仍盼王政復古。」');a(r.c,'noble','公卿：「太宰府的梅，開得真好。」')},
  'dazai:4':(a,r)=>a(r.a,'wom',()=>heal('「吃個梅枝餅吧，不收錢！」'),'mochi'),'dazai:5':(a,r)=>a(r.a,'monk','「宿坊供參拜者住宿。」'),
@@ -638,7 +703,7 @@ const S={
   else if(c===2){await say('龍馬：「……我，還是留在土佐吧。」',{keep:1});const d=await ask(['就這樣吧','不，我還是要走'],{x:280,w:216});MW=null;if(d===0)return ending('tosa')}
   else await say('那須俊平：「想清楚再來。男子漢一旦出發，就別回頭。」')},
  async otte(){await say('「站住！坂本龍馬，脫藩可是死罪！」\n土佐藩的追手頭擋住了山道。');const r=await battle(['otte','dog'],{story:1,bg:'forest'});if(r!=='win')return;
-  G.F.otte=1;G.ch=1;refreshNpcs();await cut('sea',['越過韮之峠，龍馬脫藩了。','從此他不再是土佐的鄉士，而是一介浪人。','「日本的夜明前，就快到了。」','——目標，江戶。']);save()},
+  G.F.otte=1;refreshNpcs();await say('追手頭倒下了。越過韮之峠，就是伊予國。\n下山往西，伊予長濱的港口有船可以去長州。');save()},
  async chiba(){const F=G.F,c=G.ch;
   if(c===1&&!F.chiba){F.chiba=1;await say('千葉重太郎：「龍馬！你來江戶了。……要去見那個開國派的勝海舟？」');return say('重太郎：「好，我陪你去。若他真是奸賊，我們就當場斬了他。」\n（得到勝邸的引見）')}
   if(c>=2&&!F.menkyo){await say('重太郎：「龍馬，要不要比試一場？贏了我，就給你北辰一刀流的免許皆傳。」',{keep:1});const i=await ask(['比試','改天吧'],{x:352});MW=null;if(i!==0)return;
@@ -656,13 +721,10 @@ const S={
  async katsuK(){const F=G.F;if(G.ch===2&&hasK('五千兩')){takeK('五千兩');G.bag.push('懷中時計');
    await cut('port',['元治元年，攝津・神戶。','五千兩送到，神戶海軍操練所正式開設。','龍馬成了塾頭，與各藩的年輕人一起學習航海術。','勝海舟：「這是我在長崎用的懷中時計，送你。海上的人，最重時間。」']);SE.lv();await say('得到了懷中時計！（飾品：速+8）\n勝：「京都風聲很緊，你去伏見的寺田屋落腳，打探消息吧。」');G.ch=3;save();return}
   await say(G.ch<2?'塾生：「勝先生在江戶。」':'勝海舟：「海軍不分藩，只有日本。」')},
- async terada(){await say('寺田屋・登勢：「哎呀，坂本先生。今晚就住下吧，不收錢。」');await fade(async()=>healAll());
-  await cut('night',['深夜，寺田屋。','「龍馬先生！快起來！」','一名女子從浴室衝上樓梯，衣衫不整，大聲示警——','「伏見奉行所的捕吏，把這裡包圍了！」']);
-  const r=await battle(['torigashira'],{story:1,bg:'night'});if(r!=='win')return;G.F.ryo=1;join('ryo');refreshNpcs();
-  await say('那名女子叫做阿龍。\n阿龍：「我也要一起走！大家的傷，我來照顧。」');SE.lv();await say('阿龍加入了隊伍！\n（阿龍會使用回復招式「手當」）');G.home='fushimi';save()},
+ async terada(){await say('寺田屋・登勢：「哎呀，坂本先生。這位姑娘是……」');await say('龍馬：「她叫阿龍，無依無靠。能不能請老闆娘照顧她？」');await say('登勢：「交給我吧。阿龍，從今天起，妳就是我的養女。」\n（全員回復，冒險已記錄）');await fade(async()=>healAll());G.F.tose=1;G.home='fushimi';refreshNpcs();save()},
  async komatsu(){const c=G.ch,F=G.F;
-  if(c===3){if(!F.ryo)return say('小松帶刀：「伏見最近不太平靜，先去那裡看看吧。」');G.ch=4;await say('小松帶刀：「坂本君，薩摩想與長州和解，卻沒有人能牽線……」');return say('小松：「中岡慎太郎正在筑前太宰府，陪著落難的五卿。去找他吧。」')}
-  if(c===6)return S.alliance();await say('小松帶刀：「坂本君，辛苦了。薩摩藩邸隨時歡迎你。」')},
+  if(c===3){if(!F.tose)return say('小松帶刀：「坂本君，聽說你在京都還有事要辦？辦完再來吧。」');G.ch=4;await say('小松帶刀：「坂本君，薩摩想與長州和解，卻沒有人能牽線……」');return say('小松：「中岡慎太郎正在筑前太宰府，陪著落難的五卿。去找他吧。」')}
+  if(c===6){if(G.loc!=='kyo:6')return say('小松帶刀：「會談的地點，就在我上京的宅邸「御花畑」。」');return F.alli?say('小松帶刀：「今晚就回伏見休息吧。」'):S.alliance()}await say('小松帶刀：「坂本君，辛苦了。薩摩藩邸隨時歡迎你。」')},
  async naka(){G.F.naka=1;join('naka');refreshNpcs();await say('中岡慎太郎：「龍馬！我也正想撮合薩長。一起幹吧！」');SE.lv();await say('中岡慎太郎加入了隊伍！\n中岡：「先去馬關找長州的桂小五郎。」')},
  async takasugi(){const F=G.F;if(G.ch===4&&!F.i_katsura){F.i_katsura=1;await say('高杉晉作：「你要說服桂？那傢伙嘴硬，但說出口的都是真心話。」');return say('高杉：「他講什麼，你就針對什麼反駁。別想太多！」\n（得到情報：桂說的話不會口是心非）')}
   await say(G.ch>=6?'高杉晉作：「我的身體撐不了多久了……新時代，就交給你們了。」':'高杉晉作：「奇兵隊，任何人都能成為武士！」')},
@@ -679,8 +741,8 @@ const S={
  async kokura(){await say('幕府軍隊長：「長州的叛賊，休想渡過海峽！」');const r=await battle(['kokura','hohei'],{story:1,bg:'war'});if(r!=='win')return;
   const F=G.F;F.kokura=1;F.gun=1;G.ch=6;refreshNpcs();await say('高杉晉作：「幹得好，坂本！這把史密斯威森短筒送你，防身用。」');SE.lv();await say('得到了 S&W 短筒！\n（龍馬可使用招式「短筒射擊」）');
   await say('桂小五郎：「我這就去京都。坂本君，薩摩藩邸見！」');await fade(async()=>{goMap('world',9,19,0);G.cool=4});save()},
- async alliance(){await cut('room',['慶應二年正月，京・薩摩藩邸。','桂小五郎與西鄉吉之助相對而坐，誰也不肯先開口。','龍馬一拍榻榻米：「都什麼時候了！為了日本，還要計較面子嗎！」','……西鄉深深低下了頭。','薩長同盟，就此締結。']);
-  G.ch=7;refreshNpcs();await say('小松帶刀：「坂本君，土佐的後藤象二郎在長崎等你，說是想談談土佐的將來。」');await say('阿龍：「龍馬，事情告一段落，要不要去薩摩的霧島山走走？聽說有溫泉呢。」\n（霧島山在薩摩北方，可自由前往）');save()},
+ async alliance(){await cut('room',['慶應二年正月二十一日，京・小松帶刀邸「御花畑」。','桂小五郎與西鄉吉之助相對而坐，誰也不肯先開口。','龍馬一拍榻榻米：「都什麼時候了！為了日本，還要計較面子嗎！」','……西鄉深深低下了頭。','薩長同盟，就此締結。']);
+  G.F.alli=1;refreshNpcs();await say('小松帶刀：「坂本君，辛苦了。今晚回伏見的寺田屋好好休息吧。」');save()},
  async yama(){await say('霧氣中，一頭火紅的巨大山豬擋在山頂！');const r=await battle(['yamanushi'],{story:1,bg:'mount'});if(r!=='win')return;G.F.yama=1;refreshNpcs();
   await cut('mount',['山之主倒下了，霧也散了。','山頂上，插著一支古老的天逆鉾。','阿龍：「龍馬，你看！雲海！」','——這是日本第一次的新婚旅行。']);await say('山頂好像有個寶箱。')},
  async goto7(){const F=G.F;if(G.ch!==7||F.kaientai)return say('後藤象二郎：「坂本，土佐的將來就看你了。」');
@@ -711,6 +773,75 @@ const ENDS={kaientai:{n:'真結局・世界的海援隊',p:'dawn',L:['刺客倒�
  tosa:{n:'桂濱之月',p:'tosa',L:['龍馬終究沒有越過山嶺。','他當了一輩子土佐鄉士，每晚到桂濱看月亮。','黑船、攘夷、倒幕……那些風雲，都與他無關了。','「如果那時候走出去，會怎樣呢？」','海浪，沒有回答。']}};
 async function ending(k){const e=ENDS[k],got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');got[k]=1;localStorage.setItem('bmk_rpg_end',JSON.stringify(got));
  MENUS=[];await cut(e.p,e.L);SCN='end';END={e,n:Object.keys(got).length};document.title='END:'+k;if(window.FLOW)return;await waitKey();await wait(30);await waitKey();END=null;MW=null;busy=false;toTitle()}
+FO.oyabun={n:'無賴頭・虎吉',hp:150,atk:19,def:7,spd:7,exp:80,g:120,boss:1,lk:{h:'#222',s:'#d8a070',b:'#5a3a5a',k:'#2a1a2a'},sk:[['big',.25,'「敢砸老子的場子！」匕首一刺！']]};
+const NEWS=(c,K)=>['生麥村，薩摩的大名行列斬了英國人！','幕府改革，參勤交代改成三年一次啦！','將軍家茂公上洛，三代將軍以來二百三十年頭一遭！','池田屋騷動，新選組大顯身手！','長州征伐，長州三家老切腹謝罪！','高杉晉作在功山寺舉兵，長州藩論翻轉！','幕府第二次征長，各藩都不太情願……','將軍家茂公在大坂城薨逝，孝明天皇也駕崩了！','「ええじゃないか」的狂舞，從東海道一路跳到京大坂！',
+ K?'土佐上書，建議將軍把天下還給朝廷？':'鳥羽伏見大戰，錦之御旗出現了！',K?'大政奉還！二百六十年的德川天下結束了。':'官軍東征，江戶城總攻擊就在眼前！'][Math.min(c,10)];
+async function payHeal(nm,p,msg,mp){await say(nm+'：'+msg+'（'+p+'兩）',{keep:1});const c=await ask(['好','不用了'],{x:352});MW=null;if(c!==0)return say(nm+'：「下次再來喔。」');if(G.gold<p)return say(nm+'：「……錢不夠呢。」');
+ G.gold-=p;await fade(async()=>G.P.forEach(m=>{m.hp=m.mhp;if(mp)m.mp=m.mmp;m.poi=0}));return say('全員HP'+(mp?'與MP':'')+'回復了！')}
+const OUT={all:[['man','棒手振：「蜆～蜆喔～！一升十文！」'],['man','飛腳：「讓讓！江戶到大坂的急飛腳，六天就到！」'],['monk','虛無僧：「……」\n（深編笠下，傳來尺八的聲音）'],['girl','孩童：「竹蜻蜓～飛呀～！」'],['wom','「七つ的鐘響了，該準備晚飯了。」'],['sam','「浪人在町內拔刀，可是要被帶去番屋的。」'],['man','瓦版賣：',1],['old','「日落後出門要提燈籠，沒燈籠會被番屋盤問。」']],
+ castle:[['sam','「大名行列經過時，百姓都得跪在路邊，叫做『下座』。」'],['man','「參勤交代的隊伍一來，旅籠就客滿了。」'],['sold','足輕：「城門暮六つ就關了。」']],town:[['man','「這裡的商人，一年到頭都在算銀子。」'],['wom','「三味線的師匠，就住在長屋的盡頭。」']],
+ port:[['man','船頭：「北前船從蝦夷運來昆布和鯡魚。」'],['wom','「出海的男人，都會在船上供奉船靈大人。」'],['old','「看雲就知道明天的潮。」']],vil:[['old','「年貢是五公五民，收成一半要交給藩裡。」'],['man','「村裡五戶編成五人組，一戶出事，五戶連坐。」'],['wom','「農閒時編草鞋，拿去城下賣。」']]};
+const GNPC={nagaya:(a,r)=>{a(r.a,'wom','「長屋的水井和茅廁，都是大家共用的。」');a(r.c,'man','「房東『大家』就像親爹一樣，什麼都管。」')},
+ minka:(a,r,c)=>{a(r.a,'old','「最近物價漲得好兇，都是開港害的。」');a(r.c,'girl','「我在寺子屋學寫字喔！」')},
+ farm:(a,r)=>{a(r.a,'man','「今年的年貢，又要繳一半的收成……」');a(r.c,'wom','「囲爐裏的火，一年到頭都不能熄。」')},
+ fisher:(a,r)=>{a(r.a,'man','「網元說今年的鰹魚大豐收！」');a(r.c,'wom','「男人出海，女人補網。」')},
+ tea:(a,r)=>{a(r.a,'girl',()=>payHeal('茶屋娘',8,'「來一碗茶、一串糰子，歇歇腳吧？」'),'tea');a(r.b,'man','旅人：「走東海道，就靠路邊的茶屋喘口氣。」');a(r.d,'old','「茶屋娘的笑容，比糰子還甜。」')},
+ soba:(a,r)=>{a(r.a,'man',()=>payHeal('蕎麥屋',6,'「二八蕎麥，一碗十六文！來一碗？」'),'soba');a(r.c,'sam','「蕎麥麵要一口氣吸，才是江戶風。」')},
+ bath:(a,r)=>{a(r.K,'old',()=>payHeal('番台',12,'「湯錢，大人十二兩……開玩笑的，算你便宜。泡個澡吧？」',1),'bath');a(r.a,'man','「湯屋的二樓，可以下棋、喝茶、聊八卦。」');a(r.c,'old','「幕府說要禁止男女混浴的『入込湯』，誰理它。」')},
+ school:(a,r,c)=>{a(r.a,'old',()=>say('師匠：「讀書寫字算盤，是做人的根本。今天的課是──」\n'+goal().t),'sch');a(r.b,'girl','寺子：「いろはにほへと……」');a(r.c,'girl','寺子：「一二三，算盤啪啪啪！」');a(r.d,'girl','寺子：「師匠，我想去尿尿！」')},
+ kami:(a,r,c)=>{a(r.K,'man',()=>say('髮結：「剃月代、結丁髷，武士的門面就靠我。聽說了嗎？──\n'+RUM[c]),'kami');a(r.a,'sam','客人：「髮結床的閒話，比瓦版還快。」')},
+ kawara:(a,r,c,F,K)=>{a(r.K,'man',()=>say('瓦版屋：「最新的消息！\n『'+NEWS(c,K)+'』」'),'kw');a(r.a,'wom','「瓦版是用黏土版印的，一張四文。」')},
+ smith:(a,r)=>{a(r.K,'old','刀鍛冶：「刀是武士之魂……可惜現在的人，只想要洋槍。」');a(r.b,'man','徒弟：「鎚子敲三萬下，才打得出一把好刀。」')},
+ shichi:(a,r)=>a(r.K,'man','質屋：「當了刀的武士，越來越多了。這世道……」'),
+ sake:(a,r)=>{a(r.K,'man','酒屋：「門口掛的杉玉變成褐色，就表示新酒熟了。」');a(r.a,'old','「一升酒，喝到天亮！」')},
+ yaku:(a,r)=>{a(r.K,'man','藥種問屋：「越中富山的賣藥郎，先放藥，用了才收錢。」');a(r.a,'wom','「葛根湯治感冒，什麼都治。」')},
+ tera:(a,r)=>{a(r.a,'monk',()=>heal('住持：「每家都是寺的檀家，生死都登記在宗門人別帳上。願佛祖保佑你。」'),'tera');a(r.b,'old','「盂蘭盆節，大家都會回來掃墓、跳盆踊。」')},
+ banya:(a,r)=>{a(r.a,'sold','自身番：「町內的火災與可疑人物，都歸我們自身番管。」');a(r.b,'man','「半鐘響三下，就是附近失火了！」')}};
+Object.assign(RNPC,{
+ 'tosa:6':(a,r)=>{a(r.a,'old','日根野弁治：「龍馬小時候在我這學小栗流，從愛哭鬼練成了劍士。」');a(r.b,'sam','門生：「日根野道場，是龍馬先生的起點。」')},
+ 'tosa:7':(a,r)=>{a(r.K,'man','才谷屋：「坂本家是從我們才谷屋分出去的鄉士。龍馬先生的化名『才谷梅太郎』，就是從這來的。」');a(r.a,'wom','「才谷屋是城下數一數二的豪商喔。」')},
+ 'naga2:3':(a,r)=>{a(r.a,'old',()=>S.boat(),'boat');a(r.b,'man','船客：「從長濱出海，順風兩天就到長州三田尻。」')},
+ 'naga2:4':(a,r)=>a(r.a,'man','網元：「伊予長濱是大洲藩的港。往來的船，都在這裡等風。」'),
+ 'naga2:5':(a,r)=>a(r.a,'sold','番士：「……土佐的脫藩浪人？沒看見，什麼都沒看見。」'),
+ 'bakan:6':(a,r,c)=>{a(r.a,'man',()=>c>=5?heal('伊藤助太夫：「坂本先生，二樓的『自然堂』隨時為你留著。」'):say('伊藤助太夫：「我是馬關的大年寄伊藤。志士們的事，我能幫就幫。」'),'ito')},
+ 'bakan:7':(a,r)=>{a(r.a,'sold','奇兵隊士：「不問身分，只問志氣！」');a(r.b,'sold','「高杉先生說，三味線和大砲一樣重要。」')},
+ 'bakan:8':(a,r)=>a(r.a,'monk','住持：「壇之浦沉沒的安德天皇，就供奉在這阿彌陀寺。」'),
+ 'naga:6':(a,r)=>a(r.a,'man','小曾根乾堂：「龜山社中的住處和資金，交給我小曾根家吧。」'),
+ 'naga:7':(a,r)=>{a(r.K,'wom','大浦慶：「我是做茶葉生意的大浦慶。九州的茶，可是賣到了美國呢！」');a(r.a,'man','「大浦屋的女主人，連外國商人都敬她三分。」')},
+ 'naga:8':(a,r)=>a(r.a,'west','荷蘭商館員：「Goedendag！這座扇形的出島，兩百年來是日本唯一的西洋窗口。」'),
+ 'satsu:6':(a,r)=>a(r.a,'sam2','小松家家臣：「主公帶刀大人多半在京都。他是薩摩最開明的家老。」'),
+ 'satsu:7':(a,r)=>{a(r.a,'man','技師：「齊彬公建的集成館，有反射爐、鑄炮廠，還做薩摩切子玻璃。」');a(r.b,'west','英國技師：「薩摩的工廠，不輸給橫濱。」')},
+ 'osaka:6':(a,r,c,F)=>{if(c===3&&F.ougi&&!F.oyabun)a(r.a,'big',()=>S.oyabun(),'oyabun');else a(r.a,'man','賭徒：「丁か半か！……今天手氣真差。」');a(r.c,'man','賭徒：「賭場是不准開的，所以都開在寺裡或大名屋敷的中間部屋。」')},
+ 'osaka:7':(a,r)=>a(r.a,'monk','神主：「夏天的天神祭，船渡御把大川都擠滿了。」'),
+ 'fushimi:6':(a,r,c)=>a(r.a,'man',c>=7?'材木商：「那晚坂本先生負了傷，就躲在這堆木材裡……」':'材木商：「從淀川運上來的木材，都放在這裡。」'),
+ 'kyo:6':(a,r,c)=>{a(r.a,'sam2',()=>S.komatsu(),'komatsu6');if(c===6)a(r.b,'sam','桂小五郎：「……薩摩不開口，長州也絕不先開口。」');a(r.d,'sat','「這裡是小松大人的宅邸『御花畑』。」')},
+ 'kyo:7':(a,r)=>{a(r.K,'wom','池田屋：「元治元年六月五日那晚的事……請別再問了。」');a(r.a,'sam','「新選組衝進來的時候，二樓的志士們都在喝酒。」')},
+ 'kyo:8':(a,r,c,F)=>{a(r.K,'wom','扇岩・女將：「歡迎光臨扇岩。」');if(c===3&&!F.ougi)a(r.a,'ryo',()=>S.ougi(),'ougi');else a(r.a,'wom','女中：「阿龍姑娘以前在這裡幫忙呢。」')},
+ 'kyo:9':(a,r,c)=>a(r.K,'man',c>=7?'酢屋嘉兵衛：「海援隊京都的據點，就設在我家二樓。」':'酢屋：「我們是做木材生意的，屋號叫酢屋。」'),
+ 'edo:6':(a,r)=>a(r.a,'sam','越前藩士：「春嶽公在江戶時，就住在這座常盤橋的藩邸。」'),
+ 'edo:7':(a,r)=>a(r.a,'sam','門生：「北辰一刀流宗家，千葉周作先生的玄武館！」'),
+ 'kobe:6':(a,r)=>a(r.a,'sam2','塾生：「勝先生的私塾，比操練所更早開張。坂本先生是塾頭呢。」'),
+ 'kobe:7':(a,r)=>a(r.a,'monk',()=>heal('神主：「生田神社的森，能洗去旅途的疲憊。」'),'iku'),
+ 'fukui:6':(a,r)=>a(r.a,'monk','神主：「足羽山的櫻花，是越前第一。」'),
+ 'tomo:6':(a,r)=>a(r.a,'man',()=>heal('桝屋清右衛門：「坂本先生，閣樓有間密室，萬一紀州的人來，請躲進去。」'),'masu'),
+ 'dazai:6':(a,r)=>a(r.a,'monk','神官：「天滿宮的飛梅，是從京都追著道真公飛來的。」')});
+Object.assign(S,{
+ async boat(){const F=G.F;if(G.ch>0)return say('船頭：「要回土佐？那可是要殺頭的。」');if(!F.otte)return say('船頭：「這艘船開往長州三田尻。……要搭的話，得先越過國境的山。」');
+  await say('船頭：「土佐來的？……不用說了，上船吧。不問來歷，是海上人的規矩。」');
+  await cut('sea',['文久二年三月，伊予長濱。','龍馬搭上小船，渡過瀨戶內海。','從此他不再是土佐的鄉士，而是一介浪人。','「日本的夜明前，就快到了。」']);
+  G.ch=1;await fade(async()=>enterTown('bakan'));await say('（抵達長州・馬關）\n先去拜訪支援志士的豪商・白石正一郎吧。');save()},
+ async shira(){const F=G.F;if(G.ch!==1||F.shira)return say('白石正一郎：「我是商人，也是志士們的後援。」');F.shira=1;G.gold+=100;
+  await say('白石正一郎：「你就是土佐的坂本？久坂先生跟我提過。」');await say('白石：「要看天下，就去江戶。聽說幕臣勝海舟主張開國……桶町的千葉道場和勝家有往來。」\n（得到旅費 100 兩）');save()},
+ async ougi(){const F=G.F;F.ougi=1;await cut('room',['元治元年，京・扇岩。','一名女子低頭端茶，手卻在發抖。','女將：「這孩子叫阿龍，父親是醫生，過世後家就散了……」','阿龍：「我的妹妹，被無賴騙去大坂的賭場了！」','阿龍：「就算拚了這條命，我也要把她搶回來。」']);
+  await say('龍馬：「一個人去太危險了。我陪你。」\n（前往大坂的賭場）');save()},
+ async oyabun(){await say('無賴頭：「想要回妹妹？拿錢來！不然就把你也賣了！」');await say('阿龍一把揪住無賴頭的衣領：\n「你敢再碰我妹妹一下，我就殺了你！」');
+  const r=await battle(['oyabun'],{story:1,bg:'inside'});if(r!=='win')return;const F=G.F;F.oyabun=1;F.ryo=1;join('ryo');refreshNpcs();
+  await say('阿龍：「……謝謝你，龍馬先生。從今以後，我跟你走。」');SE.lv();await say('阿龍加入了隊伍！\n（阿龍會使用回復招式「手當」）\n帶她到伏見寺田屋，託登勢照顧吧。');save()},
+ async teradaAtk(){await say('寺田屋・登勢：「坂本先生，同盟的事辦成了？今晚好好睡。」');await fade(async()=>healAll());
+  await cut('night',['慶應二年正月二十三日深夜，寺田屋。','正在入浴的阿龍察覺異狀，披著浴衣衝上樓梯——','「龍馬！伏見奉行所的捕吏，把這裡包圍了！」']);
+  const r=await battle(['torigashira','tori','tori'],{story:1,bg:'night'});if(r!=='win')return;
+  await cut('night',['龍馬雙手負傷，用高杉送的手槍殺出重圍。','與三吉慎藏從後門逃出，躲進附近的材木小屋。','阿龍赤腳奔往伏見薩摩藩邸求援，','薩摩藩士划船沿著濠川，把龍馬救了出來。']);
+  G.F.tatk=1;G.ch=7;refreshNpcs();await say('西鄉：「坂本先生的傷，薩摩來照顧。去霧島山泡泡溫泉，養養傷吧。」');await say('小松帶刀：「傷好了以後，土佐的後藤象二郎在長崎等你。」\n（霧島山在薩摩北方，可自由前往）');save()}});
 // ===== 標題・主迴圈 =====
 async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
  enterTown('tosa');SCN='field';await say('【操作】方向鍵／WASD：移動\nZ・Enter：對話・調查・進門　X・Esc：選單\n手機請用畫面下方按鈕。');await say('房子都可以進去，衣櫃、壺、木桶裡也許藏著東西。\n先回坂本家，向乙女姊姊道別吧。\n（選單的「目標」與地圖上的▼會指引方向）')}
@@ -731,19 +862,19 @@ function loop(){T++;fieldUpdate();
 async function flowTest(route){window.DBGWIN=1;window.FLOW=1;newGame();G.P[0]=newMem('ryoma',30);const log=[];
  const call=async(loc,k,q)=>{if(q)window.BOTQ=q.slice();if(DUN[loc]){const d=DUN[loc];goMap(loc,d.start[0],d.start[1],d.start[2])}else goMap(loc,5,7,1);const n=NPCL.find(n=>n.k===k);if(!n)throw Error('no npc '+loc+' '+k+' ch'+G.ch);await n.t(n);log.push(loc+'/'+k+':'+G.ch)};
  const chk=(c,s)=>{if(G.ch!==c)throw Error(s+' ch'+G.ch+'≠'+c)};
- await call('tosa:3','otome');await call('yusu:3','nasu',[0]);if(!G.F.path)throw Error('path');await call('nira','boss');chk(1,'nira');
+ await call('tosa:3','otome');await call('yusu:3','nasu',[0]);if(!G.F.path)throw Error('path');await call('nira','boss');chk(0,'nira');await call('naga2:3','boat');chk(1,'boat');await call('bakan:3','shira');
  await call('edo:3','chiba');await call('edo:4','katsu');chk(2,'katsu');await call('edo:3','chiba',[0]);if(!G.F.menkyo)throw Error('menkyo');
  await call('fukui:3','yokoi');await call('fukui:4','shungaku');await call('kobe:3','katsu');chk(3,'kobe');
- await call('fushimi:0','K');if(G.P.length!==2)throw Error('ryo');await call('kyo:3','komatsu');chk(4,'komatsu');
+ await call('kyo:8','ougi');await call('osaka:6','oyabun');if(G.P.length!==2)throw Error('ryo');await call('fushimi:0','K');if(!G.F.tose)throw Error('tose');await call('kyo:3','komatsu');chk(4,'komatsu');
  await call('dazai:3','naka');await call('bakan:3','takasugi');await call('bakan:4','katsura');chk(5,'katsura');
  await call('satsu:4','okubo');await call('satsu:3','saigo');await call('naga:3','glover');await call('bakan:4','katsura');if(!G.F.kgo)throw Error('kgo');
  await call('kokura','boss');chk(6,'kokura');await call('kiri','boss');if(!G.F.yama)throw Error('yama');
- await call('kyo:3','komatsu');chk(7,'alliance');await call('naga:5','goto7');await call('tomo:3','kishu',[route==='kougi'?0:1]);chk(8,'kishu');
+ await call('kyo:6','komatsu6');chk(6,'alliance');await call('fushimi:0','K');chk(7,'teradaAtk');await call('naga:5','goto7');await call('tomo:3','kishu',[route==='kougi'?0:1]);chk(8,'kishu');
  if(route==='kougi'){await call('tosa:5','goto');chk(9,'goto');await call('kyo:4','nagai');chk(10,'nagai');await call('kyo:5','oumi')}
  else{await call('fushimi:3','satsu');await call('toba','boss');chk(9,'toba');await call('edo:4','katsu')}
- for(const t of TOWNS){enterTown(t.id);for(let i=0;i<6;i++)goMap(t.id+':'+i,5,7,1)}goMap('world',27,26,0);drawField();
+ for(const t of TOWNS){enterTown(t.id);for(let i=0;i<t.doors.length;i++){goMap(t.id+':'+i,5,7,1);drawField()}if(Object.keys(t.ps).length<8)throw Error('ps '+t.id);drawField()}goMap('world',27,26,0);drawField();
  document.title+=' FLOW '+route+' OK ch'+G.ch+' '+log.length}
-async function balTest(){const cases=[['otte,dog',[['ryoma',5]]],['mamushi,mamushi',[['ryoma',2]]],['torigashira',[['ryoma',10]]],['chiba',[['ryoma',12]]],['kokura,hohei',[['ryoma',16],['ryo',15],['naka',16]]],['yamanushi',[['ryoma',18],['ryo',17],['naka',18]]],['hijikata,shinsen',[['ryoma',22],['ryo',21],['naka',22]]],['sasaki,shikaku',[['ryoma',24],['ryo',23],['naka',24]]],['shinsen,mimawari,hohei',[['ryoma',20],['ryo',19],['naka',20]]]],out=[];
+async function balTest(){const cases=[['otte,dog',[['ryoma',5]]],['mamushi,mamushi',[['ryoma',2]]],['oyabun',[['ryoma',9]]],['torigashira,tori,tori',[['ryoma',17],['ryo',16],['naka',17]]],['chiba',[['ryoma',12]]],['kokura,hohei',[['ryoma',16],['ryo',15],['naka',16]]],['yamanushi',[['ryoma',18],['ryo',17],['naka',18]]],['hijikata,shinsen',[['ryoma',22],['ryo',21],['naka',22]]],['sasaki,shikaku',[['ryoma',24],['ryo',23],['naka',24]]],['shinsen,mimawari,hohei',[['ryoma',20],['ryo',19],['naka',20]]]],out=[];
  for(const[fs,ps]of cases){let w=0;for(let i=0;i<20;i++){newGame();G.P=ps.map(([id,lv])=>newMem(id,lv));const L=G.P[0].lv;G.P[0].wp=L>=20?'陸奧守吉行':L>=10?'備前長船':'肥前忠廣';G.P[0].ar=L>=20?'陣羽織':L>=10?'鎖帷子':'稽古胴';G.P[0].ac=L>=10?'龍之根付':'守袋';G.F.gun=L>=16;
   if(G.P[2]){G.P[2].wp=L>=20?'長曾禰虎徹':'胴田貫';G.P[2].ar='陣羽織';G.P[1].wp='小型洋銃';G.P[1].ar='打掛'}goMap('tosa',11,15,1);SCN='field';const r=await battle(fs.split(','),{story:'end'});if(r==='win')w++}out.push(fs+':'+w+'/20')}document.title='BAL '+out.join(' ')}
 genWorld();requestAnimationFrame(loop);
@@ -753,7 +884,7 @@ window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
  if(t==='bal'){await balTest();return}
  if(dm){newGame();G.P.push(newMem('ryo',8),newMem('naka',9));G.F.gun=1;G.P[0]=newMem('ryoma',10);G.P[0].ac='懷中時計';G.P[1].poi=1;
   if(dm==='field'){G.ch=2;G.vis={tosa:1,osaka:1,fushimi:1,yusu:1};goMap('world',30,16,3);G.trail=[[29,16,3],[28,16,3],[27,16,3]];SCN='field'}
-  else if(dm==='town'){enterTown(Q.get('id')||'kyo');G.y=9;G.trail=[[11,10,1],[11,11,1]];SCN='field'}
+  else if(dm==='town'){enterTown(Q.get('id')||'kyo');G.y=+(Q.get('y')||G.y);G.trail=[];SCN='field'}
   else if(dm==='room'){goMap(Q.get('id')||'tosa:3',5,5,1);G.trail=[[5,6,1],[5,7,1]];SCN='field'}
   else if(dm==='dun'){const d=DUN[Q.get('id')||'kiri'];goMap(Q.get('id')||'kiri',d.start[0],d.start[1],d.start[2]);SCN='field'}
   else if(dm==='battle'){SCN='field';enterTown('kyo');run(()=>battle(['shinsen','ronin','tori'],{bg:'town'}))}
