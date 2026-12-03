@@ -209,6 +209,7 @@ function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if(c==='^')re
 'willow chaya stall kosatsu hinomi torii nobori boat gate fence sakura lantern well barrel pine bonsai'.split(' ').forEach(k=>ld('to_'+k+'.png'));
 function ttx(n,x,y){const k='t'+n+(x&3)+','+(y&3);if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;return WT[k]=mk(32,32,g=>g.drawImage(i,(x&3)*32,(y&3)*32,32,32,0,0,32,32))}
 function t1(n){const k='t1'+n;if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;return WT[k]=mk(32,32,g=>g.drawImage(i,0,0,32,32))}
+function tor2(b,bk,rt){const k='tor2'+bk+rt;if(WT[k])return WT[k];const i=ld('to_torii.png');if(!b||!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0,32,32);g.imageSmoothingEnabled=false;g.drawImage(i,rt?-32:0,0,64,32)})}
 function tob(n,b,bk){const k='to'+n+bk;if(WT[k])return WT[k];const i=ld('to_'+n+'.png');if(!b||!i)return null;return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,0,0)})}
 function troof(col,x,y,top,bot){const k='tr'+col+(x&3)+(y&3)+top+bot;if(WT[k])return WT[k];const b=ttx('roof',x,y);if(!b)return null;
  return WT[k]=mk(32,32,g=>{g.drawImage(b,0,0);g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,32,32);g.globalCompositeOperation='source-over';if(top){px(g,shade(col,1.5),0,0,32,3);px(g,'rgba(0,0,0,.35)',0,3,32,1)}if(bot){px(g,'rgba(0,0,0,.5)',0,27,32,5);px(g,shade(col,1.3),0,26,32,1)}})}
@@ -216,9 +217,9 @@ function tTile(c,x,y,an,m){const t=m.t,R=m.rows,st=()=>t.vil?ttx('dirt',x,y):ttx
  switch(c){case '~':return wtex('water',x,y,an*16);case '=':return wtex('plank',x,y);case 'T':return tob('pine',gr(),gk);case 'g':return gr();case ',':return st();case '.':return ttx('dirt',x,y);
   case 'r':return troof(t.roof,x,y,(R[y-1]||'')[x]!=='r',(R[y+1]||'')[x]!=='r');case 'R':return troof('#3a3a48',x,y,(R[y-1]||'')[x]!=='R',(R[y+1]||'')[x]!=='R');
   case 'w':return t1('wall');case 'k':return t1('kabe');case 'Q':return ttx('ishi',x,y);case 'f':return ttx('paddy',x,y);
-  case 'Y':return tob('willow',gr(),gk);case 'U':return tob('chaya',st(),sk);case 'V':return tob('stall',st(),sk);case 'Z':return tob('kosatsu',gr(),gk);case 'H':return tob('hinomi',gr(),gk);
-  case 'I':return tob('torii',st(),sk);case 'n':return tob('nobori',st(),sk);case 'N':return tob('boat',wtex('water',x,y,an*16),'w'+an+(x&3)+(y&3));case 'G':return tob('gate',st(),sk);
-  case 'c':return tob('fence',gr(),gk);case 's':return tob('sakura',gr(),gk);case 'l':return tob('lantern',st(),sk);case 'W':return tob('well',gr(),gk);case 'b':return tob('barrel',ttx('dirt',x,y),'d'+(x&3)+(y&3))}
+  case 'Y':return tob('willow',gr(),gk);case 'U':return tob('chaya',gr(),gk);case 'V':return tob('stall',gr(),gk);case 'Z':return tob('kosatsu',gr(),gk);case 'H':return tob('hinomi',gr(),gk);
+  case 'I':return tor2(st(),sk,(R[y]||'')[x-1]==='I');case 'n':return tob('nobori',gr(),gk);case 'N':return tob('boat',wtex('water',x,y,an*16),'w'+an+(x&3)+(y&3));case 'G':return st();
+  case 'c':return tob('fence',gr(),gk);case 's':return tob('sakura',gr(),gk);case 'l':return tob('lantern',gr(),gk);case 'W':return tob('well',gr(),gk);case 'b':return tob('barrel',ttx('dirt',x,y),'d'+(x&3)+(y&3))}
  return null}
 function rTile(c,x,y){const fl=()=>ttx('floor',x,y),fk='f'+(x&3)+(y&3);switch(c){case 'm':return t1('tat'+((x+y)&1));case 'F':return fl();case 'P':return tob('bonsai',fl(),fk);case 'b':return tob('barrel',fl(),fk)}return null}
 // 路人走動：店家(K)/頭目/敵人不動，其餘在原位兩格內閒晃
@@ -477,7 +478,6 @@ function genTown(t){const L=t.L,[W,H]=TSZ[L],cx=W>>1;let s=t.i*7919+101;const r=
  for(let yy=last+1;yy<H-1;yy++)for(let x=1;x<W-1;x++)if(m[yy][x]==='g'){const q=r();if(t.vil&&yy>last+1&&Math.abs(x-cx)>3)set(x,yy,q<.75?'f':'g');else if(q<.18&&Math.abs(x-cx)>2)set(x,yy,'T')}
  set(cx-3,last+2,'Z');set(cx+3,last+2,'W');set(cx-1,H-1,st);set(cx,H-1,st);m[H-1][cx-1]=m[H-1][cx]=st;
  if(L==='castle'||L==='town'){set(cx-1,last+2,'G');set(cx,last+2,'G');set(cx+4,last+2,'H')}else set(cx+4,last+2,'H');
- if(t.shrine||t.vil){set(cx-1,last+3,'I');set(cx,last+3,'I')}
  set(cx-2,last+2,'n');set(cx+1,last+2,'n');
  const doors=[];m.forEach((row,yy)=>row.forEach((c,x)=>{if(c==='d')doors.push([x,yy])}));
  doors.sort((a,b)=>(b[1]-a[1])||(Math.abs(a[0]-cx)-Math.abs(b[0]-cx)));
