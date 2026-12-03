@@ -226,7 +226,7 @@ function npcTick(){if(!MAP||MAP.k==='world'||window.FLOW||window.BOTQ)return;
  for(const n of NPCL){if(n.mv){n.mv.t+=2;if(n.mv.t>=32)n.mv=null;continue}
   if(busy||n.k==='K'||n.boss||n.foe||n.still)continue;if(n.hx===undefined){n.hx=n.x;n.hy=n.y;n.cd=60+(Math.random()*120|0)}
   if(--n.cd>0)continue;n.cd=150+(Math.random()*240|0);if(Math.random()<.35)continue;
-  const ok=[0,1,2,3].filter(d=>{const nx=n.x+DX[d],ny=n.y+DY[d];return Math.abs(nx-n.hx)<=2&&Math.abs(ny-n.hy)<=2&&tileAt(nx,ny)!=='d'&&walk(nx,ny)&&!(nx===G.x&&ny===G.y)&&!G.trail.some(p=>p[0]===nx&&p[1]===ny)});
+  const ok=[0,1,2,3].filter(d=>{const nx=n.x+DX[d],ny=n.y+DY[d];return Math.abs(nx-n.hx)<=2&&Math.abs(ny-n.hy)<=2&&tileAt(nx,ny)!=='d'&&!(MAP.k==='town'&&',.=GI'.includes(tileAt(nx,ny)))&&walk(nx,ny)&&!(nx===G.x&&ny===G.y)&&!G.trail.some(p=>p[0]===nx&&p[1]===ny)});
   if(!ok.length)continue;const fw=ok.filter(d=>d===n.dir),d=fw.length&&Math.random()<.5?fw[0]:ok[Math.random()*ok.length|0];
   n.dir=d;const nx=n.x+DX[d],ny=n.y+DY[d];n.mv={fx:n.x,fy:n.y,t:0};n.x=nx;n.y=ny}}
 function npcPos(n){if(!n.mv)return[n.x,n.y];const p=n.mv.t/32;return[n.mv.fx+(n.x-n.mv.fx)*p,n.mv.fy+(n.y-n.mv.fy)*p]}
@@ -488,7 +488,7 @@ function genTown(t){const L=t.L,[W,H]=TSZ[L],cx=W>>1;let s=t.i*7919+101;const r=
  bs.forEach((b,i)=>{out.push(b);out.push(...gs.splice(0,i===0?1:step-1>0?step-1:0))});out.push(...gs);
  if(doors.length<3+t.B.length)throw Error('doors '+t.id);t.rows=m.map(r=>r.join(''));t.D=D;t.doors=D.map(d=>doors[out.indexOf(d)]);t.sp=[cx-1,H-3];
  const ps=[];const ok=(x,yy)=>{const c=m[yy][x];return(c===st||c==='g')&&Math.abs(x-cx+.5)>1.5&&m[yy-1][x]!=='d'&&m[yy-1][x-1]!=='d'&&m[yy-1][x+1]!=='d'&&!vs.includes(x)&&m[yy+1][x]!=='d'};
- for(let i=0;i<400&&ps.length<14;i++){const by=[...blocks,last][ri(0,blocks.length)],x=ri(2,W-3),yy=r()<.6?by:by+1;if(yy<H-1&&ok(x,yy)&&!ps.some(p=>Math.abs(p[0]-x)+Math.abs(p[1]-yy)<4))ps.push([x,yy])}
+ for(let i=0;i<400&&ps.length<14;i++){const by=[...blocks,last][ri(0,blocks.length)],x=ri(2,W-3),yy=(r(),by+1);if(yy<H-1&&ok(x,yy)&&!ps.some(p=>Math.abs(p[0]-x)+Math.abs(p[1]-yy)<4))ps.push([x,yy])}
  t.ps={};ps.forEach((p,i)=>t.ps['p'+(i+1)]=p)}
 TOWNS.forEach(genTown);
 let PS={};
