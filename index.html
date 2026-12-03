@@ -216,19 +216,19 @@ function tTile(c,x,y,an,m){const t=m.t,R=m.rows,st=()=>t.vil?ttx('dirt',x,y):ttx
  switch(c){case '~':return wtex('water',x,y,an*16);case '=':return wtex('plank',x,y);case 'T':return tob('pine',gr(),gk);case 'g':return gr();case ',':return st();case '.':return ttx('dirt',x,y);
   case 'r':return troof(t.roof,x,y,(R[y-1]||'')[x]!=='r',(R[y+1]||'')[x]!=='r');case 'R':return troof('#3a3a48',x,y,(R[y-1]||'')[x]!=='R',(R[y+1]||'')[x]!=='R');
   case 'w':return t1('wall');case 'k':return t1('kabe');case 'Q':return ttx('ishi',x,y);case 'f':return ttx('paddy',x,y);
-  case 'Y':return tob('willow',gr(),gk);case 'U':return tob('chaya',st(),sk);case 'V':return tob('stall',st(),sk);case 'Z':return tob('kosatsu',st(),sk);case 'H':return tob('hinomi',st(),sk);
+  case 'Y':return tob('willow',gr(),gk);case 'U':return tob('chaya',st(),sk);case 'V':return tob('stall',st(),sk);case 'Z':return tob('kosatsu',gr(),gk);case 'H':return tob('hinomi',gr(),gk);
   case 'I':return tob('torii',st(),sk);case 'n':return tob('nobori',st(),sk);case 'N':return tob('boat',wtex('water',x,y,an*16),'w'+an+(x&3)+(y&3));case 'G':return tob('gate',st(),sk);
-  case 'c':return tob('fence',gr(),gk);case 's':return tob('sakura',gr(),gk);case 'l':return tob('lantern',st(),sk);case 'W':return tob('well',st(),sk);case 'b':return tob('barrel',ttx('dirt',x,y),'d'+(x&3)+(y&3))}
+  case 'c':return tob('fence',gr(),gk);case 's':return tob('sakura',gr(),gk);case 'l':return tob('lantern',st(),sk);case 'W':return tob('well',gr(),gk);case 'b':return tob('barrel',ttx('dirt',x,y),'d'+(x&3)+(y&3))}
  return null}
 function rTile(c,x,y){const fl=()=>ttx('floor',x,y),fk='f'+(x&3)+(y&3);switch(c){case 'm':return t1('tat'+((x+y)&1));case 'F':return fl();case 'P':return tob('bonsai',fl(),fk);case 'b':return tob('barrel',fl(),fk)}return null}
 // 路人走動：店家(K)/頭目/敵人不動，其餘在原位兩格內閒晃
 function npcTick(){if(!MAP||MAP.k==='world'||window.FLOW||window.BOTQ)return;
  for(const n of NPCL){if(n.mv){n.mv.t+=2;if(n.mv.t>=32)n.mv=null;continue}
   if(busy||n.k==='K'||n.boss||n.foe||n.still)continue;if(n.hx===undefined){n.hx=n.x;n.hy=n.y;n.cd=60+(Math.random()*120|0)}
-  if(--n.cd>0)continue;n.cd=70+(Math.random()*150|0);const d=Math.random()*4|0;if(Math.random()<.3){n.dir=d;continue}
-  const nx=n.x+DX[d],ny=n.y+DY[d],c=tileAt(nx,ny);n.dir=d;
-  if(Math.abs(nx-n.hx)>2||Math.abs(ny-n.hy)>2||c==='d'||!walk(nx,ny)||(nx===G.x&&ny===G.y)||G.trail.some(p=>p[0]===nx&&p[1]===ny))continue;
-  n.mv={fx:n.x,fy:n.y,t:0};n.x=nx;n.y=ny}}
+  if(--n.cd>0)continue;n.cd=150+(Math.random()*240|0);if(Math.random()<.35)continue;
+  const ok=[0,1,2,3].filter(d=>{const nx=n.x+DX[d],ny=n.y+DY[d];return Math.abs(nx-n.hx)<=2&&Math.abs(ny-n.hy)<=2&&tileAt(nx,ny)!=='d'&&walk(nx,ny)&&!(nx===G.x&&ny===G.y)&&!G.trail.some(p=>p[0]===nx&&p[1]===ny)});
+  if(!ok.length)continue;const fw=ok.filter(d=>d===n.dir),d=fw.length&&Math.random()<.5?fw[0]:ok[Math.random()*ok.length|0];
+  n.dir=d;const nx=n.x+DX[d],ny=n.y+DY[d];n.mv={fx:n.x,fy:n.y,t:0};n.x=nx;n.y=ny}}
 function npcPos(n){if(!n.mv)return[n.x,n.y];const p=n.mv.t/32;return[n.mv.fx+(n.x-n.mv.fx)*p,n.mv.fy+(n.y-n.mv.fy)*p]}
 // 大地圖城鎮/據點圖示：裁掉透明邊後放大到約 1.6 格，疊在地圖上
 function wIcon(n){return ld('wi_'+n+'.png')}
@@ -474,8 +474,8 @@ function genTown(t){const L=t.L,[W,H]=TSZ[L],cx=W>>1;let s=t.i*7919+101;const r=
   for(let x=2;x<W-2;x++){if(m[by+1][x]!=='g'||m[by+2][x]==='g')continue;const q=r();if(q<.1)set(x,by+1,'s');else if(q<.17)set(x,by+1,'l');else if(q<.22)set(x,by+1,'Y');else if(q<.26&&!t.vil)set(x,by+1,'V');else if(q<.29)set(x,by+1,'U')}}
  for(let yy=last+1;yy<H-1;yy++){set(cx-1,yy,st);set(cx,yy,st)}
  for(let yy=last+1;yy<H-1;yy++)for(let x=1;x<W-1;x++)if(m[yy][x]==='g'){const q=r();if(t.vil&&yy>last+1&&Math.abs(x-cx)>3)set(x,yy,q<.75?'f':'g');else if(q<.18&&Math.abs(x-cx)>2)set(x,yy,'T')}
- set(cx-3,last+1,'Z');set(cx+2,last+1,'W');set(cx-1,H-1,st);set(cx,H-1,st);m[H-1][cx-1]=m[H-1][cx]=st;
- if(L==='castle'||L==='town'){set(cx-1,last+2,'G');set(cx,last+2,'G');set(cx+3,last+1,'H')}else set(cx+3,last+1,'H');
+ set(cx-3,last+2,'Z');set(cx+3,last+2,'W');set(cx-1,H-1,st);set(cx,H-1,st);m[H-1][cx-1]=m[H-1][cx]=st;
+ if(L==='castle'||L==='town'){set(cx-1,last+2,'G');set(cx,last+2,'G');set(cx+4,last+2,'H')}else set(cx+4,last+2,'H');
  if(t.shrine||t.vil){set(cx-1,last+3,'I');set(cx,last+3,'I')}
  set(cx-2,last+2,'n');set(cx+1,last+2,'n');
  const doors=[];m.forEach((row,yy)=>row.forEach((c,x)=>{if(c==='d')doors.push([x,yy])}));
@@ -628,10 +628,10 @@ function drawField(){const m=MAP,room=m.k==='room';let cx=G.x*32,cy=G.y*32;if(MV
   const g=goal();TOWNS.forEach(t=>{if(G.vis[t.id]||g.to===t.id)lab(t.n,t.x,t.y)});for(const k in DENT){const d=DENT[k];if(G.vis[d.d]||g.to==='d'+k)lab(DUN[d.d].n,d.x,d.y)}
   const tg=g.to&&(TID[g.to]||DENT[g.to.slice(1)]);if(tg&&T%40<26)txt('▼',tg.x*32-ox+16,tg.y*32-oy-34,'#ffd040',18,'center')}
  const CS=m.k==='world'?44:48,dc=(im,x,y)=>{const p=X.imageSmoothingEnabled;hd(1);X.drawImage(im,x-(CS-32)/2,y-(CS-32),CS,CS);X.imageSmoothingEnabled=p};
- for(const n of NPCL){const q=npcPos(n),x=q[0]*32-ox,y=q[1]*32-oy;if(n.foe){hd(1);X.drawImage(fimg(n.foe),x-8,y-16,48,48);hd(0);continue}dc(spr(n.s)[(n.dir||0)*2+(n.mv?(n.mv.t>>3)&1:wf)],x,y);if(n.boss&&T%40<20)txt('！',x+16,y-CS+14,'#ff6040',16,'center')}
+ for(const n of NPCL){const q=npcPos(n),x=q[0]*32-ox,y=q[1]*32-oy;if(n.foe){hd(1);X.drawImage(fimg(n.foe),x-8,y-16,48,48);hd(0);continue}dc(spr(n.s)[(n.dir||0)*2+(n.mv&&n.mv.t<16?1:0)],x,y);if(n.boss&&T%40<20)txt('！',x+16,y-CS+14,'#ff6040',16,'center')}
  for(let i=G.P.length-1;i>=1;i--){const to=G.trail[i-1];if(!to)continue;const fr=G.trail[i];let x=to[0],y=to[1];if(MV&&fr){const p=MV.t/32;x=fr[0]+(to[0]-fr[0])*p;y=fr[1]+(to[1]-fr[1])*p}
-  dc(spr(G.P[i].id)[(fr?fr[2]:to[2])*2+wf],x*32-ox,y*32-oy)}
- dc(spr('ryoma')[G.dir*2+(MV?((MV.t>>3)&1):wf)],cx-ox,cy-oy);
+  dc(spr(G.P[i].id)[(fr?fr[2]:to[2])*2+(MV&&MV.t<16?1:0)],x*32-ox,y*32-oy)}
+ dc(spr('ryoma')[G.dir*2+(MV&&MV.t<16?1:0)],cx-ox,cy-oy);
  if(!busy&&!MENUS.length){const s=m.k==='world'?'日本・'+ERA():m.n;X.font='16px '+FONT;const w=Math.max(120,X.measureText(s).width+40);box(8,8,w,44);txt(s,24,22,'#fff',16)}}
 const ERA=()=>G.ch>=9&&G.F.route==='buryoku'?'慶應四年':['文久二年','文久二年','文久三年','元治元年','慶應元年','慶應元年','慶應二年','慶應三年','慶應三年','慶應三年','慶應三年'][Math.min(G.ch,10)];
 // ===== 選單 =====
