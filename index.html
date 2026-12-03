@@ -14,12 +14,12 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;background:#000;max
 </style></head><body>
 <div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
 <div id="pad">
-<div data-k="u" style="left:66px;bottom:130px;width:56px;height:56px">▲</div>
-<div data-k="l" style="left:10px;bottom:74px;width:56px;height:56px">◀</div>
-<div data-k="r" style="left:122px;bottom:74px;width:56px;height:56px">▶</div>
-<div data-k="d" style="left:66px;bottom:18px;width:56px;height:56px">▼</div>
-<div data-k="b" class="ab" style="right:96px;bottom:40px">B</div>
-<div data-k="a" class="ab" style="right:16px;bottom:96px">A</div>
+<div data-k="u" style="left:58px;bottom:120px;width:54px;height:54px">▲</div>
+<div data-k="l" style="left:4px;bottom:66px;width:54px;height:54px">◀</div>
+<div data-k="r" style="left:112px;bottom:66px;width:54px;height:54px">▶</div>
+<div data-k="d" style="left:58px;bottom:12px;width:54px;height:54px">▼</div>
+<div data-k="b" class="ab" style="right:72px;bottom:18px">B</div>
+<div data-k="a" class="ab" style="right:6px;bottom:92px">A</div>
 </div>
 <script>
 'use strict';
@@ -44,8 +44,7 @@ document.querySelectorAll('#pad div').forEach(d=>{const k=d.dataset.k;
 cv.addEventListener('mousedown',()=>{if(!matchMedia('(pointer:coarse)').matches)push('a')});
 function waitKey(){if(BOT)return Promise.resolve('a');return new Promise(r=>{handler=k=>{if(k==='a'||k==='b'){handler=null;r(k)}}})}
 function waitAuto(n){if(BOT)return Promise.resolve();return new Promise(r=>{let fin=false,k=0;const done=()=>{if(fin)return;fin=true;handler=null;r()};handler=kk=>{if(kk==='a'||kk==='b')done()};(async()=>{while(k++<n&&!fin)await frame();done()})()})}
-let AC=null;function beep(f,d=.08,ty='square',v=.05){if(BOT)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-const SE={hit:()=>beep(180,.1,'sawtooth'),dmg:()=>beep(90,.15,'square',.07),heal:()=>{beep(660,.08,'triangle');setTimeout(()=>beep(880,.12,'triangle'),80)},lv:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.04),i*110)),sel:()=>beep(880,.03,'square',.03)};
+let AC=null;function _beep(f,d=.08,ty='square',v=.05){if(BOT)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 async function wait(n){for(let i=0;i<n;i++)await frame()}
 // ===== 視窗 =====
 function box(x,y,w,h){X.fillStyle='#000';X.fillRect(x,y,w,h);X.strokeStyle='#fff';X.lineWidth=3;X.strokeRect(x+4.5,y+4.5,w-9,h-9)}
@@ -68,6 +67,105 @@ function drawMenus(){for(const m of MENUS){box(m.x,m.y,m.w,m.h);let y=m.y+16;if(
  if(m.top>0)txt('▲',m.x+m.w-24,m.y+10,'#aaa',12);if(m.top+m.vis<m.items.length)txt('▼',m.x+m.w-24,m.y+m.h-22,'#aaa',12)}}
 let FADE=0;async function fade(fn){for(let i=0;i<=10;i++){FADE=i/10;await frame()}await fn();for(let i=10;i>=0;i--){FADE=i/10;await frame()}}
 async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){console.error(e);document.title='ERR '+e.message}busy=false}
+// ===== 和樂音響（程序合成：箏・三味線・尺八・篠笛・太鼓・鼓・拍子木・梵鐘）=====
+const MUS=(()=>{let ctx=null,master,mg,sg,nb,cur=null,curName=null,pend=0,step=0,nextT=0,muted=localStorage.getItem('bmk_mute')==='1';const MV=.5;
+const NT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const hz=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);if(!m)return 0;const s=NT[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(+m[3]+1)*12;return 440*Math.pow(2,(s-69)/12)};
+function env(g,t,a,pk,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(pk,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function vo(type,f,t,a,pk,dec,out){const g=ctx.createGain();env(g,t,a,pk,dec);g.connect(out);const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);o.start(t);o.stop(t+a+dec+.05);return o}
+function nz(t,d,out,ft,ff,q){const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;const fl=ctx.createBiquadFilter();fl.type=ft;fl.frequency.setValueAtTime(ff,t);fl.Q.value=q||1;s.connect(fl);fl.connect(out);s.start(t,Math.random()*2);s.stop(t+d);return fl}
+function ng(t,a,pk,dec,out){const g=ctx.createGain();env(g,t,a,pk,dec);g.connect(out);return g}
+function flute(o,t,f,d,v,bright){const g=ctx.createGain(),e=t+Math.max(d,.12);g.connect(o);const pk=(bright?.1:.13)*v;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+(bright?.04:.09));g.gain.setValueAtTime(pk,Math.max(t+.1,e-.1));g.gain.exponentialRampToValueAtTime(.0001,e+.18);
+ const os=ctx.createOscillator();os.type=bright?'triangle':'sine';os.frequency.setValueAtTime(f*(bright?.99:.965),t);os.frequency.exponentialRampToValueAtTime(f,t+(bright?.04:.13));
+ const lf=ctx.createOscillator(),lg=ctx.createGain();lf.frequency.value=bright?6:5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*(bright?.008:.014),t+Math.min(d,.7));lf.connect(lg);lg.connect(os.frequency);
+ const o2=ctx.createOscillator(),h=ctx.createGain();o2.type='sine';o2.frequency.setValueAtTime(f*2,t);h.gain.value=bright?.25:.12;o2.connect(h);h.connect(g);os.connect(g);[os,lf,o2].forEach(x=>{x.start(t);x.stop(e+.25)});
+ const bg=ctx.createGain();bg.connect(o);bg.gain.setValueAtTime(.0001,t);bg.gain.exponentialRampToValueAtTime((bright?.015:.045)*v,t+.04);bg.gain.exponentialRampToValueAtTime(.0001,e+.12);nz(t,d+.3,bg,'bandpass',f*1.6,2.5)}
+const I={
+ koto(o,t,f,d,v){const a=vo('triangle',f,t,.003,.2*v,1.3,o);a.detune.setValueAtTime(22,t);a.detune.linearRampToValueAtTime(0,t+.07);vo('sine',f*2,t,.003,.06*v,.7,o);vo('square',f,t,.002,.025*v,.1,o);vo('sine',f*3.01,t,.002,.02*v,.25,o)},
+ sham(o,t,f,d,v){const fl=ctx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=Math.min(f*2.6,3800);fl.Q.value=1.1;fl.connect(o);vo('sawtooth',f,t,.002,.32*v,.3,fl);vo('sawtooth',f*1.006,t,.002,.14*v,.18,fl);nz(t,.04,ng(t,.001,.05*v,.03,o),'highpass',3500)},
+ shaku(o,t,f,d,v){flute(o,t,f,d,v,0)},
+ fue(o,t,f,d,v){flute(o,t,f,d,v,1)},
+ mbox(o,t,f,d,v){vo('sine',f,t,.002,.13*v,.7,o);vo('sine',f*4,t,.002,.025*v,.2,o)},
+ bass(o,t,f,d,v){vo('triangle',f,t,.004,.3*v,.32,o);vo('sine',f/2,t,.004,.15*v,.25,o)}};
+const DR={
+ T(o,t,v){const s=vo('sine',130,t,.002,.85*v,.45,o);s.frequency.exponentialRampToValueAtTime(46,t+.25);nz(t,.15,ng(t,.001,.28*v,.12,o),'lowpass',900)},
+ t(o,t,v){const s=vo('sine',220,t,.002,.5*v,.22,o);s.frequency.exponentialRampToValueAtTime(110,t+.15);nz(t,.08,ng(t,.001,.15*v,.06,o),'bandpass',1500)},
+ p(o,t,v){const s=vo('sine',560,t,.002,.4*v,.35,o);s.frequency.exponentialRampToValueAtTime(330,t+.09);nz(t,.04,ng(t,.001,.12*v,.03,o),'bandpass',1800,3)},
+ h(o,t,v){nz(t,.07,ng(t,.001,.3*v,.05,o),'bandpass',2600,7);vo('sine',1900,t,.001,.12*v,.04,o)},
+ k(o,t,v){[[1,.12],[2.76,.05],[5.4,.03],[8.9,.012]].forEach(([r,a],i)=>vo('sine',196*r,t,.004,a*v,3.2-i*.6,o))},
+ w(o,t,v){const g=ctx.createGain();g.connect(o);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07*v,t+1);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);const f=nz(t,2.7,g,'lowpass',400);f.frequency.linearRampToValueAtTime(900,t+1);f.frequency.linearRampToValueAtTime(300,t+2.6)}};
+const rep=(s,n)=>Array(n).fill(s).join(' '),R=n=>rep('.',n);
+const TR={
+ title:{bpm:64,v:[['koto','E3 B3 E4 F4 B4 F4 E4 B3 A2 E3 A3 B3 C4 B3 A3 E3 F2 C3 F3 A3 C4 A3 F3 C3 E2 B2 E3 F3 B3 A3 F3 B2',.8],
+  ['shaku','B4 - - - C5 - B4 A4 F4 - - - - - E4 - A4 - - - B4 C5 B4 A4 B4 - - - - - - - C5 - B4 - A4 - B4 - F4 - E4 - F4 - A4 - B4 - - - A4 F4 E4 - E4 - - - - - - -',.9],['dr','T '+R(15)+' t '+R(15),.6],['dr','k '+R(63),.7]]},
+ world:{bpm:104,v:[['fue','A4 - B4 A4 G4 - E4 - D4 - E4 G4 A4 - - - B4 - D5 B4 A4 - G4 A4 E4 - - - D4 - - - G4 - A4 B4 D5 - B4 - A4 - G4 E4 G4 - A4 - B4 A4 G4 E4 D4 - E4 G4 A4 - - - - - - -',.7],
+  ['sham','D3 . A3 D4 . A3 D4 . G2 . D3 G3 . D3 G3 . A2 . E3 A3 . E3 A3 . D3 . A3 D4 . A3 G3 E3',.6],['dr','T . . t T . t .',.5],['dr','h . . . . . . . . . . . . . . .',.3]]},
+ castle:{bpm:92,v:[['koto','D5 - C5 D5 E5 - D5 C5 A4 - G4 A4 C5 - - - D5 - E5 G5 E5 D5 C5 - A4 C5 A4 G4 E4 - - - G4 A4 C5 - D5 - C5 A4 G4 - E4 - D4 - - - E4 G4 A4 C5 D5 E5 D5 C5 A4 - G4 - G4 - - -',.8],
+  ['sham','G3 . D4 . C4 . D4 . E3 . C4 . A3 . C4 .',.45],['dr','p . . h p . h .',.5]]},
+ port:{bpm:80,v:[['shaku','A4 - - B4 - A4 G4 - - E4 - - D4 - - E4 - G4 A4 - - - - - B4 - - D5 - B4 A4 - G4 E4 - - G4 - - A4 - - - - - - - -',.8],
+  ['koto','D3 A3 D4 . A3 . G2 D3 G3 . D3 . A2 E3 A3 . E3 . D3 A3 D4 . A3 .',.6],['dr','T . . . . . t . . . . .',.4],['dr','w '+R(23),.8]]},
+ naga:{bpm:100,v:[['mbox','E5 . G5 . C6 . G5 . F5 . A5 . G5 . . . E5 . D5 . E5 . C5 . G4 . A4 . B4 . C5 . . . D5 . E5 . F5 . E5 . D5 . C5 . B4 . G4 . A4 . B4 . D5 . C5 . . . . . . .',.8],
+  ['koto','C3 G3 E3 G3 F3 C4 A3 C4 E3 G3 C4 G3 G2 D3 G3 B3',.5],['dr','. . h . . . h .',.2]]},
+ village:{bpm:76,v:[['fue','A4 - G4 A4 C5 - A4 G4 F4 - G4 - D4 - - - F4 - G4 A4 G4 F4 D4 - C4 - D4 - - - - -',.7],['koto','D3 . A3 . D4 . A3 . C3 . G3 . C4 . G3 .',.6],['dr','p . . . . . p . p . . . . . . .',.45]]},
+ kyo:{bpm:70,v:[['koto','A4 E5 D5 A4 Bb4 - A4 - F4 A4 E4 - D4 - - - E4 F4 A4 Bb4 A4 - F4 E4 D4 E4 F4 E4 A3 - - -',.8],['koto','A2 . E3 . A3 . . . D2 . A2 . D3 . E3 .',.5],
+  ['shaku',R(16)+' E5 - - - F5 - E5 D5 A4 - - - - - - - '+R(16)+' Bb4 - A4 - F4 - E4 - D4 - - - - - - -',.7],['dr','p . . . . . . . p . p . . . . .',.45]]},
+ inn:{bpm:66,v:[['koto','C4 G4 A4 G4 D5 - C5 A4 G4 - F4 G4 A4 - - - F4 A4 C5 A4 G4 - F4 D4 C4 - D4 F4 G4 - - -',.7],['koto','C3 . . . G2 . . . F2 . . . G2 . . .',.5]]},
+ han:{bpm:58,v:[['shaku','D5 - - - Eb5 - D5 - A4 - - - - - - - G4 - A4 - Bb4 - A4 G4 D4 - - - - - - -',.8],['koto','D3 . . . A3 . . . G2 . . . D3 . . .',.5],['dr','k '+R(31),.6]]},
+ mtn:{bpm:72,v:[['shaku','F#4 - G4 - F#4 - E4 - C4 - B3 - - - - - E4 - F#4 G4 B4 - - - G4 - F#4 - E4 - - -',.8],['dr','T . . . t . . .',.45],['koto','B2 . . . . . F#3 . E2 . . . . . B2 .',.5]]},
+ volc:{bpm:60,v:[['koto','E3 F3 E3 F3 B3 C4 B3 C4 A2 Bb2 A2 Bb2 E3 F3 E3 B2',.45],['shaku','B4 - - - - - Bb4 - - - A4 - - - - - F4 - - - E4 - - - - - - - - - - -',.7],['dr','k '+R(31),.5]]},
+ war:{bpm:132,v:[['sham','E3 E3 B3 E3 F3 E3 C4 B3 E3 E3 B3 E3 A3 F3 E3 B2',.55],['fue','E5 - - F5 E5 - C5 B4 A4 - B4 - F4 - E4 - E5 - - F5 A5 - F5 E5 C5 - B4 - B4 - - -',.6],['dr','T . t T T . t t',.6],['bass','E2 . E2 . E2 . F2 .',.6]]},
+ battle:{bpm:152,v:[['sham','E3 . E4 E3 F3 . E4 F3 A3 . E4 A3 B3 . C4 B3',.55],['fue','B4 - C5 B4 A4 - F4 - E4 - F4 A4 B4 - - - C5 - B4 C5 E5 - C5 B4 A4 - B4 - E4 - - -',.6],['dr','T . t . T t t .',.6],['bass','E2 . . E2 . . F2 . A2 . . A2 . . B2 .',.6]]},
+ boss:{bpm:140,v:[['sham','D3 Eb3 D3 A3 D3 Eb3 D3 Bb3 G3 A3 G3 D4 Eb4 D4 A3 Eb3',.55],['shaku','D5 - - - Eb5 - - - D5 - A4 - Bb4 - A4 - G4 - - - A4 - Bb4 - A4 - - - - - - -',.75],['dr','T T . t T . T t',.7],['bass','D2 . D2 D2 Eb2 . D2 .',.65],['dr','k '+R(63),.6]]},
+ debate:{bpm:108,v:[['koto','E3 . B3 . . . A3 . F3 . . E3 B3 . . .',.6],['dr','p . . h . . p . p . h . . p h .',.5],
+  ['shaku','B4 - - - - - - - '+R(8)+' A4 - F4 - E4 - - - '+R(8)+' B4 - - - C5 - B4 - '+R(8)+' F4 - E4 - E4 - - - '+R(8),.6]]},
+ night:{bpm:56,v:[['koto','E2 '+R(7)+' F2 '+R(7)+' E2 '+R(7)+' B1 '+R(7),.6],['shaku',R(4)+' B3 - - - C4 - - - - - - - '+R(4)+' F4 - - E4 - - - - - - - -',.6],['dr','t . . . t . . .',.35],['dr','k '+R(63),.5]]},
+ ending:{bpm:72,v:[['koto','D4 A4 B4 A4 D5 - B4 A4 G4 - E4 G4 A4 - - - B4 - D5 E5 D5 B4 A4 - G4 A4 B4 A4 D4 - - -',.7],['koto','D3 A3 D3 A3 G2 D3 G2 D3 E3 B3 E3 B3 A2 E3 A2 E3',.45],
+  ['shaku','A4 - - - B4 - - - D5 - - - - - B4 - A4 - - - G4 - E4 - D4 - - - - - - - E4 - G4 - A4 - B4 - D5 - - - E5 - D5 - B4 - A4 - G4 - E4 - D4 - - - - - - -',.7],['dr','p '+R(7)+' T '+R(7),.4]]}};
+const JG={win:{bpm:170,v:[['fue','D5 E5 G5 A5 - B5 A5 D6 - - - - - -',.8],['koto','D4 . G4 . A4 . . D5 . . . . . .',.7],['dr','T . . T . . . T . . . . . .',.7]]},
+ lose:{bpm:70,v:[['shaku','E4 - - F4 - - E4 - B3 - - - - - -',.8],['dr','k '+R(14),.6]]},
+ lv:{bpm:220,v:[['koto','G4 A4 D5 E5 G5 - - - -',.9],['fue','. . . . G5 - - - -',.6],['dr','. . . . T . . . .',.5]]},
+ inn:{bpm:96,v:[['koto','C5 A4 G4 F4 D4 F4 G4 C4 - - - . C4 D4 F4 G4 A4 C5 - - - -',.8],['dr','. . . . . . . . . . . . h . . . . . . . . .',.4]]},
+ item:{bpm:260,v:[['koto','G4 B4 D5 G5 - - -',.9]]},
+ debwin:{bpm:150,v:[['fue','A4 B4 D5 - E5 - D5 E5 A5 - - - - -',.8],['dr','p . p . T . . . T . . . . .',.6]]}};
+function parse(tr){tr.sd=60/tr.bpm/2;tr.P=tr.v.map(([ins,s,vol])=>{const a=s.trim().split(/\s+/),ev=[];a.forEach((x,i)=>{if(x==='.'||x==='-'){ev.push(null);return}if(ins==='dr'){ev.push({d:x});return}let L=1;while(a[i+L]==='-')L++;ev.push({f:hz(x),L})});return{ins,ev,vol}});tr.len=Math.max(...tr.P.map(p=>p.ev.length));return tr}
+Object.values(TR).forEach(parse);Object.values(JG).forEach(parse);
+function play(tr,i,t,out,once){tr.P.forEach(p=>{if(once&&i>=p.ev.length)return;const e=p.ev[i%p.ev.length];if(!e)return;const tt=t+(Math.random()-.5)*.008,v=p.vol*(.86+Math.random()*.14);try{if(e.d)DR[e.d]&&DR[e.d](out,tt,v);else I[p.ins](out,tt,e.f,e.L*tr.sd,v)}catch(x){}})}
+function want(){try{if(SCN==='title')return 'title';if(SCN==='end')return 'ending';if(SCN==='battle')return B&&B.boss?'boss':'battle';if(SCN==='debate')return 'debate';
+ if(SCN==='cut')return {night:'night',fire:'war',sea:'port',port:'port',mount:'mtn'}[CUT]||curName;if(!MAP||!G)return curName;const m=MAP;
+ if(m.k==='world')return 'world';if(m.k==='dun')return {mtn:'mtn',volc:'volc',war:'war',fire:'war'}[m.d.th]||'mtn';if(G.loc==='oumi2')return 'night';
+ if(m.k==='room'){const ty=m.ty;if(/inn|tea|bath|house|school/.test(ty))return 'inn';if(/han|temple|dojo/.test(ty))return 'han';if(ty==='west')return 'naga'}
+ const t=m.t;if(t.id==='kyo')return 'kyo';if(t.id==='naga')return 'naga';return {castle:'castle',town:'castle',port:'port',vil:'village'}[t.L]}catch(e){return curName}}
+function tick(){if(!ctx)return;const now=ctx.currentTime,w=want();
+ if(w!==curName){curName=w;cur=null;mg.gain.cancelScheduledValues(now);mg.gain.setValueAtTime(mg.gain.value,now);mg.gain.linearRampToValueAtTime(.0001,now+.35);pend=now+.4}
+ if(!cur&&curName&&TR[curName]&&now>=pend-.05){cur=TR[curName];step=0;nextT=Math.max(now+.05,pend);mg.gain.cancelScheduledValues(now);mg.gain.setValueAtTime(.0001,nextT-.02);mg.gain.linearRampToValueAtTime(MV,nextT+.3)}
+ if(!cur)return;while(nextT<now+.15){play(cur,step%cur.len,nextT,mg);step++;nextT+=cur.sd}}
+function init(){if(BOT)return;if(ctx){if(ctx.state==='suspended')ctx.resume();return}try{ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=muted?0:.9;
+ const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);mg=ctx.createGain();mg.gain.value=.0001;sg=ctx.createGain();sg.gain.value=.85;
+ const rv=ctx.createConvolver(),L=ctx.sampleRate*2|0,ib=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}rv.buffer=ib;
+ const wet=ctx.createGain();wet.gain.value=.28;mg.connect(master);sg.connect(master);mg.connect(rv);sg.connect(rv);rv.connect(wet);wet.connect(master);
+ nb=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;setInterval(tick,25)}catch(e){ctx=null}}
+function jingle(k){if(!ctx)return;const tr=JG[k],now=ctx.currentTime+.04,dur=tr.len*tr.sd;for(let i=0;i<tr.len;i++)play(tr,i,now+i*tr.sd,sg,1);
+ if(cur){mg.gain.cancelScheduledValues(now);mg.gain.setValueAtTime(mg.gain.value,now);mg.gain.linearRampToValueAtTime(.06,now+.08);mg.gain.setValueAtTime(.06,now+dur);mg.gain.linearRampToValueAtTime(MV,now+dur+.8)}}
+function sfx(f){if(!ctx)return;try{f(sg,ctx.currentTime+.01)}catch(e){}}
+function toggle(){muted=!muted;localStorage.setItem('bmk_mute',muted?'1':'0');if(master)master.gain.setTargetAtTime(muted?0:.9,ctx.currentTime,.05);return muted}
+['keydown','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,init,{passive:true}));
+addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){init();toggle()}});
+return{init,jingle,toggle,get muted(){return muted},
+ SE:{sel:()=>sfx((o,t)=>DR.h(o,t,.35)),
+  hit:()=>sfx((o,t)=>{nz(t,.12,ng(t,.002,.35,.1,o),'bandpass',2200,1.5).frequency.exponentialRampToValueAtTime(700,t+.1);DR.t(o,t+.02,.5)}),
+  dmg:()=>sfx((o,t)=>{DR.T(o,t,.8);nz(t,.2,ng(t,.002,.2,.18,o),'lowpass',500)}),
+  crit:()=>sfx((o,t)=>{nz(t,.15,ng(t,.001,.4,.12,o),'highpass',2500);vo('sine',2400,t,.001,.1,.5,o);vo('sine',3170,t,.001,.07,.4,o);DR.T(o,t+.03,.9)}),
+  gun:()=>sfx((o,t)=>{nz(t,.3,ng(t,.001,.7,.25,o),'lowpass',3000);DR.T(o,t,.6)}),
+  bomb:()=>sfx((o,t)=>{nz(t,1,ng(t,.005,.8,.9,o),'lowpass',350);DR.T(o,t,1);DR.T(o,t+.12,.7)}),
+  heal:()=>sfx((o,t)=>['G4','A4','D5','E5','G5'].forEach((n,i)=>I.koto(o,t+i*.06,hz(n),.3,.7))),
+  door:()=>sfx((o,t)=>{const f=nz(t,.3,ng(t,.03,.12,.25,o),'bandpass',700,3);f.frequency.exponentialRampToValueAtTime(1700,t+.25)}),
+  enc:()=>sfx((o,t)=>{const f=nz(t,.45,ng(t,.15,.25,.25,o),'bandpass',300,2);f.frequency.exponentialRampToValueAtTime(3000,t+.4);DR.T(o,t+.42,1);vo('sawtooth',hz('E3'),t+.42,.002,.15,.5,o)}),
+  coin:()=>sfx((o,t)=>{vo('sine',1800,t,.001,.12,.15,o);vo('sine',2400,t+.07,.001,.12,.3,o)}),
+  item:()=>jingle('item'),lv:()=>jingle('lv'),
+  run:()=>sfx((o,t)=>['E5','C5','A4','F4','E4'].forEach((n,i)=>I.koto(o,t+i*.05,hz(n),.2,.6))),
+  pon:()=>sfx((o,t)=>{DR.p(o,t,1);DR.p(o,t+.16,.6)}),boo:()=>sfx((o,t)=>{DR.t(o,t,.8);I.koto(o,t,hz('E2'),.5,.8)}),
+  splash:()=>sfx((o,t)=>nz(t,.6,ng(t,.02,.2,.5,o),'bandpass',1200,.8)),bell:()=>sfx((o,t)=>DR.k(o,t,1))}}})();
+const SE=MUS.SE;
 // ===== 像素美術 =====
 function dmap(g,map,pal,ox=0,oy=0,flip=false){map.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=pal[row[x]];if(c)px(g,c,ox+(flip?row.length-1-x:x),oy+y)}})}
 function hex6(c){return c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c}
@@ -396,10 +494,10 @@ function encounter(tb,bg,r){if(G.cool>0){G.cool--;return}if(window.NOENC||Math.r
 function arrive(){const c=tileAt(G.x,G.y),k=MAP.k;G.steps++;
  if(G.steps%3===0)G.P.forEach(m=>{if(m.poi&&m.hp>1)m.hp--});
  if(k==='town'){if(G.y>=MAP.rows.length-1)return run(()=>fade(async()=>toWorld()));
-  if(c==='d'){const i=MAP.t.doors.findIndex(d=>d[0]===G.x&&d[1]===G.y);return run(async()=>{SE.sel();await fade(async()=>goMap(MAP.id+':'+i,5,7,1));await STORY.room(G.loc)})}return}
- if(k==='room'){if(c==='E'&&G.loc!=='oumi2'){const[tid,i]=G.loc.split(':'),d=TID[tid].doors[+i];return run(()=>fade(async()=>goMap(tid,d[0],d[1]+1,0)))}return}
+  if(c==='d'){const i=MAP.t.doors.findIndex(d=>d[0]===G.x&&d[1]===G.y);return run(async()=>{SE.door();await fade(async()=>goMap(MAP.id+':'+i,5,7,1));await STORY.room(G.loc)})}return}
+ if(k==='room'){if(c==='E'&&G.loc!=='oumi2'){const[tid,i]=G.loc.split(':'),d=TID[tid].doors[+i];SE.door();return run(()=>fade(async()=>goMap(tid,d[0],d[1]+1,0)))}return}
  if(k==='dun'){const d=MAP.d;if(d.ex[c]){const[l,x,y]=d.ex[c];return run(()=>fade(async()=>{goMap(l,x,y,0);G.cool=3}))}
-  if(c==='o'){healAll();SE.heal();return run(()=>say('泡進了山中的溫泉，熱氣讓人通體舒暢。\n（全員回復）'))}
+  if(c==='o'){healAll();SE.splash();SE.heal();return run(()=>say('泡進了山中的溫泉，熱氣讓人通體舒暢。\n（全員回復）'))}
   return encounter(d.enc,d.bg,1/14)}
  if(c>='A'&&c<='N'){const t=TOWNS[c.charCodeAt(0)-65];return run(async()=>{await fade(async()=>enterTown(t.id));await STORY.enter(t.id)})}
  if(c==='1'&&!G.F.otte)return run(()=>enterDun('nira'));
@@ -413,8 +511,8 @@ async function search(x,y,c){const key=G.loc+':'+x+','+y,what={D:'衣櫃',p:'壺
  if(G.op[key])return say(c==='J'?'寶箱已經空了。':'這裡已經調查過了。');G.op[key]=1;
  const dn=MAP.k==='dun',L=(dn?MAP.d.loot:LOOT[G.loc])||[];let it=L[srcIdx(x,y,dn?'J':'DpbWJ')];
  if(it==null&&!dn){const h=hh(x,y,G.loc.length*7);it=h<.3?'$'+(5+(h*80|0)):h<.5?'握飯':h<.58?'毒消草':null}
- if(!it)return say('調查了'+what+'……\n什麼也沒有。');SE.heal();
- if(it[0]==='$'){const v=+it.slice(1);G.gold+=v;return say('調查了'+what+'……\n找到了 '+v+' 兩！')}
+ if(!it)return say('調查了'+what+'……\n什麼也沒有。');SE.item();
+ if(it[0]==='$'){const v=+it.slice(1);G.gold+=v;SE.coin();return say('調查了'+what+'……\n找到了 '+v+' 兩！')}
  if(EQ[it]){G.bag.push(it);return say('打開了'+what+'……\n找到了「'+it+'」！（'+eqv(it)+'）')}
  addItem(it);return say('調查了'+what+'……\n找到了'+it+'！')}
 function fieldKey(k){if(k==='b')return run(fieldMenu);
@@ -464,9 +562,9 @@ async function useItem(k,m){const it=IT[k];if(it.bt)return say('這只能在戰�
  if(it.rev){if(m.hp>0)return say(m.n+'並沒有倒下。');m.hp=Math.ceil(m.mhp/2)}else if(m.hp<=0)return say(m.n+'已經倒下了……');
  if(it.cure){if(!m.poi)return say(m.n+'並沒有中毒。');m.poi=0}
  if(it.h)m.hp=Math.min(m.mhp,m.hp+it.h);if(it.m)m.mp=Math.min(m.mmp,m.mp+it.m);addItem(k,-1);await say(m.n+'使用了'+k+'。'+(it.rev?m.n+'醒過來了！':it.cure?'毒解了。':''))}
-async function fieldMenu(){for(;;){const op=['狀態','道具','裝備','招式','大事物','目標','存檔'];if(G.F.shachu)op.push('海路');
+async function fieldMenu(){for(;;){const op=['狀態','道具','裝備','招式','大事物','目標','存檔',MUS.muted?'音樂：關':'音樂：開'];if(G.F.shachu)op.push('海路');
  const c=await ask(op,{x:352,y:16,w:144,cancel:1});if(c<0)return;const o=op[c];
- if(o==='狀態'){OVER=statusDraw;await waitKey();OVER=null}
+ if(o.startsWith('音樂')){MUS.init();MUS.toggle();continue}if(o==='狀態'){OVER=statusDraw;await waitKey();OVER=null}
  else if(o==='道具'){const ks=Object.keys(G.inv);if(!ks.length){await say('什麼道具都沒有。');continue}const i=await ask(ks.map(k=>k+' ×'+G.inv[k]),{title:'道具',cancel:1,x:200,w:240});if(i<0)continue;await say(IT[ks[i]].d,{keep:1});if(IT[ks[i]].bt){MW=null;continue}const m=await pickMem('對誰使用？');MW=null;if(m)await useItem(ks[i],m)}
  else if(o==='裝備')await equipMenu();
  else if(o==='招式'){const m=await pickMem('誰的招式？');if(!m)continue;const L=skillsOf(m);if(!L.length){await say(m.n+'還沒有學會招式。');continue}
@@ -486,12 +584,12 @@ async function equipMenu(){const m=await pickMem('誰要換裝備？');if(!m)ret
  if(i===L.length){G.bag.push(m.ac);await say(m.n+'卸下了'+m.ac+'。');m.ac='';return}equip(m,L[i]);await say(m.n+'裝備了'+L[i]+'。')}
 // ===== 設施 =====
 async function inn(t,nm){const price=t.inn*G.P.length;nm=nm||'老闆娘';await say(nm+'：「歡迎光臨'+(t.innN||'')+'。住一晚 '+price+' 兩，要住嗎？」',{keep:1});const c=await ask(['住宿','不用了'],{x:352});MW=null;if(c!==0)return say(nm+'：「慢走。」');
- if(G.gold<price)return say(nm+'：「……錢好像不夠呢。」');G.gold-=price;await fade(async()=>{healAll();G.home=t.id;save()});await say(nm+'：「昨晚睡得好嗎？路上小心。」\n（全員回復，並已記錄冒險）')}
+ if(G.gold<price)return say(nm+'：「……錢好像不夠呢。」');G.gold-=price;MUS.jingle('inn');await fade(async()=>{healAll();G.home=t.id;save()});await say(nm+'：「昨晚睡得好嗎？路上小心。」\n（全員回復，並已記錄冒險）')}
 async function itemShop(t){const ks=t.it.filter(k=>k!=='氣付藥'||G.ch>=3);for(;;){const i=await ask(ks.map(k=>k+' '+IT[k].p+'兩'),{title:'道具屋 '+G.gold+'兩',cancel:1,x:220,w:270});if(i<0)return say('道具屋：「謝謝惠顧！」');
- const k=ks[i];await say(IT[k].d,{keep:1});if(G.gold<IT[k].p){await say('錢不夠喔。');continue}G.gold-=IT[k].p;addItem(k);await say('買了'+k+'。（持有'+G.inv[k]+'）')}}
+ const k=ks[i];await say(IT[k].d,{keep:1});if(G.gold<IT[k].p){await say('錢不夠喔。');continue}G.gold-=IT[k].p;SE.coin();addItem(k);await say('買了'+k+'。（持有'+G.inv[k]+'）')}}
 async function wpnShop(t){for(;;){const c=await ask(['買','賣','離開'],{title:'武具屋',x:352,cancel:1});if(c<0||c===2)return say('武具屋：「刀是武士的魂啊。」');
  if(c===0){const i=await ask(t.wp.map(k=>k+' '+EQ[k].p+'兩'),{title:G.gold+'兩',cancel:1,x:200,w:290});if(i<0)continue;const k=t.wp[i],e=EQ[k];
-  if(G.gold<e.p){await say(k+'（'+eqv(k)+'）\n錢不夠喔。');continue}G.gold-=e.p;G.bag.push(k);const who=G.P.filter(m=>e.w.includes(m.id)),s=SLOTK[e.t];
+  if(G.gold<e.p){await say(k+'（'+eqv(k)+'）\n錢不夠喔。');continue}G.gold-=e.p;SE.coin();G.bag.push(k);const who=G.P.filter(m=>e.w.includes(m.id)),s=SLOTK[e.t];
   await say('買下了'+k+'。（'+eqv(k)+'）\n可裝備：'+(who.map(m=>m.n).join('、')||'目前無人'),{keep:1});if(!who.length){MW=null;continue}
   const j=await ask(who.map(m=>m.n+'（現'+(m[s]||'無')+'）').concat(['先放著']),{x:220,w:276});MW=null;if(j>=0&&j<who.length){equip(who[j],k);await say(who[j].n+'裝備了'+k+'！')}}
  else{const L=G.bag.filter(k=>EQ[k].p);if(!L.length){await say('沒有可以賣的東西。');continue}const i=await ask(L.map(k=>k+' '+(EQ[k].p>>1)+'兩'),{title:'賣出',cancel:1,x:220,w:270});if(i<0)continue;G.gold+=EQ[L[i]].p>>1;G.bag.splice(G.bag.indexOf(L[i]),1);await say('賣掉了'+L[i]+'。')}}}
@@ -514,16 +612,16 @@ async function command(m,canBack){for(;;){B.cmd=1;const c=await ask(['攻擊','�
 async function hitFoe(f,v,m){f.hp-=v;f.fl=16;SE.hit();await bs(f.n+'受到 '+v+' 點傷害！');if(f.hp<=0){f.hp=0;f.die=1;await bs('打倒了'+f.n+'！')}}
 async function hitMem(m,v){if(m.guard)v=Math.max(1,v>>1);m.hp=Math.max(0,m.hp-v);B.shake=12;SE.dmg();await bs(m.n+'受到 '+v+' 點傷害！');if(m.hp<=0)await bs(m.n+'倒下了……')}
 async function doAct(a){const m=a.m;if(m.hp<=0)return;const live=()=>B.foes.filter(f=>f.hp>0),ak=atkOf(m)*(m.buf?1.3:1);
- if(a.t==='atk'){let f=a.f.hp>0?a.f:live()[0];if(!f)return;await bs(m.n+'的攻擊！');if(Math.random()<(acv(m,'cr')?1/7:1/16)){await bs('會心一擊！');await hitFoe(f,Math.round(ak*1.5*(.9+Math.random()*.2)),m)}else await hitFoe(f,dmg(ak,f.def),m)}
+ if(a.t==='atk'){let f=a.f.hp>0?a.f:live()[0];if(!f)return;await bs(m.n+'的攻擊！');if(Math.random()<(acv(m,'cr')?1/7:1/16)){SE.crit();await bs('會心一擊！');await hitFoe(f,Math.round(ak*1.5*(.9+Math.random()*.2)),m)}else await hitFoe(f,dmg(ak,f.def),m)}
  else if(a.t==='sk'){const s=SK[a.s];if(m.mp<s.mp)return bs(m.n+'的MP不足……');m.mp-=s.mp;await bs(m.n+'使出「'+a.s+'」！');
-  const pw=f=>s.gun?Math.round((30+m.lv*3)*(s.t==='all'?.75:1)*(.9+Math.random()*.2)):dmg(ak*s.x,f.def);
+  if(s.gun)SE.gun();const pw=f=>s.gun?Math.round((30+m.lv*3)*(s.t==='all'?.75:1)*(.9+Math.random()*.2)):dmg(ak*s.x,f.def);
   if(s.t==='one'){let f=a.tg.hp>0?a.tg:live()[0];for(let h=0;h<(s.hits||1)&&f&&f.hp>0;h++)await hitFoe(f,pw(f),m)}
   else if(s.t==='all'){for(const f of live())await hitFoe(f,pw(f),m)}
   else if(s.t==='ally'){if(a.tg.hp<=0)return bs('但是沒有效果……');const v=s.heal+m.lv*3;a.tg.poi=0;a.tg.hp=Math.min(a.tg.mhp,a.tg.hp+v);SE.heal();await bs(a.tg.n+'回復了 '+v+' 點HP！')}
   else if(s.t==='party'){const v=s.heal+m.lv*2;G.P.forEach(p=>{if(p.hp>0)p.hp=Math.min(p.mhp,p.hp+v)});SE.heal();await bs('月琴聲中，全員回復了 '+v+' 點HP！')}
   else if(s.t==='dead'){if(a.tg.hp>0)return bs('但是沒有效果……');a.tg.hp=a.tg.mhp>>1;SE.heal();await bs(a.tg.n+'甦醒了！')}}
  else if(a.t==='it'){if(!G.inv[a.k])return;if(IT[a.k].esc){addItem(a.k,-1);if(B.boss)return bs('煙霧散去，敵人仍緊盯不放！');await bs(m.n+'丟出煙玉，趁亂逃走了！');B.res='run';return}
-  if(IT[a.k].bomb){addItem(a.k,-1);await bs(m.n+'丟出焙烙玉！轟——！');for(const f of live())await hitFoe(f,IT[a.k].bomb+R(0,10),m);return}
+  if(IT[a.k].bomb){addItem(a.k,-1);SE.bomb();await bs(m.n+'丟出焙烙玉！轟——！');for(const f of live())await hitFoe(f,IT[a.k].bomb+R(0,10),m);return}
   if(IT[a.k].buf){if(a.tg.hp<=0)return bs('但是沒有效果……');addItem(a.k,-1);a.tg.buf=1;return bs(a.tg.n+'灌了一口酒，渾身是勁！（攻擊力上升）')}
   const it=IT[a.k];if(it.cure&&a.tg.poi){addItem(a.k,-1);a.tg.poi=0;return bs(a.tg.n+'的毒解了。')}if(it.bt)return;await useItem(a.k,a.tg)}
  else if(a.t==='def')await bs(m.n+'擺好架勢防禦。')}
@@ -533,7 +631,7 @@ async function foeAct(f){if(f.hp<=0)return;const al=alive();if(!al.length)return
   if(s[0]==='poi'){await hitMem(t,dmg(f.atk*.8,defOf(t)));if(t.hp<=0)return;if(acv(t,'pz'))return bs(t.n+'的數珠護身，沒有中毒！');t.poi=1;return bs(t.n+'中毒了！')}
   if(s[0]==='big')return hitMem(t,dmg(f.atk*1.6,defOf(t)));for(const m of alive())await hitMem(m,dmg(f.atk*.7,defOf(m)));return}
  await bs(f.n+'的攻擊！');await hitMem(t,dmg(f.atk,defOf(t)))}
-async function battle(keys,o={}){if(window.DBGWIN)return window.DBGLOSE?'lose':'win';const prev=SCN;SCN='battle';MW=null;
+async function battle(keys,o={}){if(window.DBGWIN)return window.DBGLOSE?'lose':'win';const prev=SCN;SCN='battle';MW=null;SE.enc();
  const foes=keys.map(k=>{const f=FO[k];return{k,n:f.n,hp:f.hp,mhp:f.hp,atk:f.atk,def:f.def,spd:f.spd,exp:f.exp,g:f.g,boss:f.boss,sk:f.sk||[],img:fimg(k),fl:0,a:1}});
  const cnt={},ix={};foes.forEach(f=>cnt[f.n]=(cnt[f.n]||0)+1);foes.forEach(f=>{if(cnt[f.n]>1){ix[f.n]=ix[f.n]||0;f.n+='ＡＢＣ'[ix[f.n]++]}});
  B={foes,bg:o.bg||'plain',shake:0,boss:foes.some(f=>f.boss)||o.story,res:null};G.P.forEach(m=>{m.stun=0;m.guard=0;m.buf=0});
@@ -541,7 +639,7 @@ async function battle(keys,o={}){if(window.DBGWIN)return window.DBGLOSE?'lose':'
  while(!B.res){let acts=[],skipP=false;const ms=alive();
   for(let i=0;i<ms.length;i++){const m=ms[i];m.guard=0;if(m.stun)continue;const a=await command(m,i>0);
    if(a==='back'){i=Math.max(-1,i-2);continue}
-   if(a.t==='run'){if(B.boss){await say('無法逃走！');i--;continue}if(Math.random()<.65){await bs('一行人逃走了。');B.res='run';break}await bs('被包圍了，逃不掉！');skipP=true;acts=[];break}
+   if(a.t==='run'){if(B.boss){await say('無法逃走！');i--;continue}if(Math.random()<.65){SE.run();await bs('一行人逃走了。');B.res='run';break}await bs('被包圍了，逃不掉！');skipP=true;acts=[];break}
    acts.push(a)}
   if(B.res)break;
   const order=(skipP?[]:acts.map(a=>({s:spdOf(a.m)+R(0,spdOf(a.m)>>1),a}))).concat(B.foes.filter(f=>f.hp>0).map(f=>({s:f.spd+R(0,f.spd>>1),f}))).sort((x,y)=>y.s-x.s);
@@ -550,9 +648,9 @@ async function battle(keys,o={}){if(window.DBGWIN)return window.DBGLOSE?'lose':'
   G.P.forEach(m=>{if(m.stun&&!acts.some(a=>a.m===m))m.stun=0});
   if(!B.res){for(const m of alive()){if(acv(m,'rg'))m.mp=Math.min(m.mmp,m.mp+acv(m,'rg'));if(m.poi){const v=Math.max(1,Math.round(m.mhp/12));await hitMem(m,v)}}if(!alive().length)B.res='lose'}}
  const res=B.res;
- if(res==='win'){const ex=foes.reduce((a,f)=>a+f.exp,0),gd=foes.reduce((a,f)=>a+f.g,0);G.gold+=gd;await say('打倒了所有敵人！\n獲得經驗值 '+ex+'，'+gd+' 兩。');
+ if(res==='win'){MUS.jingle('win');const ex=foes.reduce((a,f)=>a+f.exp,0),gd=foes.reduce((a,f)=>a+f.g,0);G.gold+=gd;await say('打倒了所有敵人！\n獲得經驗值 '+ex+'，'+gd+' 兩。');
   for(const m of alive()){m.exp+=ex;while(m.exp>=need(m.lv)){const old=skillsOf(m);const d=lvUp(m);SE.lv();await say(m.n+'升到了 Lv '+m.lv+'！\nHP+'+d[0]+' MP+'+d[1]+' 攻+'+d[2]+' 防+'+d[3]+' 速+'+d[4]);for(const s of skillsOf(m))if(!old.includes(s))await say(m.n+'領悟了「'+s+'」！')}}}
- else if(res==='lose'&&o.story!=='end'){await say('龍馬一行全滅了……');await fade(async()=>{G.gold=G.gold>>1;healAll();SCN=prev;B=null;G.P.forEach(m=>m.poi=0);enterTown(G.home)});await say('在'+TID[G.home].n+'的旅籠醒了過來。\n（所持金減半）');return 'lose'}
+ else if(res==='lose'&&o.story!=='end'){MUS.jingle('lose');await say('龍馬一行全滅了……');await fade(async()=>{G.gold=G.gold>>1;healAll();SCN=prev;B=null;G.P.forEach(m=>m.poi=0);enterTown(G.home)});await say('在'+TID[G.home].n+'的旅籠醒了過來。\n（所持金減半）');return 'lose'}
  MW=null;SCN=prev;B=null;return res}
 function drawBattle(){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();if(B.shake>0){X.translate((B.shake--%4<2?5:-5),0)}
  X.drawImage(bbg(B.bg),0,104,512,190);X.strokeStyle='#fff';X.lineWidth=2;X.strokeRect(1,104,510,190);
@@ -598,11 +696,11 @@ async function debate(k){const o=OP[k],m=G.P[0];if(window.DBGWIN)return window.D
   await say(o.n+'：「'+rnd(o.L[hint])+'」',{keep:1});let c=await ask(CMDS,{x:16,w:170});MW=null;
   if(c===3){D.z=Math.max(1,D.z-(o.atk>>2));await say('龍馬靜靜觀察對方神色……\n——對方此刻真正看重的是「'+ST[st]+'」。',{keep:1});c=await ask(CMDS.slice(0,3),{x:16,w:170});MW=null}
   await say('龍馬：'+rnd(PL[c]));const base=12+m.lv*1.4;
-  if((c+1)%3===st){const v=Math.round(base*1.8*(info?1.3:1)*law);D.hp-=v;D.shake=14;SE.hit();await say(o.n+'的神色動搖了！（說服 +'+v+'）')}
+  if((c+1)%3===st){const v=Math.round(base*1.8*(info?1.3:1)*law);D.hp-=v;D.shake=14;SE.pon();await say(o.n+'的神色動搖了！（說服 +'+v+'）')}
   else if(c===st){D.hp-=Math.round(base*.6);D.z-=o.atk>>1;await say(o.n+'不為所動，雙方僵持……')}
-  else{D.hp-=Math.round(base*.25);D.z-=o.atk;SE.dmg();await say('被'+o.n+'反駁得啞口無言，志氣受挫！')}
+  else{D.hp-=Math.round(base*.25);D.z-=o.atk;SE.boo();await say('被'+o.n+'反駁得啞口無言，志氣受挫！')}
   if(D.hp<=0)res='win';else if(D.z<=0)res='lose'}
- await say(o.n+'：'+(res==='win'?o.win:o.lose));if(res==='lose')await say('龍馬的志氣耗盡，這次論戰失敗了。');MW=null;SCN=prev;D=null;return res}
+ MUS.jingle(res==='win'?'debwin':'lose');await say(o.n+'：'+(res==='win'?o.win:o.lose));if(res==='lose')await say('龍馬的志氣耗盡，這次論戰失敗了。');MW=null;SCN=prev;D=null;return res}
 function pick(w){let s=w.reduce((a,b)=>a+b),r=Math.random()*s;for(let i=0;i<w.length;i++){if((r-=w[i])<0)return i}return 0}
 function drawDebate(){X.drawImage(pic('room'),0,0,512,448);X.fillStyle='rgba(0,0,0,.35)';X.fillRect(0,0,W,H);
  const sx=D.shake>0?(D.shake--%4<2?6:-6):0;X.drawImage(D.img,160+sx,70,192,192);
