@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>幕末謀略錄 ～龍馬奔走記～</title>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <style>
@@ -53,12 +54,13 @@ function box(x,y,w,h){const g=X.createLinearGradient(0,y,0,y+h);g.addColorStop(0
  rr(x+2,y+2,w-4,h-4,9);X.fillStyle=g;X.fill();X.lineWidth=2.5;X.strokeStyle='#c9a24a';X.stroke();rr(x+6.5,y+6.5,w-13,h-13,6);X.lineWidth=1;X.strokeStyle='rgba(240,220,160,.45)';X.stroke();
  X.fillStyle='#e8c870';for(const[cx,cy]of[[x+7,y+7],[x+w-7,y+7],[x+7,y+h-7],[x+w-7,y+h-7]]){X.beginPath();X.moveTo(cx,cy-4);X.lineTo(cx+4,cy);X.lineTo(cx,cy+4);X.lineTo(cx-4,cy);X.fill()}}
 function fitScr(){const co=matchMedia('(pointer:coarse)').matches,iw=innerWidth||512,ih=innerHeight||448,land=iw>ih,ah=co&&!land?Math.max(200,ih-200):ih;
- W=land?Math.max(512,Math.min(800,Math.round(448*iw/ah/2)*2)):512;OX=(W-512)/2;const sc=Math.min(iw/W,ah/H);cv.style.width=W*sc+'px';cv.style.height=H*sc+'px';
+ W=land?Math.max(512,Math.min(1120,Math.round(448*iw/ah/2)*2)):512;OX=(W-512)/2;const sc=Math.min(iw/W,ah/H);cv.style.width=W*sc+'px';cv.style.height=H*sc+'px';
  SC=Math.min(3,Math.max(1,Math.ceil(sc*(devicePixelRatio||1)-.15)));cv.width=W*SC;cv.height=H*SC}
 addEventListener('resize',fitScr);fitScr();
 function hd(on){X.imageSmoothingEnabled=on;if(on)X.imageSmoothingQuality='high'}
 function cover(im,x,y,w,h){if(!im)return;const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r;hd(1);X.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h);hd(0)}
 function bgPic(im,dim=0){if(!im)return;if(OX>0){X.filter='blur(10px) brightness(.5)';cover(im,0,0,W,H);X.filter='none';cover(im,OX,0,512,448)}else cover(im,0,0,W,H);if(dim){X.fillStyle='rgba(0,0,0,'+dim+')';X.fillRect(0,0,W,H)}}
+addEventListener('pointerdown',()=>{const d=document.documentElement;if(matchMedia('(pointer:coarse)').matches&&innerWidth>innerHeight&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})},true);
 function fullS(){const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 function txt(s,x,y,c='#fff',sz=16,al='left'){X.font='600 '+sz+'px '+FONT;X.textAlign=al;X.textBaseline='top';X.fillStyle='rgba(0,0,0,.7)';X.fillText(s,x+1,y+1.5);X.fillStyle=c;X.fillText(s,x,y)}
 function wrapT(t,w=440){X.font='600 16px '+FONT;const out=[];for(const para of String(t).split('\n')){let l='';for(const ch of para){if(X.measureText(l+ch).width>w){out.push(l);l=ch}else l+=ch}out.push(l)}return out}
@@ -179,7 +181,7 @@ return{init,jingle,toggle,get muted(){return muted},
   splash:()=>sfx((o,t)=>nz(t,.6,ng(t,.02,.2,.5,o),'bandpass',1200,.8)),bell:()=>sfx((o,t)=>DR.k(o,t,1))}}})();
 const SE=MUS.SE;
 // ===== 高畫質美術（img/），未載入時沿用程序繪圖 =====
-const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=19'}return i.complete&&i.naturalWidth?i:null}
+const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=20'}return i.complete&&i.naturalWidth?i:null}
 ['title','tosa','night','sea','fire','room','castle','mount','port','dawn','plain','forest','war'].forEach(k=>ld('cut_'+k+'.jpg'));
 ['plain','forest','mount','fire','war','inside','night','town'].forEach(k=>ld('bbg_'+k+'.jpg'));
 ['ryoma','ryo','naka'].forEach(k=>ld('face_'+k+'.png'));['ryoma','ryo','naka','sam','sam2','old','man','wom','girl','monk','sold','sat','west','shin','noble','lord','big','assas','man2','man3','man4','man5','wom2','wom3','wom4','wom5','girl2','girl3','girl4'].forEach(k=>ld('spr_'+k+'.png'));
@@ -601,7 +603,7 @@ const LOOT={'tosa:3':['漢方藥'],'tosa:4':['$20'],'yusu:4':['毒消草'],'edo:
 async function search(x,y,c){const key=G.loc+':'+x+','+y,what={D:'衣櫃',p:'壺',b:'木桶',W:'井',J:'寶箱'}[c];
  if(G.op[key])return say(c==='J'?'寶箱已經空了。':'這裡已經調查過了。');G.op[key]=1;
  const dn=MAP.k==='dun',L=(dn?MAP.d.loot:LOOT[G.loc])||[];let it=L[srcIdx(x,y,dn?'J':'DpbWJ')];
- if(it==null&&!dn){const h=hh(x,y,G.loc.length*7);it=h<.3?'$'+(5+(h*80|0)):h<.5?'握飯':h<.58?'毒消草':null}
+ if(it==null&&!dn){const h=hh(x,y,G.loc.length*7);it=h<.12?'$'+(5+(h*200|0)):h<.2?'握飯':h<.25?'毒消草':null}
  if(!it)return say('調查了'+what+'……\n什麼也沒有。');SE.item();
  if(it[0]==='$'){const v=+it.slice(1);G.gold+=v;SE.coin();return say('調查了'+what+'……\n找到了 '+v+' 兩！')}
  if(EQ[it]){G.bag.push(it);return say('打開了'+what+'……\n找到了「'+it+'」！（'+eqv(it)+'）')}
