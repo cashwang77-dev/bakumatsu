@@ -182,7 +182,7 @@ const SE=MUS.SE;
 const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=17'}return i.complete&&i.naturalWidth?i:null}
 ['title','tosa','night','sea','fire','room','castle','mount','port','dawn','plain','forest','war'].forEach(k=>ld('cut_'+k+'.jpg'));
 ['plain','forest','mount','fire','war','inside','night','town'].forEach(k=>ld('bbg_'+k+'.jpg'));
-['ryoma','ryo','naka'].forEach(k=>ld('face_'+k+'.png'));['ryoma','ryo','naka','sam','sam2','old','man','wom','girl','monk','sold','sat','west','shin','noble','lord','big','assas'].forEach(k=>ld('spr_'+k+'.png'));
+['ryoma','ryo','naka'].forEach(k=>ld('face_'+k+'.png'));['ryoma','ryo','naka','sam','sam2','old','man','wom','girl','monk','sold','sat','west','shin','noble','lord','big','assas','man2','man3','man4','man5','wom2','wom3','wom4','wom5','girl2','girl3','girl4'].forEach(k=>ld('spr_'+k+'.png'));
 'dog wolf mamushi bandit hanri ronin tori ashigaru joi pirate inoshishi kuma shinsen mimawari hohei shikaku otte torigashira kokura yamanushi hijikata sasaki chiba oyabun'.split(' ').forEach(k=>ld('foe_'+k+'.png'));
 function pic(n){return ld('cut_'+n+'.jpg')||_pic(n)}
 function bbg(n){return ld('bbg_'+n+'.jpg')||_bbg(n)}
@@ -812,7 +812,7 @@ function drawDebate(){
 FO.chiba={n:'千葉重太郎',hp:170,atk:22,def:10,spd:12,exp:90,g:0,boss:1,lk:{h:'#111',s:'#f0c090',b:'#ece4d2',k:'#2a2a3a'},sk:[['big',.25,'「北辰一刀流・一之太刀！」']]};
 EQ['懷中時計'].x='速+8';
 let CUT=null,END=null;
-async function cut(p,lines){const prev=SCN;SCN='cut';CUT=p;MW=null;for(const l of lines)await say(l);SCN=prev;CUT=null}
+let CUTEV=null;async function cut(p,lines){const prev=SCN;SCN='cut';[p,CUTEV]=p.split(':');CUT=p;if(CUTEV){ld('ev_'+CUTEV+'.jpg');for(let k=0;k<30&&!IM['ev_'+CUTEV+'.jpg'].complete;k++)await new Promise(r=>setTimeout(r,50))}MW=null;for(const l of lines)await say(l);SCN=prev;CUT=null;CUTEV=null}
 const giveK=k=>{G.key[k]=1},takeK=k=>{delete G.key[k]};
 function goal(){const F=G.F,c=G.ch,K=F.route==='kougi';
  if(c===0)return !F.otome?{t:'到城下的坂本家，向乙女姊姊道別。',to:'tosa'}:!F.path?{t:'前往檮原，請那須俊平帶路越過山嶺。\n（出城往西北走）',to:'yusu'}:!F.otte?{t:'從檮原西邊的韮之峠脫藩！',to:'d1'}:{t:'下山到伊予長濱的船宿，搭船前往長州。',to:'naga2'};
@@ -827,7 +827,7 @@ function goal(){const F=G.F,c=G.ch,K=F.route==='kougi';
  return c===8?{t:'到伏見的薩摩藩邸與薩摩軍會合，迎擊舊幕府軍！',to:'fushimi'}:{t:'趕往江戶勝邸，說服勝海舟，別讓江戶陷入戰火。\n（論戰只有一次機會）',to:'edo'}}
 const RUM=['「土佐勤王黨要讓全藩都尊王攘夷。」','「長州在京都很得勢，天天喊攘夷。」','「八月十八日政變，長州被趕出京都了！」','「池田屋事件，新選組殺了好多志士。」','「禁門之變，長州敗了。幕府要征討長州。」',
  '「長州的高杉晉作起兵，藩論翻轉成倒幕了。」','「薩摩和長州……好像在暗中來往？」','「將軍家茂公在大坂城病逝，新將軍是慶喜公。」','「先帝駕崩，新帝即位。天下要變了。」','「天下大事，好像已經定了。」','「天下大事，好像已經定了。」'];
-function N(pos,s,t,k,o){return Object.assign({x:pos[0],y:pos[1],s,t,k,dir:0},o)}
+const NVAR={man:5,wom:5,girl:4};function N(pos,s,t,k,o){const v=NVAR[s];if(v&&pos){const j=(pos[0]*7+pos[1]*13+((MAP&&MAP.t&&MAP.t.i)||0)*5+(MAP&&MAP.i||0)*3)%v;if(j)s=s+(j+1)}return Object.assign({x:pos[0],y:pos[1],s,t,k,dir:0},o)}
 const DUNNPC={nira:()=>G.F.otte?[]:[[[3,10],'sam',()=>S.otte(),'boss',{boss:1}]],kokura:()=>G.F.kokura?[]:[[[11,12],'sold',()=>S.kokura(),'boss',{boss:1}]],
  kiri:()=>G.F.yama?[]:[[[11,2],'',()=>S.yama(),'boss',{boss:1,foe:'yamanushi'}]],toba:()=>G.ch>=9?[]:[[[2,11],'shin',()=>S.hijikata(),'boss',{boss:1}]]};
 function buildNpcs(loc){const m=MAP,L=[],F=G.F,c=G.ch,K=F.route==='kougi',add=(...a)=>L.push(N(...a));
@@ -892,7 +892,7 @@ const RNPC={
  'tomo:4':(a,r)=>a(r.a,'man',()=>heal('魚屋萬藏：「海援隊的各位，就住我家吧！」'),'manzo'),'tomo:5':(a,r)=>a(r.a,'old','「保命酒，十六種藥草釀的。」')};
 const S={
  async otome(){const F=G.F;if(F.otome)return say(G.ch>=1?'乙女：「你寄來的信，姊姊每封都讀了好幾遍。」':'乙女：「去檮原找那須俊平先生，他會帶你越過山。」');
-  await cut('room',['乙女：「龍馬，你真的要走？……姊姊知道攔不住你。」','乙女：「小時候你是個愛哭鬼，是姊姊把你丟進河裡學游泳的。」','乙女：「這把肥前忠廣是家裡最好的刀。還有這個守袋，是姊姊親手縫的。」']);
+  await cut('room:otome',['乙女：「龍馬，你真的要走？……姊姊知道攔不住你。」','乙女：「小時候你是個愛哭鬼，是姊姊把你丟進河裡學游泳的。」','乙女：「這把肥前忠廣是家裡最好的刀。還有這個守袋，是姊姊親手縫的。」']);
   F.otome=1;G.gold+=50;G.bag.push(G.P[0].wp);G.P[0].wp='肥前忠廣';G.P[0].ac='守袋';giveK('脫藩之志');SE.lv();await say('得到了肥前忠廣、守袋（已裝備）與 50 兩！\n乙女：「去檮原找那須俊平先生，他會帶你越過山。」')},
  async takechi(){const F=G.F;if(G.ch===0&&!F.takechi){F.takechi=1;addItem('漢方藥',2);await say('武市半平太：「龍馬，你也要走嗎？……我要讓土佐一藩勤王，你卻想看整個天下。」');return say('武市：「帶著這個吧。」\n（得到漢方藥 ×2）')}
   await say(G.ch<2?'武市：「一藩勤王，是我的道。」':'武市：「容堂公的眼神越來越冷了……龍馬，你要保重。」')},
@@ -918,7 +918,7 @@ const S={
  async shungaku(){if(G.ch!==2||hasK('五千兩'))return say('松平春嶽：「坂本君，日本的將來就看你們了。」');if(!hasK('勝之書狀'))return say('家老：「沒有引見，主公不見浪人。」');
   const r=await debate('shungaku');if(r!=='win')return say('龍馬：「……改天再來拜訪。」');takeK('勝之書狀');giveK('五千兩');SE.lv();await say('得到了五千兩（大事物）！\n送到神戶的勝先生手上吧。')},
  async katsuK(){const F=G.F;if(G.ch===2&&hasK('五千兩')){takeK('五千兩');G.bag.push('懷中時計');
-   await cut('port',['元治元年，攝津・神戶。','五千兩送到，神戶海軍操練所正式開設。','龍馬成了塾頭，與各藩的年輕人一起學習航海術。','勝海舟：「這是我在長崎用的懷中時計，送你。海上的人，最重時間。」']);SE.lv();await say('得到了懷中時計！（飾品：速+8）\n勝：「京都風聲很緊，你去伏見的寺田屋落腳，打探消息吧。」');G.ch=3;save();return}
+   await cut('port:kobe',['元治元年，攝津・神戶。','五千兩送到，神戶海軍操練所正式開設。','龍馬成了塾頭，與各藩的年輕人一起學習航海術。','勝海舟：「這是我在長崎用的懷中時計，送你。海上的人，最重時間。」']);SE.lv();await say('得到了懷中時計！（飾品：速+8）\n勝：「京都風聲很緊，你去伏見的寺田屋落腳，打探消息吧。」');G.ch=3;save();return}
   await say(G.ch<2?'塾生：「勝先生在江戶。」':'勝海舟：「海軍不分藩，只有日本。」')},
  async terada(){await say('寺田屋・登勢：「哎呀，坂本先生。這位姑娘是……」');await say('龍馬：「她叫阿龍，無依無靠。能不能請老闆娘照顧她？」');await say('登勢：「交給我吧。阿龍，從今天起，妳就是我的養女。」\n（全員回復，冒險已記錄）');await fade(async()=>healAll());G.F.tose=1;G.home='fushimi';refreshNpcs();save()},
  async komatsu(){const c=G.ch,F=G.F;
@@ -935,32 +935,32 @@ const S={
  async okubo(){const F=G.F;if(G.ch===5&&!F.i_saigo){F.i_saigo=1;return say('大久保一藏：「吉之助那人，從不說違心之論。他說什麼，就是什麼。」\n（得到情報：西鄉說的話不會口是心非）')}await say('大久保一藏：「薩摩不會永遠只當幕府的手下。」')},
  async saigo(){const F=G.F;if(G.ch===5&&!F.saigo){const r=await debate('saigo');if(r!=='win')return say('龍馬：「……改天再來拜訪。」');F.saigo=1;return say('西鄉：「去長崎找格拉巴吧，就說是薩摩要的槍。」')}await say('西鄉吉之助：「坂本先生，日本就拜託了。」')},
  async glover(){const F=G.F;if(G.ch===5&&F.saigo&&!F.guns){await say('格拉巴：「薩摩的名義？No problem！米涅槍四千三百挺，成交！」');F.guns=1;F.shachu=1;giveK('米涅槍契約');
-   await cut('port',['慶應元年，長崎・龜山。','龍馬與同志們成立了日本第一家商社——「龜山社中」。','用薩摩的名義買槍，用長州的米回報薩摩。','生意，也能改變天下。']);refreshNpcs();return say('（選單開放「海路」：可搭船前往去過的城鎮）\n下一步：把消息帶到馬關給桂！')}
+   await cut('port:shachu',['慶應元年，長崎・龜山。','龍馬與同志們成立了日本第一家商社——「龜山社中」。','用薩摩的名義買槍，用長州的米回報薩摩。','生意，也能改變天下。']);refreshNpcs();return say('（選單開放「海路」：可搭船前往去過的城鎮）\n下一步：把消息帶到馬關給桂！')}
   await say(G.ch===5?'格拉巴：「長州被幕府禁止買武器……除非，用薩摩的名義？」':'格拉巴：「Business is business！」')},
  async kokura(){await say('幕府軍隊長：「長州的叛賊，休想渡過海峽！」');const r=await battle(['kokura','hohei'],{story:1,bg:'war'});if(r!=='win')return;
   const F=G.F;F.kokura=1;F.gun=1;G.ch=6;refreshNpcs();await say('高杉晉作：「幹得好，坂本！這把史密斯威森短筒送你，防身用。」');SE.lv();await say('得到了 S&W 短筒！\n（龍馬可使用招式「短筒射擊」）');
   await say('桂小五郎：「我這就去京都。坂本君，薩摩藩邸見！」');await fade(async()=>{goMap('world',9,19,0);G.cool=4});save()},
- async alliance(){await cut('room',['慶應二年正月二十一日，京・小松帶刀邸「御花畑」。','桂小五郎與西鄉吉之助相對而坐，誰也不肯先開口。','龍馬一拍榻榻米：「都什麼時候了！為了日本，還要計較面子嗎！」','……西鄉深深低下了頭。','薩長同盟，就此締結。']);
+ async alliance(){await cut('room:alliance',['慶應二年正月二十一日，京・小松帶刀邸「御花畑」。','桂小五郎與西鄉吉之助相對而坐，誰也不肯先開口。','龍馬一拍榻榻米：「都什麼時候了！為了日本，還要計較面子嗎！」','……西鄉深深低下了頭。','薩長同盟，就此締結。']);
   G.F.alli=1;refreshNpcs();await say('小松帶刀：「坂本君，辛苦了。今晚回伏見的寺田屋好好休息吧。」');save()},
  async yama(){await say('霧氣中，一頭火紅的巨大山豬擋在山頂！');const r=await battle(['yamanushi'],{story:1,bg:'mount'});if(r!=='win')return;G.F.yama=1;refreshNpcs();
-  await cut('mount',['山之主倒下了，霧也散了。','山頂上，插著一支古老的天逆鉾。','阿龍：「龍馬，你看！雲海！」','——這是日本第一次的新婚旅行。']);await say('山頂好像有個寶箱。')},
+  await cut('mount:honeymoon',['山之主倒下了，霧也散了。','山頂上，插著一支古老的天逆鉾。','阿龍：「龍馬，你看！雲海！」','——這是日本第一次的新婚旅行。']);await say('山頂好像有個寶箱。')},
  async goto7(){const F=G.F;if(G.ch!==7||F.kaientai)return say('後藤象二郎：「坂本，土佐的將來就看你了。」');
-  await cut('room',['長崎・清風亭。','後藤象二郎：「坂本，過去土佐上士與鄉士之間的恩怨，我不想再提。」','後藤：「土佐藩願意支援你們。社中，就改名為『海援隊』吧！」','龍馬：「……好。海援隊，為日本開拓大海！」']);
-  F.kaientai=1;giveK('海援隊約規');await cut('sea',['慶應三年四月，瀨戶內海。','海援隊的伊呂波丸，在濃霧中被紀州藩的明光丸撞沉。','紀州藩仗著御三家的權勢，拒不認錯。','龍馬：「好，就在鞆之浦，用萬國公法跟他們講道理！」']);save()},
+  await cut('room:kaientai',['長崎・清風亭。','後藤象二郎：「坂本，過去土佐上士與鄉士之間的恩怨，我不想再提。」','後藤：「土佐藩願意支援你們。社中，就改名為『海援隊』吧！」','龍馬：「……好。海援隊，為日本開拓大海！」']);
+  F.kaientai=1;giveK('海援隊約規');await cut('sea:iroha',['慶應三年四月，瀨戶內海。','海援隊的伊呂波丸，在濃霧中被紀州藩的明光丸撞沉。','紀州藩仗著御三家的權勢，拒不認錯。','龍馬：「好，就在鞆之浦，用萬國公法跟他們講道理！」']);save()},
  async kishu(){const F=G.F;if(G.ch!==7||!F.kaientai)return say('紀州藩士：「……」');const r=await debate('kishu');if(r!=='win')return say('龍馬：「……再去準備準備。」');
   G.gold+=3000;SE.lv();await say('得到了賠償金！（3000 兩）\n「去盜賊之船，以金還其國——」京都流行起了嘲諷紀州的小調。');
   await say('龍馬望著鞆之浦的海，想起了薩長、土佐，以及即將到來的大變局……',{keep:1});const c=await ask(['以公議實現無血變革','以武力推翻幕府'],{x:180,w:316,title:'龍馬的決斷'});MW=null;
   F.route=c===1?'buryoku':'kougi';G.ch=8;refreshNpcs();await say(c===1?'龍馬：「舊的不打倒，新的就站不起來。」\n——前往伏見的薩摩藩邸，與薩摩軍會合！':'龍馬：「讓將軍自己交出政權，就不必流血。」\n——回土佐藩廳，說服後藤象二郎！');save()},
  async goto(){if(G.ch!==8)return say('後藤象二郎：「容堂公已經上書了。接下來看將軍的決斷。」');const r=await debate('goto');if(r!=='win')return say('龍馬：「……後藤這關，不好過啊。」');
-  await cut('sea',['慶應三年六月，夕顏丸船上。','龍馬向後藤口述了新國家的藍圖——','一、天下政權奉還朝廷。\n二、設上下議政局，萬機決於公論……','後世稱之為「船中八策」。']);giveK('船中八策');G.ch=9;refreshNpcs();save()},
+  await cut('sea:hassaku',['慶應三年六月，夕顏丸船上。','龍馬向後藤口述了新國家的藍圖——','一、天下政權奉還朝廷。\n二、設上下議政局，萬機決於公論……','後世稱之為「船中八策」。']);giveK('船中八策');G.ch=9;refreshNpcs();save()},
  async nijo(){if(G.ch!==9||G.F.route!=='kougi')return say('永井尚志：「……浪人來二條城做什麼？」');const r=await debate('keiki');if(r!=='win')return say('龍馬：「……還差一步。」');
-  await cut('castle',['慶應三年十月十四日，二條城。','將軍德川慶喜，向朝廷奉還政權。','二百六十年的德川幕府，在這一天落幕。','龍馬：「將軍的決斷……我願為他獻上這條命。」']);G.ch=10;refreshNpcs();save()},
+  await cut('castle:taisei',['慶應三年十月十四日，二條城。','將軍德川慶喜，向朝廷奉還政權。','二百六十年的德川幕府，在這一天落幕。','龍馬：「將軍的決斷……我願為他獻上這條命。」']);G.ch=10;refreshNpcs();save()},
  async oumi(){if(G.ch!==10||G.F.route!=='kougi')return say('近江屋：「小店賣醬油，二樓偶爾借給熟客住。」');await say('近江屋・新助：「坂本先生，二樓已經收拾好了。」');healAll();
-  await cut('night',['慶應三年十一月十五日夜，近江屋二樓。','龍馬感冒了，正和中岡慎太郎圍著火盆閒聊。','「十津川鄉士求見——」','樓梯上，傳來急促的腳步聲……']);
+  await cut('night:oumi',['慶應三年十一月十五日夜，近江屋二樓。','龍馬感冒了，正和中岡慎太郎圍著火盆閒聊。','「十津川鄉士求見——」','樓梯上，傳來急促的腳步聲……']);
   await fade(async()=>goMap('oumi2',2,3,3));await say('刺客：「坂本先生，好久不見。」\n中岡：「龍馬，刀！」');
   for(const ks of[['shikaku','shikaku'],['shikaku','mimawari'],['sasaki','shikaku']]){const r=await battle(ks,{story:'end',bg:'inside'});if(r!=='win')return ending('oumiya');if(ks[0]!=='sasaki')await say('又有刺客衝上樓來！')}
   G.F.oumi=1;refreshNpcs();return ending('kaientai')},
- async tobaGo(){await cut('fire',['慶應四年正月三日，鳥羽・伏見。','薩長軍與舊幕府軍激戰，伏見街道陷入火海。','錦之御旗揚起——','「新選組在街道深處！」']);await enterDun('toba')},
+ async tobaGo(){await cut('fire:toba',['慶應四年正月三日，鳥羽・伏見。','薩長軍與舊幕府軍激戰，伏見街道陷入火海。','錦之御旗揚起——','「新選組在街道深處！」']);await enterDun('toba')},
  async hijikata(){await say('土方歲三：「坂本龍馬……你就是攪亂天下的元凶嗎！」');const r=await battle(['hijikata','shinsen'],{story:1,bg:'fire'});if(r!=='win')return;G.ch=9;refreshNpcs();
   await say('舊幕府軍敗走。官軍東進，目標江戶。\n龍馬必須比大軍更早趕到江戶！');await fade(async()=>{goMap('world',36,14,0);G.cool=4});save()}};
 const STORY={async enter(id){},async room(loc){}};
@@ -1027,19 +1027,19 @@ Object.assign(RNPC,{
 Object.assign(S,{
  async boat(){const F=G.F;if(G.ch>0)return say('船頭：「要回土佐？那可是要殺頭的。」');if(!F.otte)return say('船頭：「這艘船開往長州三田尻。……要搭的話，得先越過國境的山。」');
   await say('船頭：「土佐來的？……不用說了，上船吧。不問來歷，是海上人的規矩。」');
-  await cut('sea',['文久二年三月，伊予長濱。','龍馬搭上小船，渡過瀨戶內海。','從此他不再是土佐的鄉士，而是一介浪人。','「日本的夜明前，就快到了。」']);
+  await cut('sea:boat',['文久二年三月，伊予長濱。','龍馬搭上小船，渡過瀨戶內海。','從此他不再是土佐的鄉士，而是一介浪人。','「日本的夜明前，就快到了。」']);
   G.ch=1;await fade(async()=>enterTown('bakan'));await say('（抵達長州・馬關）\n先去拜訪支援志士的豪商・白石正一郎吧。');save()},
  async shira(){const F=G.F;if(G.ch!==1||F.shira)return say('白石正一郎：「我是商人，也是志士們的後援。」');F.shira=1;G.gold+=100;
   await say('白石正一郎：「你就是土佐的坂本？久坂先生跟我提過。」');await say('白石：「要看天下，就去江戶。聽說幕臣勝海舟主張開國……桶町的千葉道場和勝家有往來。」\n（得到旅費 100 兩）');save()},
- async ougi(){const F=G.F;F.ougi=1;await cut('room',['元治元年，京・扇岩。','一名女子低頭端茶，手卻在發抖。','女將：「這孩子叫阿龍，父親是醫生，過世後家就散了……」','阿龍：「我的妹妹，被無賴騙去大坂的賭場了！」','阿龍：「就算拚了這條命，我也要把她搶回來。」']);
+ async ougi(){const F=G.F;F.ougi=1;await cut('room:oryo',['元治元年，京・扇岩。','一名女子低頭端茶，手卻在發抖。','女將：「這孩子叫阿龍，父親是醫生，過世後家就散了……」','阿龍：「我的妹妹，被無賴騙去大坂的賭場了！」','阿龍：「就算拚了這條命，我也要把她搶回來。」']);
   await say('龍馬：「一個人去太危險了。我陪你。」\n（前往大坂的賭場）');save()},
  async oyabun(){await say('無賴頭：「想要回妹妹？拿錢來！不然就把你也賣了！」');await say('阿龍一把揪住無賴頭的衣領：\n「你敢再碰我妹妹一下，我就殺了你！」');
   const r=await battle(['oyabun'],{story:1,bg:'inside'});if(r!=='win')return;const F=G.F;F.oyabun=1;F.ryo=1;join('ryo');refreshNpcs();
   await say('阿龍：「……謝謝你，龍馬先生。從今以後，我跟你走。」');SE.lv();await say('阿龍加入了隊伍！\n（阿龍會使用回復招式「手當」）\n帶她到伏見寺田屋，託登勢照顧吧。');save()},
  async teradaAtk(){await say('寺田屋・登勢：「坂本先生，同盟的事辦成了？今晚好好睡。」');await fade(async()=>healAll());
-  await cut('night',['慶應二年正月二十三日深夜，寺田屋。','正在入浴的阿龍察覺異狀，披著浴衣衝上樓梯——','「龍馬！伏見奉行所的捕吏，把這裡包圍了！」']);
+  await cut('night:terada1',['慶應二年正月二十三日深夜，寺田屋。','正在入浴的阿龍察覺異狀，披著浴衣衝上樓梯——','「龍馬！伏見奉行所的捕吏，把這裡包圍了！」']);
   const r=await battle(['torigashira','tori','tori'],{story:1,bg:'night'});if(r!=='win')return;
-  await cut('night',['龍馬雙手負傷，用高杉送的手槍殺出重圍。','與三吉慎藏從後門逃出，躲進附近的材木小屋。','阿龍赤腳奔往伏見薩摩藩邸求援，','薩摩藩士划船沿著濠川，把龍馬救了出來。']);
+  await cut('night:terada2',['龍馬雙手負傷，用高杉送的手槍殺出重圍。','與三吉慎藏從後門逃出，躲進附近的材木小屋。','阿龍赤腳奔往伏見薩摩藩邸求援，','薩摩藩士划船沿著濠川，把龍馬救了出來。']);
   G.F.tatk=1;G.ch=7;refreshNpcs();await say('西鄉：「坂本先生的傷，薩摩來照顧。去霧島山泡泡溫泉，養養傷吧。」');await say('小松帶刀：「傷好了以後，土佐的後藤象二郎在長崎等你。」\n（霧島山在薩摩北方，可自由前往）');save()}});
 // ===== 標題・主迴圈 =====
 async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
@@ -1055,7 +1055,7 @@ function drawTitle(){
 function drawEnd(){X.fillStyle='rgba(0,0,0,.55)';X.fillRect(-OX,0,W,H);txt('～ '+END.e.n+' ～',256,150,'#f4e4b0',28,'center');txt('完',256,206,'#fff',40,'center');txt('已收集結局 '+END.n+' / 5',256,290,'#ccc',16,'center');if(T%60<40)txt('按 Z 回到標題',256,330,'#aaa',14,'center')}
 function loop(){T++;fieldUpdate();npcTick();X.setTransform(SC,0,0,SC,0,0);hd(0);
  if(SCN==='field'&&G&&MAP)drawField();else{X.fillStyle='#000';X.fillRect(0,0,W,H);
-  if(SCN==='title')bgPic(pic('title'),.25);else if(SCN==='battle'&&B)drawBattleBg();else if(SCN==='debate'&&D)bgPic(pic('room'),.35);else if(SCN==='cut'||SCN==='end')bgPic(pic(CUT||(END&&END.e.p)||'title'))}
+  if(SCN==='title')bgPic(pic('title'),.25);else if(SCN==='battle'&&B)drawBattleBg();else if(SCN==='debate'&&D)bgPic(pic('room'),.35);else if(SCN==='cut'||SCN==='end')bgPic((SCN==='cut'&&CUTEV&&ld('ev_'+CUTEV+'.jpg'))||pic(CUT||(END&&END.e.p)||'title'))}
  X.save();X.translate(OX,0);if(SCN==='title')drawTitle();else if(SCN==='battle'&&B)drawBattle();else if(SCN==='debate'&&D)drawDebate();else if(SCN==='end'&&END)drawEnd();
  if(OVER)OVER();drawMW();drawMenus();X.restore();if(FADE>0){X.fillStyle='rgba(0,0,0,'+FADE+')';X.fillRect(0,0,W,H)}requestAnimationFrame(loop)}
 // ===== 測試 =====
@@ -1089,7 +1089,7 @@ window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
   else if(dm==='dun'){const d=DUN[Q.get('id')||'kiri'];goMap(Q.get('id')||'kiri',d.start[0],d.start[1],d.start[2]);SCN='field'}
   else if(dm==='battle'){SCN='field';enterTown('kyo');run(()=>battle(['shinsen','ronin','tori'],{bg:'town'}))}
   else if(dm==='debate'){SCN='field';enterTown('kyo');run(()=>debate('kishu'))}
-  else if(dm==='cut'){SCN='cut';CUT=Q.get('p')||'room'}
+  else if(dm==='cut'){SCN='cut';[CUT,CUTEV]=(Q.get('p')||'room').split(':');if(CUTEV)ld('ev_'+CUTEV+'.jpg')}
   else if(dm==='status'){enterTown('kyo');SCN='field';OVER=statusDraw}
   return}
  toTitle()})();
