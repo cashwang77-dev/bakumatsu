@@ -10,14 +10,14 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 canvas{background:#000;display:block}
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;height:42vw;max-height:240px;pointer-events:none}
 #pad div{position:absolute;pointer-events:auto;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;font:bold 22px "DotGothic16",sans-serif;display:flex;align-items:center;justify-content:center;border-radius:10px}
-#pad #joy{left:0;top:0;bottom:0;width:62%;background:none;border:0;border-radius:0;display:block}#joy i{position:absolute;display:none;border-radius:50%;pointer-events:none}#jb{width:110px;height:110px;margin:-57px 0 0 -57px;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08)}#jk{width:50px;height:50px;margin:-27px 0 0 -27px;background:rgba(255,255,255,.5)}#jh{position:absolute;left:24px;bottom:24px;font-size:14px;color:rgba(255,255,255,.45);pointer-events:none}
+#pad #joy{left:0;top:0;bottom:0;width:62%;background:none;border:0;border-radius:0;display:block}#joy i{position:absolute;display:block;transition:opacity .2s;border-radius:50%;pointer-events:none}#jb{width:110px;height:110px;margin:-57px 0 0 -57px;border:2px solid rgba(255,255,255,.6);background:radial-gradient(rgba(0,0,0,.15),rgba(0,0,0,.35))}#jb b{position:absolute;font-size:14px;line-height:1;color:rgba(255,255,255,.7)}#jk{width:50px;height:50px;margin:-27px 0 0 -27px;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.85),rgba(200,200,210,.55));box-shadow:0 2px 6px rgba(0,0,0,.4)}#joy.idle i{opacity:.8}
 #pad .ab{border-radius:50%;width:64px;height:64px}
 @media (pointer:coarse){#pad{display:block}#wrap{justify-content:flex-start;padding-top:8px}}
 @media (pointer:coarse) and (orientation:landscape){#wrap{justify-content:center;padding-top:0}#pad{height:100%;max-height:none}#pad div{opacity:.75}}
 </style></head><body>
 <div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
 <div id="pad">
-<div id="joy"><i id="jb"></i><i id="jk"></i><span id="jh">滑動移動</span></div>
+<div id="joy" class="idle"><i id="jb"><b style="left:50%;top:3px;transform:translateX(-50%)">▲</b><b style="left:50%;bottom:3px;transform:translateX(-50%)">▼</b><b style="top:50%;left:5px;transform:translateY(-50%)">◀</b><b style="top:50%;right:5px;transform:translateY(-50%)">▶</b></i><i id="jk"></i></div>
 <div data-k="b" class="ab" style="right:72px;bottom:18px">B</div>
 <div data-k="a" class="ab" style="right:6px;bottom:92px">A</div>
 </div>
@@ -41,14 +41,14 @@ addEventListener('keyup',e=>{const k=KM[e.key];if(k)held[k]=0});
 document.querySelectorAll('#pad .ab').forEach(d=>{const k=d.dataset.k;
  d.addEventListener('touchstart',e=>{e.preventDefault();held[k]=1;push(k)},{passive:false});
  d.addEventListener('touchend',e=>{e.preventDefault();held[k]=0},{passive:false})});
-{const J=document.getElementById('joy'),jb=document.getElementById('jb'),jk=document.getElementById('jk'),jh=document.getElementById('jh');let id=null,ox=0,oy=0,dir=null,rt=0;
+{const J=document.getElementById('joy'),jb=document.getElementById('jb'),jk=document.getElementById('jk');let id=null,ox=0,oy=0,dir=null,rt=0;
  const setD=k=>{if(k===dir)return;if(dir)held[dir]=0;dir=k;clearInterval(rt);if(k){held[k]=1;push(k);let n=0;rt=setInterval(()=>{if(++n>2&&handler)push(k)},140)}};
- const pos=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px'};
- J.addEventListener('touchstart',e=>{e.preventDefault();if(id!==null)return;const t=e.changedTouches[0];id=t.identifier;ox=t.clientX;oy=t.clientY;pos(jb,ox,oy);pos(jk,ox,oy);jb.style.display=jk.style.display='block';jh.style.display='none'},{passive:false});
+ const pos=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px'};const rest=()=>{const r=J.getBoundingClientRect(),x=r.left+100,y=r.bottom-100;pos(jb,x,y);pos(jk,x,y);J.classList.add('idle')};rest();addEventListener('resize',rest);
+ J.addEventListener('touchstart',e=>{e.preventDefault();if(id!==null)return;const t=e.changedTouches[0];id=t.identifier;ox=t.clientX;oy=t.clientY;pos(jb,ox,oy);pos(jk,ox,oy);J.classList.remove('idle')},{passive:false});
  J.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier!==id)continue;let dx=t.clientX-ox,dy=t.clientY-oy;const d=Math.hypot(dx,dy);
   if(d>70){ox+=dx*(1-70/d);oy+=dy*(1-70/d);pos(jb,ox,oy);dx=t.clientX-ox;dy=t.clientY-oy}
   pos(jk,ox+dx,oy+dy);setD(d<16?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))}},{passive:false});
- const end=e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===id){id=null;setD(null);jb.style.display=jk.style.display='none'}};
+ const end=e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===id){id=null;setD(null);rest()}};
  J.addEventListener('touchend',end,{passive:false});J.addEventListener('touchcancel',end,{passive:false})}
 cv.addEventListener('mousedown',()=>{if(!matchMedia('(pointer:coarse)').matches)push('a')});
 function waitKey(){if(BOT)return Promise.resolve('a');return new Promise(r=>{handler=k=>{if(k==='a'||k==='b'){handler=null;r(k)}}})}
@@ -585,7 +585,7 @@ function walk(x,y){const c=tileAt(x,y),k=MAP.k;
  if(k==='world')return '.f=-23'.includes(c)||(c>='A'&&c<='N')||(c==='1'&&!!G.F.path);
  if(npcAt(x,y))return false;if(k==='town')return ',.g=dGI'.includes(c);if(k==='room')return 'mFEOS'.includes(c);return ':.,=o<>'.includes(c)}
 // ===== 移動 =====
-function fieldUpdate(){if(MV){MV.t+=4;if(MV.t>=32){MV=null;arrive()}return}
+function fieldUpdate(){if(MV){MV.t+=3;if(MV.t>=32){MV=null;arrive()}return}
  if(busy||handler||SCN!=='field')return;for(const k of['u','d','l','r'])if(held[k]){tryMove(DK[k]);break}}
 function tryMove(d){G.dir=d;const nx=G.x+DX[d],ny=G.y+DY[d];if(!walk(nx,ny))return passHint(tileAt(nx,ny));
  G.trail.unshift([G.x,G.y,d]);G.trail.length=Math.min(G.trail.length,4);G.x=nx;G.y=ny;G.stp=!G.stp;MV={d,t:0}}
