@@ -179,7 +179,7 @@ return{init,jingle,toggle,get muted(){return muted},
   splash:()=>sfx((o,t)=>nz(t,.6,ng(t,.02,.2,.5,o),'bandpass',1200,.8)),bell:()=>sfx((o,t)=>DR.k(o,t,1))}}})();
 const SE=MUS.SE;
 // ===== 高畫質美術（img/），未載入時沿用程序繪圖 =====
-const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=18'}return i.complete&&i.naturalWidth?i:null}
+const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=19'}return i.complete&&i.naturalWidth?i:null}
 ['title','tosa','night','sea','fire','room','castle','mount','port','dawn','plain','forest','war'].forEach(k=>ld('cut_'+k+'.jpg'));
 ['plain','forest','mount','fire','war','inside','night','town'].forEach(k=>ld('bbg_'+k+'.jpg'));
 ['ryoma','ryo','naka'].forEach(k=>ld('face_'+k+'.png'));['ryoma','ryo','naka','sam','sam2','old','man','wom','girl','monk','sold','sat','west','shin','noble','lord','big','assas','man2','man3','man4','man5','wom2','wom3','wom4','wom5','girl2','girl3','girl4'].forEach(k=>ld('spr_'+k+'.png'));
