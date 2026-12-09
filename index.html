@@ -414,7 +414,7 @@ const MEM={ryoma:{n:'龍馬',hp:34,mp:6,atk:9,def:4,spd:6,g:[[6,9],[1,3],[2,3],[
  ryo:{n:'阿龍',hp:24,mp:12,atk:5,def:3,spd:9,g:[[4,6],[2,4],[1,2],[0,1],[2,3]],wp:'短刀',ar:'小袖',ac:''},
  naka:{n:'中岡',hp:42,mp:4,atk:12,def:6,spd:5,g:[[7,10],[0,2],[2,4],[1,2],[1,1]],wp:'打刀',ar:'稽古胴',ac:''}};
 const need=lv=>Math.floor(4*lv**2.2);
-function lvUp(m){const g=MEM[m.id].g,d=[R(...g[0]),R(...g[1]),R(...g[2]),R(...g[3]),R(...g[4])];m.lv++;m.mhp+=d[0];m.mmp+=d[1];m.atk+=d[2];m.def+=d[3];m.spd+=d[4];m.hp+=d[0];m.mp+=d[1];return d}
+function lvUp(m){const g=MEM[m.id].g,d=[R(...g[0]),R(...g[1]),R(...g[2]),R(...g[3]),R(...g[4])];m.lv++;m.mhp+=d[0];m.mmp+=d[1];m.atk+=d[2];m.def+=d[3];m.spd+=d[4];m.hp=m.mhp;m.mp=m.mmp;m.stun=0;m.poi=0;return d}
 function newMem(id,lv=1){const b=MEM[id],m={id,n:b.n,lv:1,exp:0,mhp:b.hp,mmp:b.mp,atk:b.atk,def:b.def,spd:b.spd,wp:b.wp,ar:b.ar,ac:b.ac};while(m.lv<lv){m.exp=need(m.lv);lvUp(m)}m.hp=m.mhp;m.mp=m.mmp;return m}
 const ALL='ryoma ryo naka';
 const EQ={'木刀':{t:'w',v:2,w:'ryoma naka'},'打刀':{t:'w',v:8,p:120,w:'ryoma naka'},'肥前忠廣':{t:'w',v:13,w:'ryoma'},'備前長船':{t:'w',v:20,p:900,w:'ryoma naka'},'胴田貫':{t:'w',v:26,p:1500,w:'naka'},'陸奧守吉行':{t:'w',v:32,p:2600,w:'ryoma'},'長曾禰虎徹':{t:'w',v:36,p:3200,w:'naka'},
@@ -753,7 +753,7 @@ async function battle(keys,o={}){if(window.DBGWIN)return window.DBGLOSE?'lose':'
   if(!B.res){for(const m of alive()){if(acv(m,'rg'))m.mp=Math.min(m.mmp,m.mp+acv(m,'rg'));if(m.poi){const v=Math.max(1,Math.round(m.mhp/12));await hitMem(m,v)}}if(!alive().length)B.res='lose'}}
  const res=B.res;
  if(res==='win'){MUS.jingle('win');const ex=foes.reduce((a,f)=>a+f.exp,0),gd=foes.reduce((a,f)=>a+f.g,0);G.gold+=gd;await say('打倒了所有敵人！\n獲得經驗值 '+ex+'，'+gd+' 兩。');
-  for(const m of alive()){m.exp+=ex;while(m.exp>=need(m.lv)){const old=skillsOf(m);const d=lvUp(m);SE.lv();await say(m.n+'升到了 Lv '+m.lv+'！\nHP+'+d[0]+' MP+'+d[1]+' 攻+'+d[2]+' 防+'+d[3]+' 速+'+d[4]);for(const s of skillsOf(m))if(!old.includes(s))await say(m.n+'領悟了「'+s+'」！')}}}
+  for(const m of alive()){m.exp+=ex;while(m.exp>=need(m.lv)){const old=skillsOf(m);const d=lvUp(m);SE.lv();await say(m.n+'升到了 Lv '+m.lv+'！\nHP+'+d[0]+' MP+'+d[1]+' 攻+'+d[2]+' 防+'+d[3]+' 速+'+d[4]+'\nHP・MP 全回復，異常狀態解除！');for(const s of skillsOf(m))if(!old.includes(s))await say(m.n+'領悟了「'+s+'」！')}}}
  else if(res==='lose'&&o.story!=='end'){MUS.jingle('lose');await say('龍馬一行全滅了……');await fade(async()=>{G.gold=G.gold>>1;healAll();SCN=prev;B=null;G.P.forEach(m=>m.poi=0);enterTown(G.home)});await say('在'+TID[G.home].n+'的旅籠醒了過來。\n（所持金減半）');return 'lose'}
  MW=null;SCN=prev;B=null;return res}
 function drawBattleBg(){cover(bbg(B.bg),0,0,W,H);const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.28,'rgba(0,0,0,0)');g.addColorStop(.62,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');X.fillStyle=g;X.fillRect(0,0,W,H);const lp=X.createRadialGradient(W/2,300,20,W/2,300,W*.5);lp.addColorStop(0,'rgba(255,225,170,.14)');lp.addColorStop(1,'rgba(255,225,170,0)');X.fillStyle=lp;X.fillRect(0,0,W,H);fxVig(.5)}
