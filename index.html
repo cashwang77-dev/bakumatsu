@@ -11,16 +11,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 canvas{background:#000;display:block}
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;height:42vw;max-height:240px;pointer-events:none}
 #pad div{position:absolute;pointer-events:auto;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;font:bold 22px "DotGothic16",sans-serif;display:flex;align-items:center;justify-content:center;border-radius:10px}
-#pad #joy{left:12px;bottom:12px;top:auto;width:186px;height:186px;background:none;border:0;border-radius:0;display:block}#joy i{position:absolute;display:flex;align-items:center;justify-content:center;width:62px;height:62px;background:rgba(20,20,30,.55);border:2px solid rgba(255,255,255,.85);color:#fff;font-size:26px;font-style:normal;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:background .08s}#joy i.on{background:rgba(230,170,60,.9);border-color:#fff3c0}#jU{left:62px;top:0;border-radius:12px 12px 4px 4px}#jD{left:62px;bottom:0;border-radius:4px 4px 12px 12px}#jL{left:0;top:62px;border-radius:12px 4px 4px 12px}#jR{right:0;top:62px;border-radius:4px 12px 12px 4px}#jC{left:62px;top:62px;border-radius:4px!important;background:rgba(20,20,30,.4)!important;border-color:rgba(255,255,255,.5)!important}
-#pad .ab{border-radius:50%;width:70px;height:70px;background:rgba(20,20,30,.55);border:2px solid rgba(255,255,255,.85);font-size:26px;box-shadow:0 2px 6px rgba(0,0,0,.45)}#pad .ab small{position:absolute;bottom:-17px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
+#pad{--u:min(62px,13.5vw,13.5vh);--b:min(70px,15vw,15vh)}#pad #joy{left:10px;bottom:10px;top:auto;width:calc(var(--u)*3);height:calc(var(--u)*3);background:none;border:0;border-radius:0;display:block}#joy i{position:absolute;display:flex;align-items:center;justify-content:center;width:var(--u);height:var(--u);background:rgba(20,20,30,.55);border:2px solid rgba(255,255,255,.85);color:#fff;font-size:26px;font-style:normal;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:background .08s}#joy i.on{background:rgba(230,170,60,.9);border-color:#fff3c0}#jU{left:var(--u);top:0;border-radius:12px 12px 4px 4px}#jD{left:var(--u);bottom:0;border-radius:4px 4px 12px 12px}#jL{left:0;top:var(--u);border-radius:12px 4px 4px 12px}#jR{right:0;top:var(--u);border-radius:4px 12px 12px 4px}#jC{left:var(--u);top:var(--u);border-radius:4px!important;background:rgba(20,20,30,.4)!important;border-color:rgba(255,255,255,.5)!important}
+#pad .ab{border-radius:50%;width:var(--b);height:var(--b);background:rgba(20,20,30,.55);border:2px solid rgba(255,255,255,.85);font-size:26px;box-shadow:0 2px 6px rgba(0,0,0,.45)}#pad .ab small{position:absolute;bottom:-17px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
 @media (pointer:coarse){#pad{display:block}#wrap{justify-content:flex-start;padding-top:8px}}
 @media (pointer:coarse) and (orientation:landscape){#wrap{justify-content:center;padding-top:0}#pad{height:100%;max-height:none}#pad div{opacity:.82}}
 </style></head><body>
 <div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
 <div id="pad">
 <div id="joy"><i id="jU">▲</i><i id="jL">◀</i><i id="jC"></i><i id="jR">▶</i><i id="jD">▼</i></div>
-<div data-k="b" class="ab" style="right:98px;bottom:22px">B<small>取消</small></div>
-<div data-k="a" class="ab" style="right:16px;bottom:58px">A<small>決定</small></div>
+<div data-k="b" class="ab" style="right:calc(var(--b)*1.25 + 10px);bottom:22px">B<small>取消</small></div>
+<div data-k="a" class="ab" style="right:10px;bottom:calc(var(--b)*.55 + 22px)">A<small>決定</small></div>
 </div>
 <script>
 'use strict';
@@ -1453,7 +1453,7 @@ const _dm=drawMenus;drawMenus=function(){drawFieldFx();if(SCN==='battle')drawPop
  drawTrans();pollPad()};
 addEventListener('pointerdown',()=>{if(SCN==='field')localStorage.setItem('bmk_tip33',1)});
 // 手機：奔跑鈕
-{const p=document.getElementById('pad');if(p){const d=document.createElement('div');d.className='ab';d.style.cssText='right:52px;bottom:150px;width:78px;height:42px;border-radius:21px;font-size:17px';d.textContent='跑 RUN';const up=()=>{d.style.background=RUN?'rgba(230,170,60,.75)':''};up();
+{const p=document.getElementById('pad');if(p){const d=document.createElement('div');d.className='ab';d.style.cssText='right:calc(var(--b)*.65);bottom:calc(var(--b)*1.55 + 40px);width:calc(var(--b)*1.1);height:calc(var(--b)*.6);border-radius:21px;font-size:17px';d.textContent='跑 RUN';const up=()=>{d.style.background=RUN?'rgba(230,170,60,.75)':''};up();
  d.addEventListener('touchstart',e=>{e.preventDefault();RUN^=1;localStorage.setItem('bmk_run',RUN);up();toast(RUN?'自動奔跑：開':'自動奔跑：關')},{passive:false});p.appendChild(d)}}
 // ===== 標題・主迴圈 =====
 async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
