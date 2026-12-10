@@ -60,5 +60,5 @@ const _dm=drawMenus;drawMenus=function(){drawFieldFx();if(SCN==='battle')drawPop
  drawTrans();pollPad()};
 addEventListener('pointerdown',()=>{if(SCN==='field')localStorage.setItem('bmk_tip33',1)});
 // 手機：奔跑鈕
-{const p=document.getElementById('pad');if(p){const d=document.createElement('div');d.className='ab';d.style.cssText='right:calc(var(--b)*.65);bottom:calc(var(--b)*1.55 + 40px);width:calc(var(--b)*1.1);height:calc(var(--b)*.6);border-radius:21px;font-size:17px';d.textContent='跑 RUN';const up=()=>{d.style.background=RUN?'rgba(230,170,60,.75)':''};up();
+{const p=document.getElementById('pad');if(p){const d=document.createElement('div');d.className='ab';d.style.cssText='right:calc(var(--b)*.65);bottom:calc(var(--b)*1.55 + 40px);width:calc(var(--b)*1.1);height:calc(var(--b)*.6);border-radius:21px;font-size:18px;font-weight:700;letter-spacing:1px;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;border:2px solid rgba(255,216,106,.9)';d.textContent='跑 RUN';const up=()=>{d.style.background=RUN?'rgba(200,120,20,.92)':'rgba(10,14,40,.72)'};up();
  d.addEventListener('touchstart',e=>{e.preventDefault();RUN^=1;localStorage.setItem('bmk_run',RUN);up();toast(RUN?'自動奔跑：開':'自動奔跑：關')},{passive:false});p.appendChild(d)}}
