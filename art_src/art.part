@@ -1,0 +1,80 @@
+// ===== 高畫質美術（img/），未載入時沿用程序繪圖 =====
+const IM={};function ld(n){let i=IM[n];if(!i){i=IM[n]=new Image();i.src='img/'+n+'?v=21'}return i.complete&&i.naturalWidth?i:null}
+['title','tosa','night','sea','fire','room','castle','mount','port','dawn','plain','forest','war'].forEach(k=>ld('cut_'+k+'.jpg'));
+['plain','forest','mount','fire','war','inside','night','town'].forEach(k=>ld('bbg_'+k+'.jpg'));
+['ryoma','ryo','naka'].forEach(k=>ld('face_'+k+'.png'));['ryoma','ryo','naka','sam','sam2','old','man','wom','girl','monk','sold','sat','west','shin','noble','lord','big','assas','man2','man3','man4','man5','wom2','wom3','wom4','wom5','girl2','girl3','girl4'].forEach(k=>ld('spr_'+k+'.png'));
+'dog wolf mamushi bandit hanri ronin tori ashigaru joi pirate inoshishi kuma shinsen mimawari hohei shikaku otte torigashira kokura yamanushi hijikata sasaki chiba oyabun'.split(' ').forEach(k=>ld('foe_'+k+'.png'));
+function pic(n){return ld('cut_'+n+'.jpg')||_pic(n)}
+function bbg(n){return ld('bbg_'+n+'.jpg')||_bbg(n)}
+function fimg(k){return ld('foe_'+k+'.png')||_fimg(k)}
+const SPR2={};function spr(k){if(SPR2[k])return SPR2[k];const i=IM['spr_'+k+'.png']&&ld('spr_'+k+'.png');if(!i||!i.naturalWidth)return _spr(k);const z=i.height||32,fr={};for(let f=0;f<i.width/z;f++)fr[f]=mk(z,z,g=>g.drawImage(i,f*z,0,z,z,0,0,z,z));return SPR2[k]=fr}
+// 未開通的韮之峠：山＋注連繩柵欄
+function passGateT(){return tile('pgate',g=>{g.drawImage(mtnT(0),0,0);px(g,'#4a2e18',2,8,2,8);px(g,'#4a2e18',12,8,2,8);px(g,'#7a5030',2,8,1,8);px(g,'#7a5030',12,8,1,8);px(g,'#d8c090',1,9,14,2);px(g,'#a88850',1,10,14,1);for(const x of[4,8,11]){px(g,'#fff',x,11,1,3);px(g,'#ddd',x+1,12,1,2)}px(g,'#c02020',7,4,2,3);px(g,'#fff',7,5,2,1)})}
+let _hintT=0;
+function passHint(c){if(window.BOTQ||window.FLOW||G.F.path||MAP.k!=='world')return;if(c!=='1'&&c!=='^')return;const t=Date.now();if(t-_hintT<6000)return;_hintT=t;
+ run(async()=>say(c==='1'?'韮之峠的山路被封住了，沒有熟悉山路的人帶路過不去。\n去檮原請那須俊平帶路吧。（出城往西北走）':'山勢險峻，無法翻越。\n聽說檮原的那須俊平熟悉山中小徑……'))}
+// 大地圖：Gemini 材質（無縫128px，每格取32px）＋物件
+['grass','water','road','plank'].forEach(k=>ld('wt_'+k+'.png'));'tree mtn snow castle town vil volc camp pass'.split(' ').forEach(k=>ld('wo_'+k+'.png'));'castle town vil volc camp pass'.split(' ').forEach(k=>ld('wi_'+k+'.png'));
+['goto','katsura','keiki','kishu','saigo','shungaku'].forEach(k=>ld('bust_'+k+'.png'));
+const WT={},WT2={},TR=3;function mkT(f){return mk(32*TR,32*TR,g=>{g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.scale(TR,TR);f(g)})}
+function wtx(n){if(WT2[n])return WT2[n];const i=ld('wt_'+n+'.png');if(!i)return null;const q=i.width;return WT2[n]=mk(2*q,q,g=>{g.drawImage(i,0,0);g.drawImage(i,q,0)})}
+function wtex(n,x,y,o=0){const k=n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const t=wtx(n);if(!t)return null;const q=t.height/128;return WT[k]=mkT(g=>g.drawImage(t,((x&3)*32+o)*q,(y&3)*32*q,32*q,32*q,0,0,32,32))}
+function wobj(n,x,y,gate){const k='o'+n+(x&3)+','+(y&3)+(gate?'g':'');if(WT[k])return WT[k];const b=wtex('grass',x,y),i=ld('wo_'+n+'.png');if(!b||!i)return null;
+ return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,0,0,32,32);if(gate){px(g,'#3a2414',3,14,3,16);px(g,'#3a2414',26,14,3,16);px(g,'#e8d4a0',2,17,28,3);px(g,'#a88850',2,19,28,1);for(const x of[8,15,22]){px(g,'#fff',x,20,2,6);px(g,'#ccc',x+1,23,1,3)}}})}
+function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if((c==='^'||c==='f')&&ld('wo_tree.png'))return wtex('grass',x,y);if(c==='^')return wobj(y<18||hh(x,y)<.15?'snow':'mtn',x,y);if(c==='f')return wobj('tree',x,y);
+ if(c==='=')return roadE(wtex('road',x,y),x,y,(a,b)=>{const q=tileAt(a,b);return q&&!'=-~'.includes(q)&&!(q>='A'&&q<='N')&&!DENT[q]},'w'+(x&3)+(y&3));if(c==='-')return wtex('plank',x,y);if(c>='A'&&c<='N')return wtex('grass',x,y);
+ if(DENT[c])return c==='1'?wobj(DENT[c].ic,x,y,!G.F.path):wtex('grass',x,y);return wtex('grass',x,y)}
+// 城鎮／室內：Gemini 材質與物件
+'pave dirt ishi paddy floor roof wall kabe tat0 tat1'.split(' ').forEach(k=>ld('tt_'+k+'.png'));
+'willow chaya stall kosatsu hinomi torii nobori boat gate fence sakura lantern well barrel pine bonsai'.split(' ').forEach(k=>ld('to_'+k+'.png'));
+function ttx(n,x,y){const k='t'+n+(x&3)+','+(y&3);if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;const q=i.width/4;return WT[k]=mkT(g=>g.drawImage(i,(x&3)*q,(y&3)*q,q,q,0,0,32,32))}
+function t1(n){const k='t1'+n;if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;return WT[k]=mkT(g=>g.drawImage(i,0,0,32,32))}
+function tor2(b,bk,rt){const k='tor2'+bk+rt;if(WT[k])return WT[k];const i=ld('to_torii.png');if(!b||!i)return null;return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,rt?-32:0,0,64,32)})}
+function tob(n,b,bk){const k='to'+n+bk;if(WT[k])return WT[k];const i=ld('to_'+n+'.png');if(!b||!i)return null;return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,0,0,32,32)})}
+function troof(col,x,y,top,bot){const k='tr'+col+(x&3)+(y&3)+top+bot;if(WT[k])return WT[k];const b=ttx('roof',x,y);if(!b)return null;
+ return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.globalCompositeOperation='color';g.fillStyle=col;g.fillRect(0,0,32,32);g.globalCompositeOperation='source-over';if(top){px(g,shade(col,1.5),0,0,32,3);px(g,'rgba(0,0,0,.35)',0,3,32,1)}if(bot){px(g,'rgba(0,0,0,.5)',0,27,32,5);px(g,shade(col,1.3),0,26,32,1)}})}
+const TALL={T:['pine',54],s:['sakura',56],Y:['willow',54],H:['hinomi',64],l:['lantern',38],n:['nobori',50],W:['well',42],Z:['kosatsu',44],U:['chaya',44],V:['stall',44],c:['fence',36]};
+function tallImg(n){const k='tl'+n;if(WT[k])return WT[k];const i=ld('to_'+n+'.png');if(!i)return null;return WT[k]=i}
+// 道路邊緣：鄰接草地的一側疊上漸層草邊
+const GRL='gTsYlnZWHUVc';
+function roadE(b,x,y,R,bk){const nb=[[0,-1],[1,0],[0,1],[-1,0]].map(([a,c])=>(typeof R==='function'?R(x+a,y+c):GRL.includes((R[y+c]||'')[x+a]||'g'))?1:0),mk_=nb.join('');if(mk_==='0000')return b;
+ const k='re'+bk+mk_;if(WT[k])return WT[k];const gt=wtex('grass',x,y);if(!b||!gt)return null;
+ return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);const t=mk(96,96,h=>{h.drawImage(gt,0,0,96,96);h.globalCompositeOperation='destination-in';
+  const S=[[0,0,0,24],[96,0,72,0],[0,96,0,72],[0,0,24,0]];let any=0;h.fillStyle='rgba(0,0,0,0)';const a=mk(96,96,q=>{nb.forEach((v,i)=>{if(!v)return;const[x0,y0,x1,y1]=S[i],gr_=q.createLinearGradient(x0,y0,x1,y1);gr_.addColorStop(0,'rgba(0,0,0,.95)');gr_.addColorStop(.45,'rgba(0,0,0,.5)');gr_.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=gr_;q.fillRect(0,0,96,96)})});h.drawImage(a,0,0)});g.drawImage(t,0,0,32,32)})}
+function tTile(c,x,y,an,m){const t=m.t,R=m.rows,st=()=>troad(t,roadE(t.vil?ttx('dirt',x,y):ttx('pave',x,y),x,y,R,(t.vil?'d':'p')+(x&3)+(y&3)),t.id+(t.vil?'d':'p')+(x&3)+(y&3)+R[y-1]?.[x]+R[y+1]?.[x]+R[y]?.[x-1]+R[y]?.[x+1]),gr=()=>tgr(t,wtex('grass',x,y),t.id+(x&3)+(y&3)),sk=(t.vil?'d':'p')+(x&3)+(y&3),gk='g'+(x&3)+(y&3);
+ if(TALL[c]&&ld('to_'+TALL[c][0]+'.png'))return gr();switch(c){case '~':return wtex('water',x,y,an*16);case '=':return wtex('plank',x,y);case 'T':return gr();case 'g':return gr();case ',':return st();case '.':return roadE(ttx('dirt',x,y),x,y,R,'d'+(x&3)+(y&3));
+  case 'r':return vroof(t,x,y,(R[y-1]||'')[x]!=='r',(R[y+1]||'')[x]!=='r');case 'R':return troof('#3a3a48',x,y,(R[y-1]||'')[x]!=='R',(R[y+1]||'')[x]!=='R');
+  case 'w':return vwall(t,x,y);case 'k':return t1('kabe');case 'Q':return ttx('ishi',x,y);case 'f':return ttx('paddy',x,y);
+  case 'Y':return tob('willow',gr(),gk);case 'U':return tob('chaya',gr(),gk);case 'V':return tob('stall',gr(),gk);case 'Z':return tob('kosatsu',gr(),gk);case 'H':return tob('hinomi',gr(),gk);
+  case 'I':return tor2(st(),sk,(R[y]||'')[x-1]==='I');case 'n':return tob('nobori',gr(),gk);case 'N':return tob('boat',wtex('water',x,y,an*16),'w'+an+(x&3)+(y&3));case 'G':return st();
+  case 'c':return tob('fence',gr(),gk);case 's':return tob('sakura',gr(),gk);case 'l':return tob('lantern',gr(),gk);case 'W':return tob('well',gr(),gk);case 'b':return tob('barrel',ttx('dirt',x,y),'d'+(x&3)+(y&3))}
+ return null}
+function rTile(c,x,y){const v=MAP.rv,fk='f'+(x&3)+(y&3),fl=()=>rtint(ttx('floor',x,y),v&&v.ft,fk);switch(c){case 'm':return rtint(t1('tat'+((x+y)&1)),v&&v.tt,'m'+((x+y)&1));case 'F':return fl();case 'x':return v&&v.wt?rtint(rwallT(y===0&&x%3===1?1:0),v.wt,'x'+(y===0&&x%3===1?1:0)):null;case 'P':return tob('bonsai',fl(),fk);case 'b':return tob('barrel',fl(),fk)}return null}
+// 路人走動：店家(K)/頭目/敵人不動，其餘在原位兩格內閒晃
+function npcTick(){if(!MAP||MAP.k==='world'||window.FLOW||window.BOTQ)return;
+ for(const n of NPCL){if(n.mv){n.mv.t+=2;if(n.mv.t>=32)n.mv=null;continue}
+  if(busy||n.k==='K'||n.boss||n.foe||n.still)continue;if(n.hx===undefined){n.hx=n.x;n.hy=n.y;n.cd=60+(Math.random()*120|0)}
+  if(--n.cd>0)continue;n.cd=150+(Math.random()*240|0);if(Math.random()<.35)continue;
+  const ok=[0,1,2,3].filter(d=>{const nx=n.x+DX[d],ny=n.y+DY[d];return Math.abs(nx-n.hx)<=2&&Math.abs(ny-n.hy)<=2&&tileAt(nx,ny)!=='d'&&!(MAP.k==='town'&&',.=GI'.includes(tileAt(nx,ny)))&&walk(nx,ny)&&!(nx===G.x&&ny===G.y)&&!G.trail.some(p=>p[0]===nx&&p[1]===ny)});
+  if(!ok.length)continue;const fw=ok.filter(d=>d===n.dir),d=fw.length&&Math.random()<.5?fw[0]:ok[Math.random()*ok.length|0];
+  n.dir=d;n.stp=!n.stp;const nx=n.x+DX[d],ny=n.y+DY[d];n.mv={fx:n.x,fy:n.y,t:0};n.x=nx;n.y=ny}}
+function wfi(fr,d,m,p){return m&&m.t<16?(p&&fr[8+d]||fr[d*2+1]):fr[d*2]}
+function npcPos(n){if(!n.mv)return[n.x,n.y];const p=n.mv.t/32;return[n.mv.fx+(n.x-n.mv.fx)*p,n.mv.fy+(n.y-n.mv.fy)*p]}
+// 大地圖城鎮/據點圖示：裁掉透明邊後放大到約 1.6 格，疊在地圖上
+function wIcon(n){return ld('wi_'+n+'.png')}
+const y_snow=(x,y)=>y<18||hh(x,y)<.15;
+function wIconDraw(ox,oy){const ps=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
+ for(let ty=ty0-1;ty<ty0+16;ty++)for(let tx=tx0-1;tx<tx0+18;tx++){const c=tileAt(tx,ty);let n=null;
+  if(c==='f'||c==='^'){const im=ld('wo_'+(c==='f'?'tree':y_snow(tx,ty)?'snow':'mtn')+'.png');if(im){const im2=c==='f'?wtree(im,tx,ty):im,z=c==='f'?42:46,j=(hh(tx,ty,3)-.5)*6;X.drawImage(im2,tx*32-ox+16-z/2+j,ty*32-oy+33-z*126/128,z,z)}continue}
+  if(c>='A'&&c<='N')n=TOWNS[c.charCodeAt(0)-65].ic;else if(DENT[c]&&c!=='1')n=DENT[c].ic;if(!n)continue;const im=wIcon(n);if(!im)continue;
+  const S=n==='castle'?54:48,s=S/Math.max(im.width,im.height),w=im.width*s,h=im.height*s;X.drawImage(im,tx*32-ox+16-w/2,ty*32-oy+30-h,w,h)}X.imageSmoothingEnabled=ps}
+// 迷宮：Gemini 材質 dt_* 與物件 do_*
+'rock basalt ash grass dirt burnt spring moss trail'.split(' ').forEach(k=>ld('dt_'+k+'.png'));'chest open tent barr cannon fire exit rock bales'.split(' ').forEach(k=>ld('do_'+k+'.png'));
+function dtx(n,x,y,o=0){const k='d'+n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const i=ld('dt_'+n+'.png');if(!i)return null;const q=i.width/128;return WT[k]=mkT(g=>{const sx=((x&3)*32+o)%128;g.drawImage(i,sx*q,(y&3)*32*q,Math.min(32,128-sx)*q,32*q,0,0,Math.min(32,128-sx),32);if(sx>96)g.drawImage(i,0,(y&3)*32*q,(sx-96)*q,32*q,128-sx,0,sx-96,32)})}
+function dob(n,b,bk,fl){const k='do'+n+bk+(fl?'f':'');if(WT[k])return WT[k];const i=ld('do_'+n+'.png');if(!b||!i)return null;return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);if(fl){g.translate(32,0);g.scale(-1,1)}g.drawImage(i,0,0,32,32)})}
+function dTile(c,x,y,an,m){const th=m.d.th,gn={mtn:'grass',volc:'ash',war:'dirt',fire:'burnt'}[th]||'dirt',G0=()=>dtx(gn,x,y),bk=gn+(x&3)+(y&3);
+ switch(c){case '%':return dtx(th==='volc'?'basalt':th==='mtn'?'rock':'moss',x,y);case 'T':return tob('pine',G0(),'D'+bk);case '~':return wtex('water',x,y,an*16);
+  case 'o':return dtx('spring',x,y,an*8);case 'J':return dob(G.op[G.loc+':'+x+','+y]?'open':'chest',G0(),bk);case 'v':return dob('tent',G0(),bk);case 'y':return dob('barr',G0(),bk);
+  case 'q':return dob('cannon',G0(),bk);case 'z':return dob('fire',G0(),bk,an);case '<':case '>':return dob('exit',G0(),bk);
+  case 'r':return troof('#3a3036',x,y,(m.rows[y-1]||'')[x]!=='r',(m.rows[y+1]||'')[x]!=='r');case 'w':return t1('wall')}
+ return G0()}

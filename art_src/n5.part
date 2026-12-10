@@ -1,0 +1,73 @@
+// ===== 戰鬥 =====
+let B=null;const bs=t=>say(t,{auto:40});
+const dmg=(a,d)=>Math.max(1,Math.round(a*(.85+Math.random()*.3)-d*.5));
+async function pickFoe(){const L=B.foes.filter(f=>f.hp>0);if(L.length===1)return L[0];const i=await ask(L.map(f=>f.n),{x:170,y:300,w:220,cancel:1,title:'對象'});return i<0?null:L[i]}
+async function pickAlly(f){const L=G.P.filter(f);if(!L.length)return null;const i=await ask(L.map(m=>m.n+' '+m.hp+'/'+m.mhp+(m.poi?' 毒':'')),{x:170,y:300,w:240,cancel:1,title:'對誰'});return i<0?null:L[i]}
+async function command(m,canBack){for(;;){B.cmd=1;const c=await ask(['攻擊','招式','道具','防禦','逃走'],{x:16,y:300,w:150,title:m.n,cancel:canBack});B.cmd=0;
+ if(c<0)return 'back';
+ if(c===0){const t=await pickFoe();if(t)return{t:'atk',m,f:t};continue}
+ if(c===1){const L=skillsOf(m);if(!L.length){await say(m.n+'還沒有學會招式。');continue}
+  const i=await ask(L.map(s=>s+' '+SK[s].mp),{x:170,y:300,w:240,cancel:1,title:'MP '+m.mp});if(i<0)continue;const s=SK[L[i]];if(m.mp<s.mp){await say('MP不足！');continue}
+  let tg=null;if(s.t==='one'){tg=await pickFoe();if(!tg)continue}else if(s.t==='ally'){tg=await pickAlly(x=>x.hp>0);if(!tg)continue}else if(s.t==='dead'){tg=await pickAlly(x=>x.hp<=0);if(!tg){await say('沒有倒下的同伴。');continue}}
+  return{t:'sk',m,s:L[i],tg}}
+ if(c===2){const ks=Object.keys(G.inv);if(!ks.length){await say('沒有道具。');continue}const i=await ask(ks.map(k=>k+' ×'+G.inv[k]),{x:170,y:300,w:240,cancel:1});if(i<0)continue;
+  const k=ks[i];let tg=null;if(!IT[k].esc&&!IT[k].bomb){tg=await pickAlly(()=>true);if(!tg)continue}return{t:'it',m,k,tg}}
+ if(c===3){m.guard=1;return{t:'def',m}}
+ return{t:'run',m}}}
+async function hitFoe(f,v,m){f.hp-=v;f.fl=16;SE.hit();await bs(f.n+'受到 '+v+' 點傷害！');if(f.hp<=0){f.hp=0;f.die=1;await bs('打倒了'+f.n+'！')}}
+async function hitMem(m,v){if(m.guard)v=Math.max(1,v>>1);m.hp=Math.max(0,m.hp-v);B.shake=12;SE.dmg();await bs(m.n+'受到 '+v+' 點傷害！');if(m.hp<=0)await bs(m.n+'倒下了……')}
+async function doAct(a){const m=a.m;if(m.hp<=0)return;const live=()=>B.foes.filter(f=>f.hp>0),ak=atkOf(m)*(m.buf?1.3:1);
+ if(a.t==='atk'){let f=a.f.hp>0?a.f:live()[0];if(!f)return;await bs(m.n+'的攻擊！');if(Math.random()<(acv(m,'cr')?1/7:1/16)){SE.crit();await bs('會心一擊！');await hitFoe(f,Math.round(ak*1.5*(.9+Math.random()*.2)),m)}else await hitFoe(f,dmg(ak,f.def),m)}
+ else if(a.t==='sk'){const s=SK[a.s];if(m.mp<s.mp)return bs(m.n+'的MP不足……');m.mp-=s.mp;await bs(m.n+'使出「'+a.s+'」！');
+  if(s.gun)SE.gun();const pw=f=>s.gun?Math.round((30+m.lv*3)*(s.t==='all'?.75:1)*(.9+Math.random()*.2)):dmg(ak*s.x,f.def);
+  if(s.t==='one'){let f=a.tg.hp>0?a.tg:live()[0];for(let h=0;h<(s.hits||1)&&f&&f.hp>0;h++)await hitFoe(f,pw(f),m)}
+  else if(s.t==='all'){for(const f of live())await hitFoe(f,pw(f),m)}
+  else if(s.t==='ally'){if(a.tg.hp<=0)return bs('但是沒有效果……');const v=s.heal+m.lv*3;a.tg.poi=0;a.tg.hp=Math.min(a.tg.mhp,a.tg.hp+v);SE.heal();await bs(a.tg.n+'回復了 '+v+' 點HP！')}
+  else if(s.t==='party'){const v=s.heal+m.lv*2;G.P.forEach(p=>{if(p.hp>0)p.hp=Math.min(p.mhp,p.hp+v)});SE.heal();await bs('月琴聲中，全員回復了 '+v+' 點HP！')}
+  else if(s.t==='dead'){if(a.tg.hp>0)return bs('但是沒有效果……');a.tg.hp=a.tg.mhp>>1;SE.heal();await bs(a.tg.n+'甦醒了！')}}
+ else if(a.t==='it'){if(!G.inv[a.k])return;if(IT[a.k].esc){addItem(a.k,-1);if(B.boss)return bs('煙霧散去，敵人仍緊盯不放！');await bs(m.n+'丟出煙玉，趁亂逃走了！');B.res='run';return}
+  if(IT[a.k].bomb){addItem(a.k,-1);SE.bomb();await bs(m.n+'丟出焙烙玉！轟——！');for(const f of live())await hitFoe(f,IT[a.k].bomb+R(0,10),m);return}
+  if(IT[a.k].buf){if(a.tg.hp<=0)return bs('但是沒有效果……');addItem(a.k,-1);a.tg.buf=1;return bs(a.tg.n+'灌了一口酒，渾身是勁！（攻擊力上升）')}
+  const it=IT[a.k];if(it.cure&&a.tg.poi){addItem(a.k,-1);a.tg.poi=0;return bs(a.tg.n+'的毒解了。')}if(it.bt)return;await useItem(a.k,a.tg)}
+ else if(a.t==='def')await bs(m.n+'擺好架勢防禦。')}
+async function foeAct(f){if(f.hp<=0)return;const al=alive();if(!al.length)return;const t=rnd(al);
+ const s=f.sk.find(s=>Math.random()<s[1]);
+ if(s){await bs(f.n+'：'+s[2]);if(s[0]==='stun'){if(t.guard)return bs(t.n+'及時閃開了！');t.stun=1;SE.dmg();return bs(t.n+'被纏住，下回合無法行動！')}
+  if(s[0]==='poi'){await hitMem(t,dmg(f.atk*.8,defOf(t)));if(t.hp<=0)return;if(acv(t,'pz'))return bs(t.n+'的數珠護身，沒有中毒！');t.poi=1;return bs(t.n+'中毒了！')}
+  if(s[0]==='big')return hitMem(t,dmg(f.atk*1.6,defOf(t)));for(const m of alive())await hitMem(m,dmg(f.atk*.7,defOf(m)));return}
+ await bs(f.n+'的攻擊！');await hitMem(t,dmg(f.atk,defOf(t)))}
+async function battle(keys,o={}){if(window.DBGWIN)return window.DBGLOSE?'lose':'win';const prev=SCN;SCN='battle';MW=null;SE.enc();
+ const foes=keys.map(k=>{const f=FO[k];return{k,n:f.n,hp:f.hp,mhp:f.hp,atk:f.atk,def:f.def,spd:f.spd,exp:f.exp,g:f.g,boss:f.boss,sk:f.sk||[],img:fimg(k),fl:0,a:1}});
+ const cnt={},ix={};foes.forEach(f=>cnt[f.n]=(cnt[f.n]||0)+1);foes.forEach(f=>{if(cnt[f.n]>1){ix[f.n]=ix[f.n]||0;f.n+='ＡＢＣ'[ix[f.n]++]}});
+ B={foes,bg:o.bg||'plain',shake:0,boss:foes.some(f=>f.boss)||o.story,res:null};G.P.forEach(m=>{m.stun=0;m.guard=0;m.buf=0});
+ if(o.intro)await say(o.intro);await bs(foes.length>1?FO[keys[0]].n+'等 '+foes.length+' 名敵人出現了！':foes[0].n+'出現了！');
+ while(!B.res){let acts=[],skipP=false;const ms=alive();
+  for(let i=0;i<ms.length;i++){const m=ms[i];m.guard=0;if(m.stun)continue;const a=await command(m,i>0);
+   if(a==='back'){i=Math.max(-1,i-2);continue}
+   if(a.t==='run'){if(B.boss){await say('無法逃走！');i--;continue}if(Math.random()<.65){SE.run();await bs('一行人逃走了。');B.res='run';break}await bs('被包圍了，逃不掉！');skipP=true;acts=[];break}
+   acts.push(a)}
+  if(B.res)break;
+  const order=(skipP?[]:acts.map(a=>({s:spdOf(a.m)+R(0,spdOf(a.m)>>1),a}))).concat(B.foes.filter(f=>f.hp>0).map(f=>({s:f.spd+R(0,f.spd>>1),f}))).sort((x,y)=>y.s-x.s);
+  for(const it of order){if(B.res)break;if(it.a){const st=it.a.m.stun;await doAct(it.a)}else await foeAct(it.f);
+   if(B.foes.every(f=>f.hp<=0))B.res='win';else if(!alive().length)B.res='lose'}
+  G.P.forEach(m=>{if(m.stun&&!acts.some(a=>a.m===m))m.stun=0});
+  if(!B.res){for(const m of alive()){if(acv(m,'rg'))m.mp=Math.min(m.mmp,m.mp+acv(m,'rg'));if(m.poi){const v=Math.max(1,Math.round(m.mhp/12));await hitMem(m,v)}}if(!alive().length)B.res='lose'}}
+ const res=B.res;
+ if(res==='win'){MUS.jingle('win');const ex=foes.reduce((a,f)=>a+f.exp,0),gd=foes.reduce((a,f)=>a+f.g,0);G.gold+=gd;await say('打倒了所有敵人！\n獲得經驗值 '+ex+'，'+gd+' 兩。');
+  for(const m of alive()){m.exp+=ex;while(m.exp>=need(m.lv)){const old=skillsOf(m);const d=lvUp(m);SE.lv();await say(m.n+'升到了 Lv '+m.lv+'！\nHP+'+d[0]+' MP+'+d[1]+' 攻+'+d[2]+' 防+'+d[3]+' 速+'+d[4]+'\nHP・MP 全回復，異常狀態解除！');for(const s of skillsOf(m))if(!old.includes(s))await say(m.n+'領悟了「'+s+'」！')}}bondWin();await bondCheck()}
+ else if(res==='lose'&&o.story!=='end'){MUS.jingle('lose');await say('龍馬一行全滅了……');await fade(async()=>{G.gold=G.gold>>1;healAll();SCN=prev;B=null;G.P.forEach(m=>m.poi=0);enterTown(G.home)});await say('在'+TID[G.home].n+'的旅籠醒了過來。\n（所持金減半）');return 'lose'}
+ MW=null;SCN=prev;B=null;return res}
+function drawBattleBg(){cover(bbg(B.bg),0,0,W,H);const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(.28,'rgba(0,0,0,0)');g.addColorStop(.62,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');X.fillStyle=g;X.fillRect(0,0,W,H);const lp=X.createRadialGradient(W/2,300,20,W/2,300,W*.5);lp.addColorStop(0,'rgba(255,225,170,.14)');lp.addColorStop(1,'rgba(255,225,170,0)');X.fillStyle=lp;X.fillRect(0,0,W,H);fxVig(.5)}
+function bar(x,y,w,h,f,c){X.fillStyle='rgba(0,0,0,.65)';X.fillRect(x-1,y-1,w+2,h+2);const g=X.createLinearGradient(0,y,0,y+h);g.addColorStop(0,shade(c,1.35));g.addColorStop(1,c);X.fillStyle=g;X.fillRect(x,y,w*Math.max(0,Math.min(1,f)),h)}
+function drawBattle(){X.save();if(B.shake>0){X.translate((B.shake--%4<2?5:-5),0)}
+ const L=B.foes.filter(f=>f.a>0),sz=f=>f.boss?190:140;let tot=L.reduce((a,f)=>a+sz(f)+6,0);const k=Math.min(1,(W-24)/tot);let x=256-tot*k/2;hd(1);
+ for(const f of L){const s=sz(f)*k;f.sx=x+3*k+s/2;f.sy=302-s*.62;if(f.die)f.a-=.05;if(f.fl>0)f.fl--;
+  X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.ellipse(x+s/2+3*k,300,s*.36,s*.07,0,0,7);X.fill();
+  if(!(f.fl%4>=2)){X.globalAlpha=Math.max(0,f.a);const br=1+.018*Math.sin(T/14+x*.05),bh=s*br,bw=s*(2-br);X.drawImage(fimg(f.k),x+3*k+(s-bw)/2,302-bh,bw,bh);if(f.fl>0){X.globalCompositeOperation='lighter';X.globalAlpha=.5;X.drawImage(fimg(f.k),x+3*k+(s-bw)/2,302-bh,bw,bh);X.globalCompositeOperation='source-over'}X.globalAlpha=1}x+=(sz(f)+6)*k}
+ hd(0);X.restore();G.P.forEach((m,i)=>{const x=8+i*168,dead=m.hp<=0;box(x,4,160,96);const c=dead?'#888':m.hp<m.mhp/4?'#ff8060':'#fff',fc=ld('face_'+m.id+'.png');
+  X.save();rr(x+11,13,46,46,6);X.clip();X.fillStyle='#223';X.fillRect(x+11,13,46,46);if(fc){hd(1);X.drawImage(fc,x+11,13,46,46);hd(0)}else X.drawImage(spr(m.id)[0],x+11,13,46,46);if(dead){X.fillStyle='rgba(60,0,0,.55)';X.fillRect(x+11,13,46,46)}X.restore();
+  X.strokeStyle='#c9a24a';X.lineWidth=1.5;rr(x+11,13,46,46,6);X.stroke();
+  txt(m.n+(m.stun?' 縛':'')+(m.poi?' 毒':''),x+64,14,m.poi&&!dead?'#a0e070':c,15);txt('Lv '+m.lv,x+64,36,'#d8c8a0',12);
+  txt('HP',x+14,63,'#ffd86a',11);bar(x+36,68,72,6,m.hp/m.mhp,dead?'#555':m.hp<m.mhp/4?'#d04030':'#48b050');txt(''+m.hp,x+148,62,c,13,'right');
+  txt('MP',x+14,79,'#9ad0ff',11);bar(x+36,84,72,6,m.mp/Math.max(1,m.mmp),'#3a78d0');txt(''+m.mp,x+148,78,c,13,'right')});
+ if(B.cmd){box(170,300,326,136);const c={};B.foes.filter(f=>f.hp>0).forEach(f=>{const n=FO[f.k].n;c[n]=(c[n]||0)+1});Object.entries(c).forEach(([n,k],i)=>txt(n+'　— '+k,196,322+i*30))}}

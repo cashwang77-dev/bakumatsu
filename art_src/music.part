@@ -1,0 +1,99 @@
+// ===== 和樂音響（程序合成：箏・三味線・尺八・篠笛・太鼓・鼓・拍子木・梵鐘）=====
+const MUS=(()=>{let ctx=null,master,mg,sg,nb,cur=null,curName=null,pend=0,step=0,nextT=0,muted=localStorage.getItem('bmk_mute')==='1';const MV=.5;
+const NT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const hz=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);if(!m)return 0;const s=NT[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(+m[3]+1)*12;return 440*Math.pow(2,(s-69)/12)};
+function env(g,t,a,pk,dec){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(pk,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)}
+function vo(type,f,t,a,pk,dec,out){const g=ctx.createGain();env(g,t,a,pk,dec);g.connect(out);const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);o.start(t);o.stop(t+a+dec+.05);return o}
+function nz(t,d,out,ft,ff,q){const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;const fl=ctx.createBiquadFilter();fl.type=ft;fl.frequency.setValueAtTime(ff,t);fl.Q.value=q||1;s.connect(fl);fl.connect(out);s.start(t,Math.random()*2);s.stop(t+d);return fl}
+function ng(t,a,pk,dec,out){const g=ctx.createGain();env(g,t,a,pk,dec);g.connect(out);return g}
+function flute(o,t,f,d,v,bright){const g=ctx.createGain(),e=t+Math.max(d,.12);g.connect(o);const pk=(bright?.1:.13)*v;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+(bright?.04:.09));g.gain.setValueAtTime(pk,Math.max(t+.1,e-.1));g.gain.exponentialRampToValueAtTime(.0001,e+.18);
+ const os=ctx.createOscillator();os.type=bright?'triangle':'sine';os.frequency.setValueAtTime(f*(bright?.99:.965),t);os.frequency.exponentialRampToValueAtTime(f,t+(bright?.04:.13));
+ const lf=ctx.createOscillator(),lg=ctx.createGain();lf.frequency.value=bright?6:5;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*(bright?.008:.014),t+Math.min(d,.7));lf.connect(lg);lg.connect(os.frequency);
+ const o2=ctx.createOscillator(),h=ctx.createGain();o2.type='sine';o2.frequency.setValueAtTime(f*2,t);h.gain.value=bright?.25:.12;o2.connect(h);h.connect(g);os.connect(g);[os,lf,o2].forEach(x=>{x.start(t);x.stop(e+.25)});
+ const bg=ctx.createGain();bg.connect(o);bg.gain.setValueAtTime(.0001,t);bg.gain.exponentialRampToValueAtTime((bright?.015:.045)*v,t+.04);bg.gain.exponentialRampToValueAtTime(.0001,e+.12);nz(t,d+.3,bg,'bandpass',f*1.6,2.5)}
+const I={
+ koto(o,t,f,d,v){const a=vo('triangle',f,t,.003,.2*v,1.3,o);a.detune.setValueAtTime(22,t);a.detune.linearRampToValueAtTime(0,t+.07);vo('sine',f*2,t,.003,.06*v,.7,o);vo('square',f,t,.002,.025*v,.1,o);vo('sine',f*3.01,t,.002,.02*v,.25,o)},
+ sham(o,t,f,d,v){const fl=ctx.createBiquadFilter();fl.type='bandpass';fl.frequency.value=Math.min(f*2.6,3800);fl.Q.value=1.1;fl.connect(o);vo('sawtooth',f,t,.002,.32*v,.3,fl);vo('sawtooth',f*1.006,t,.002,.14*v,.18,fl);nz(t,.04,ng(t,.001,.05*v,.03,o),'highpass',3500)},
+ shaku(o,t,f,d,v){flute(o,t,f,d,v,0)},
+ fue(o,t,f,d,v){flute(o,t,f,d,v,1)},
+ mbox(o,t,f,d,v){vo('sine',f,t,.002,.13*v,.7,o);vo('sine',f*4,t,.002,.025*v,.2,o)},
+ bass(o,t,f,d,v){vo('triangle',f,t,.004,.3*v,.32,o);vo('sine',f/2,t,.004,.15*v,.25,o)}};
+const DR={
+ T(o,t,v){const s=vo('sine',130,t,.002,.85*v,.45,o);s.frequency.exponentialRampToValueAtTime(46,t+.25);nz(t,.15,ng(t,.001,.28*v,.12,o),'lowpass',900)},
+ t(o,t,v){const s=vo('sine',220,t,.002,.5*v,.22,o);s.frequency.exponentialRampToValueAtTime(110,t+.15);nz(t,.08,ng(t,.001,.15*v,.06,o),'bandpass',1500)},
+ p(o,t,v){const s=vo('sine',560,t,.002,.4*v,.35,o);s.frequency.exponentialRampToValueAtTime(330,t+.09);nz(t,.04,ng(t,.001,.12*v,.03,o),'bandpass',1800,3)},
+ h(o,t,v){nz(t,.07,ng(t,.001,.3*v,.05,o),'bandpass',2600,7);vo('sine',1900,t,.001,.12*v,.04,o)},
+ k(o,t,v){[[1,.12],[2.76,.05],[5.4,.03],[8.9,.012]].forEach(([r,a],i)=>vo('sine',196*r,t,.004,a*v,3.2-i*.6,o))},
+ w(o,t,v){const g=ctx.createGain();g.connect(o);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07*v,t+1);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);const f=nz(t,2.7,g,'lowpass',400);f.frequency.linearRampToValueAtTime(900,t+1);f.frequency.linearRampToValueAtTime(300,t+2.6)}};
+const rep=(s,n)=>Array(n).fill(s).join(' '),R=n=>rep('.',n);
+const TR={
+ title:{bpm:64,v:[['koto','E3 B3 E4 F4 B4 F4 E4 B3 A2 E3 A3 B3 C4 B3 A3 E3 F2 C3 F3 A3 C4 A3 F3 C3 E2 B2 E3 F3 B3 A3 F3 B2',.8],
+  ['shaku','B4 - - - C5 - B4 A4 F4 - - - - - E4 - A4 - - - B4 C5 B4 A4 B4 - - - - - - - C5 - B4 - A4 - B4 - F4 - E4 - F4 - A4 - B4 - - - A4 F4 E4 - E4 - - - - - - -',.9],['dr','T '+R(15)+' t '+R(15),.6],['dr','k '+R(63),.7]]},
+ world:{bpm:104,v:[['fue','A4 - B4 A4 G4 - E4 - D4 - E4 G4 A4 - - - B4 - D5 B4 A4 - G4 A4 E4 - - - D4 - - - G4 - A4 B4 D5 - B4 - A4 - G4 E4 G4 - A4 - B4 A4 G4 E4 D4 - E4 G4 A4 - - - - - - -',.7],
+  ['sham','D3 . A3 D4 . A3 D4 . G2 . D3 G3 . D3 G3 . A2 . E3 A3 . E3 A3 . D3 . A3 D4 . A3 G3 E3',.6],['dr','T . . t T . t .',.5],['dr','h . . . . . . . . . . . . . . .',.3]]},
+ castle:{bpm:92,v:[['koto','D5 - C5 D5 E5 - D5 C5 A4 - G4 A4 C5 - - - D5 - E5 G5 E5 D5 C5 - A4 C5 A4 G4 E4 - - - G4 A4 C5 - D5 - C5 A4 G4 - E4 - D4 - - - E4 G4 A4 C5 D5 E5 D5 C5 A4 - G4 - G4 - - -',.8],
+  ['sham','G3 . D4 . C4 . D4 . E3 . C4 . A3 . C4 .',.45],['dr','p . . h p . h .',.5]]},
+ port:{bpm:80,v:[['shaku','A4 - - B4 - A4 G4 - - E4 - - D4 - - E4 - G4 A4 - - - - - B4 - - D5 - B4 A4 - G4 E4 - - G4 - - A4 - - - - - - - -',.8],
+  ['koto','D3 A3 D4 . A3 . G2 D3 G3 . D3 . A2 E3 A3 . E3 . D3 A3 D4 . A3 .',.6],['dr','T . . . . . t . . . . .',.4],['dr','w '+R(23),.8]]},
+ naga:{bpm:100,v:[['mbox','E5 . G5 . C6 . G5 . F5 . A5 . G5 . . . E5 . D5 . E5 . C5 . G4 . A4 . B4 . C5 . . . D5 . E5 . F5 . E5 . D5 . C5 . B4 . G4 . A4 . B4 . D5 . C5 . . . . . . .',.8],
+  ['koto','C3 G3 E3 G3 F3 C4 A3 C4 E3 G3 C4 G3 G2 D3 G3 B3',.5],['dr','. . h . . . h .',.2]]},
+ village:{bpm:76,v:[['fue','A4 - G4 A4 C5 - A4 G4 F4 - G4 - D4 - - - F4 - G4 A4 G4 F4 D4 - C4 - D4 - - - - -',.7],['koto','D3 . A3 . D4 . A3 . C3 . G3 . C4 . G3 .',.6],['dr','p . . . . . p . p . . . . . . .',.45]]},
+ kyo:{bpm:70,v:[['koto','A4 E5 D5 A4 Bb4 - A4 - F4 A4 E4 - D4 - - - E4 F4 A4 Bb4 A4 - F4 E4 D4 E4 F4 E4 A3 - - -',.8],['koto','A2 . E3 . A3 . . . D2 . A2 . D3 . E3 .',.5],
+  ['shaku',R(16)+' E5 - - - F5 - E5 D5 A4 - - - - - - - '+R(16)+' Bb4 - A4 - F4 - E4 - D4 - - - - - - -',.7],['dr','p . . . . . . . p . p . . . . .',.45]]},
+ inn:{bpm:66,v:[['koto','C4 G4 A4 G4 D5 - C5 A4 G4 - F4 G4 A4 - - - F4 A4 C5 A4 G4 - F4 D4 C4 - D4 F4 G4 - - -',.7],['koto','C3 . . . G2 . . . F2 . . . G2 . . .',.5]]},
+ han:{bpm:58,v:[['shaku','D5 - - - Eb5 - D5 - A4 - - - - - - - G4 - A4 - Bb4 - A4 G4 D4 - - - - - - -',.8],['koto','D3 . . . A3 . . . G2 . . . D3 . . .',.5],['dr','k '+R(31),.6]]},
+ mtn:{bpm:72,v:[['shaku','F#4 - G4 - F#4 - E4 - C4 - B3 - - - - - E4 - F#4 G4 B4 - - - G4 - F#4 - E4 - - -',.8],['dr','T . . . t . . .',.45],['koto','B2 . . . . . F#3 . E2 . . . . . B2 .',.5]]},
+ volc:{bpm:60,v:[['koto','E3 F3 E3 F3 B3 C4 B3 C4 A2 Bb2 A2 Bb2 E3 F3 E3 B2',.45],['shaku','B4 - - - - - Bb4 - - - A4 - - - - - F4 - - - E4 - - - - - - - - - - -',.7],['dr','k '+R(31),.5]]},
+ war:{bpm:132,v:[['sham','E3 E3 B3 E3 F3 E3 C4 B3 E3 E3 B3 E3 A3 F3 E3 B2',.55],['fue','E5 - - F5 E5 - C5 B4 A4 - B4 - F4 - E4 - E5 - - F5 A5 - F5 E5 C5 - B4 - B4 - - -',.6],['dr','T . t T T . t t',.6],['bass','E2 . E2 . E2 . F2 .',.6]]},
+ battle:{bpm:152,v:[['sham','E3 . E4 E3 F3 . E4 F3 A3 . E4 A3 B3 . C4 B3',.55],['fue','B4 - C5 B4 A4 - F4 - E4 - F4 A4 B4 - - - C5 - B4 C5 E5 - C5 B4 A4 - B4 - E4 - - -',.6],['dr','T . t . T t t .',.6],['bass','E2 . . E2 . . F2 . A2 . . A2 . . B2 .',.6]]},
+ boss:{bpm:140,v:[['sham','D3 Eb3 D3 A3 D3 Eb3 D3 Bb3 G3 A3 G3 D4 Eb4 D4 A3 Eb3',.55],['shaku','D5 - - - Eb5 - - - D5 - A4 - Bb4 - A4 - G4 - - - A4 - Bb4 - A4 - - - - - - -',.75],['dr','T T . t T . T t',.7],['bass','D2 . D2 D2 Eb2 . D2 .',.65],['dr','k '+R(63),.6]]},
+ debate:{bpm:108,v:[['koto','E3 . B3 . . . A3 . F3 . . E3 B3 . . .',.6],['dr','p . . h . . p . p . h . . p h .',.5],
+  ['shaku','B4 - - - - - - - '+R(8)+' A4 - F4 - E4 - - - '+R(8)+' B4 - - - C5 - B4 - '+R(8)+' F4 - E4 - E4 - - - '+R(8),.6]]},
+ night:{bpm:56,v:[['koto','E2 '+R(7)+' F2 '+R(7)+' E2 '+R(7)+' B1 '+R(7),.6],['shaku',R(4)+' B3 - - - C4 - - - - - - - '+R(4)+' F4 - - E4 - - - - - - - -',.6],['dr','t . . . t . . .',.35],['dr','k '+R(63),.5]]},
+ ending:{bpm:72,v:[['koto','D4 A4 B4 A4 D5 - B4 A4 G4 - E4 G4 A4 - - - B4 - D5 E5 D5 B4 A4 - G4 A4 B4 A4 D4 - - -',.7],['koto','D3 A3 D3 A3 G2 D3 G2 D3 E3 B3 E3 B3 A2 E3 A2 E3',.45],
+  ['shaku','A4 - - - B4 - - - D5 - - - - - B4 - A4 - - - G4 - E4 - D4 - - - - - - - E4 - G4 - A4 - B4 - D5 - - - E5 - D5 - B4 - A4 - G4 - E4 - D4 - - - - - - -',.7],['dr','p '+R(7)+' T '+R(7),.4]]}};
+const JG={win:{bpm:170,v:[['fue','D5 E5 G5 A5 - B5 A5 D6 - - - - - -',.8],['koto','D4 . G4 . A4 . . D5 . . . . . .',.7],['dr','T . . T . . . T . . . . . .',.7]]},
+ lose:{bpm:70,v:[['shaku','E4 - - F4 - - E4 - B3 - - - - - -',.8],['dr','k '+R(14),.6]]},
+ lv:{bpm:220,v:[['koto','G4 A4 D5 E5 G5 - - - -',.9],['fue','. . . . G5 - - - -',.6],['dr','. . . . T . . . .',.5]]},
+ inn:{bpm:96,v:[['koto','C5 A4 G4 F4 D4 F4 G4 C4 - - - . C4 D4 F4 G4 A4 C5 - - - -',.8],['dr','. . . . . . . . . . . . h . . . . . . . . .',.4]]},
+ item:{bpm:260,v:[['koto','G4 B4 D5 G5 - - -',.9]]},
+ debwin:{bpm:150,v:[['fue','A4 B4 D5 - E5 - D5 E5 A5 - - - - -',.8],['dr','p . p . T . . . T . . . . .',.6]]}};
+function parse(tr){tr.sd=60/tr.bpm/2;tr.P=tr.v.map(([ins,s,vol])=>{const a=s.trim().split(/\s+/),ev=[];a.forEach((x,i)=>{if(x==='.'||x==='-'){ev.push(null);return}if(ins==='dr'){ev.push({d:x});return}let L=1;while(a[i+L]==='-')L++;ev.push({f:hz(x),L})});return{ins,ev,vol}});tr.len=Math.max(...tr.P.map(p=>p.ev.length));return tr}
+Object.values(TR).forEach(parse);Object.values(JG).forEach(parse);
+function play(tr,i,t,out,once){tr.P.forEach(p=>{if(once&&i>=p.ev.length)return;const e=p.ev[i%p.ev.length];if(!e)return;const tt=t+(Math.random()-.5)*.008,v=p.vol*(.86+Math.random()*.14);try{if(e.d)DR[e.d]&&DR[e.d](out,tt,v);else I[p.ins](out,tt,e.f,e.L*tr.sd,v)}catch(x){}})}
+function want(){try{if(SCN==='title')return 'title';if(SCN==='end')return 'ending';if(SCN==='battle')return B&&B.boss?'boss':'battle';if(SCN==='debate')return 'debate';
+ if(SCN==='cut')return {night:'night',fire:'war',sea:'port',port:'port',mount:'mtn'}[CUT]||curName;if(!MAP||!G)return curName;const m=MAP;
+ if(m.k==='world')return 'world';if(m.k==='dun')return {mtn:'mtn',volc:'volc',war:'war',fire:'war'}[m.d.th]||'mtn';if(G.loc==='oumi2')return 'night';
+ if(m.k==='room'){const ty=m.ty;if(/inn|tea|bath|house|school/.test(ty))return 'inn';if(/han|temple|dojo/.test(ty))return 'han';if(ty==='west')return 'naga'}
+ const t=m.t;if(t.id==='kyo')return 'kyo';if(t.id==='naga')return 'naga';return {castle:'castle',town:'castle',port:'port',vil:'village'}[t.L]}catch(e){return curName}}
+function tick(){if(!ctx)return;const now=ctx.currentTime,w=want();
+ if(w!==curName){curName=w;cur=null;mg.gain.cancelScheduledValues(now);mg.gain.setValueAtTime(mg.gain.value,now);mg.gain.linearRampToValueAtTime(.0001,now+.35);pend=now+.4}
+ if(!cur&&curName&&TR[curName]&&now>=pend-.05){cur=TR[curName];step=0;nextT=Math.max(now+.05,pend);mg.gain.cancelScheduledValues(now);mg.gain.setValueAtTime(.0001,nextT-.02);mg.gain.linearRampToValueAtTime(MV,nextT+.3)}
+ if(!cur)return;while(nextT<now+.15){play(cur,step%cur.len,nextT,mg);step++;nextT+=cur.sd}}
+function init(){if(BOT)return;if(ctx){if(ctx.state==='suspended')ctx.resume();return}try{ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=muted?0:.9;
+ const comp=ctx.createDynamicsCompressor();master.connect(comp);comp.connect(ctx.destination);mg=ctx.createGain();mg.gain.value=.0001;sg=ctx.createGain();sg.gain.value=.85;
+ const rv=ctx.createConvolver(),L=ctx.sampleRate*2|0,ib=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}rv.buffer=ib;
+ const wet=ctx.createGain();wet.gain.value=.28;mg.connect(master);sg.connect(master);mg.connect(rv);sg.connect(rv);rv.connect(wet);wet.connect(master);
+ nb=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;setInterval(tick,25)}catch(e){ctx=null}}
+function jingle(k){if(!ctx)return;const tr=JG[k],now=ctx.currentTime+.04,dur=tr.len*tr.sd;for(let i=0;i<tr.len;i++)play(tr,i,now+i*tr.sd,sg,1);
+ if(cur){mg.gain.cancelScheduledValues(now);mg.gain.setValueAtTime(mg.gain.value,now);mg.gain.linearRampToValueAtTime(.06,now+.08);mg.gain.setValueAtTime(.06,now+dur);mg.gain.linearRampToValueAtTime(MV,now+dur+.8)}}
+function sfx(f){if(!ctx)return;try{f(sg,ctx.currentTime+.01)}catch(e){}}
+function toggle(){muted=!muted;localStorage.setItem('bmk_mute',muted?'1':'0');if(master)master.gain.setTargetAtTime(muted?0:.9,ctx.currentTime,.05);return muted}
+['keydown','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,init,{passive:true}));
+addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){init();toggle()}});
+return{init,jingle,toggle,get muted(){return muted},
+ SE:{sel:()=>sfx((o,t)=>DR.h(o,t,.35)),
+  hit:()=>sfx((o,t)=>{nz(t,.12,ng(t,.002,.35,.1,o),'bandpass',2200,1.5).frequency.exponentialRampToValueAtTime(700,t+.1);DR.t(o,t+.02,.5)}),
+  dmg:()=>sfx((o,t)=>{DR.T(o,t,.8);nz(t,.2,ng(t,.002,.2,.18,o),'lowpass',500)}),
+  crit:()=>sfx((o,t)=>{nz(t,.15,ng(t,.001,.4,.12,o),'highpass',2500);vo('sine',2400,t,.001,.1,.5,o);vo('sine',3170,t,.001,.07,.4,o);DR.T(o,t+.03,.9)}),
+  gun:()=>sfx((o,t)=>{nz(t,.3,ng(t,.001,.7,.25,o),'lowpass',3000);DR.T(o,t,.6)}),
+  bomb:()=>sfx((o,t)=>{nz(t,1,ng(t,.005,.8,.9,o),'lowpass',350);DR.T(o,t,1);DR.T(o,t+.12,.7)}),
+  heal:()=>sfx((o,t)=>['G4','A4','D5','E5','G5'].forEach((n,i)=>I.koto(o,t+i*.06,hz(n),.3,.7))),
+  door:()=>sfx((o,t)=>{const f=nz(t,.3,ng(t,.03,.12,.25,o),'bandpass',700,3);f.frequency.exponentialRampToValueAtTime(1700,t+.25)}),
+  enc:()=>sfx((o,t)=>{const f=nz(t,.45,ng(t,.15,.25,.25,o),'bandpass',300,2);f.frequency.exponentialRampToValueAtTime(3000,t+.4);DR.T(o,t+.42,1);vo('sawtooth',hz('E3'),t+.42,.002,.15,.5,o)}),
+  coin:()=>sfx((o,t)=>{vo('sine',1800,t,.001,.12,.15,o);vo('sine',2400,t+.07,.001,.12,.3,o)}),
+  item:()=>jingle('item'),lv:()=>jingle('lv'),
+  run:()=>sfx((o,t)=>['E5','C5','A4','F4','E4'].forEach((n,i)=>I.koto(o,t+i*.05,hz(n),.2,.6))),
+  pon:()=>sfx((o,t)=>{DR.p(o,t,1);DR.p(o,t+.16,.6)}),boo:()=>sfx((o,t)=>{DR.t(o,t,.8);I.koto(o,t,hz('E2'),.5,.8)}),
+  splash:()=>sfx((o,t)=>nz(t,.6,ng(t,.02,.2,.5,o),'bandpass',1200,.8)),bell:()=>sfx((o,t)=>DR.k(o,t,1))}}})();
+const SE=MUS.SE;

@@ -1,0 +1,64 @@
+// ===== 資料 =====
+const PAL={ryoma:{h:'#2a1a10',s:'#f0c090',b:'#3a3a52',k:'#5a4a3a'},ryo:{h:'#140c0c',s:'#f6d0a8',b:'#c84a6a',k:'#c84a6a',y:'#f0d060',long:1},naka:{h:'#111',s:'#e0b080',b:'#2a4a3a',k:'#3a3a3a'},
+ sam:{h:'#111',s:'#f0c090',b:'#4a4a6a',k:'#33334a'},sam2:{h:'#222',s:'#e8b888',b:'#6a3a2a',k:'#3a2a20'},old:{h:'#ccc',s:'#e8c098',b:'#6a6a50',k:'#4a4a3a'},
+ man:{h:'#222',s:'#eec094',b:'#5a7a8a',k:'#5a7a8a',y:'#ddd'},wom:{h:'#111',s:'#f6d0a8',b:'#8a5aa0',k:'#8a5aa0',y:'#e0c060',long:1},girl:{h:'#2a1a10',s:'#f6d0a8',b:'#e07a40',k:'#e07a40',y:'#fff',long:1},
+ sold:{h:'#111',s:'#e8b888',b:'#2a2a3a',k:'#2a2a3a',a:'#3a3a2a'},sat:{h:'#111',s:'#d8a070',b:'#3a3a2a',k:'#2a2a20',a:'#222'},west:{h:'#e0c060',s:'#f8d8c0',b:'#2a2a2a',k:'#2a2a2a',w:'#fff',y:'#2a2a2a'},
+ monk:{h:'#e8c098',s:'#e8c098',b:'#8a6a2a',k:'#8a6a2a',y:'#8a2a1a'},shin:{h:'#111',s:'#e8b888',b:'#6a9ad0',k:'#2a2a2a',w:'#fff'}};
+const SPR={};function spr(k){return SPR[k]||(SPR[k]=dChar(PAL[k]))}
+const MEM={ryoma:{n:'龍馬',hp:34,mp:6,atk:9,def:4,spd:6,g:[[6,9],[1,3],[2,3],[0,1],[1,2]],wp:'木刀',ar:'著流'},
+ ryo:{n:'阿龍',hp:24,mp:12,atk:5,def:3,spd:9,g:[[4,6],[2,4],[1,2],[0,1],[2,3]],wp:'短刀',ar:'小袖'},
+ naka:{n:'中岡',hp:42,mp:4,atk:12,def:6,spd:5,g:[[7,10],[0,2],[2,4],[1,2],[1,1]],wp:'打刀',ar:'稽古胴'}};
+const need=lv=>Math.floor(4*lv**2.2);
+function lvUp(m){const g=MEM[m.id].g,d=[R(...g[0]),R(...g[1]),R(...g[2]),R(...g[3]),R(...g[4])];m.lv++;m.mhp+=d[0];m.mmp+=d[1];m.atk+=d[2];m.def+=d[3];m.spd+=d[4];m.hp+=d[0];m.mp+=d[1];return d}
+function newMem(id,lv=1){const b=MEM[id],m={id,n:b.n,lv:1,exp:0,mhp:b.hp,mmp:b.mp,atk:b.atk,def:b.def,spd:b.spd,wp:b.wp,ar:b.ar};while(m.lv<lv){m.exp=need(m.lv);lvUp(m)}m.hp=m.mhp;m.mp=m.mmp;return m}
+const EQ={'木刀':{t:'w',v:2,w:'ryoma naka'},'打刀':{t:'w',v:8,p:120,w:'ryoma naka'},'肥前忠廣':{t:'w',v:13,w:'ryoma'},'備前長船':{t:'w',v:20,p:900,w:'ryoma naka'},'胴田貫':{t:'w',v:26,p:1500,w:'naka'},'陸奧守吉行':{t:'w',v:32,p:2600,w:'ryoma'},'長曾禰虎徹':{t:'w',v:36,p:3200,w:'naka'},
+ '短刀':{t:'w',v:3,w:'ryo'},'薙刀':{t:'w',v:11,p:300,w:'ryo'},'小型洋銃':{t:'w',v:20,p:1400,w:'ryo'},
+ '著流':{t:'a',v:1,w:'ryoma'},'小袖':{t:'a',v:2,w:'ryo'},'稽古胴':{t:'a',v:4,p:60,w:'ryoma naka'},'鎖帷子':{t:'a',v:10,p:450,w:'ryoma naka'},'打掛':{t:'a',v:9,p:520,w:'ryo'},'羽織袴':{t:'a',v:13,p:900,w:'ryoma naka'},'陣羽織':{t:'a',v:17,p:1400,w:'ryoma naka'},'西洋外套':{t:'a',v:21,p:2200,w:'ryoma ryo naka'}};
+const IT={'握飯':{p:8,h:30,d:'回復HP30'},'漢方藥':{p:30,h:90,d:'回復HP90'},'仁丹':{p:25,m:15,d:'回復MP15'},'氣付藥':{p:60,rev:1,d:'救醒倒下同伴'},'煙玉':{p:12,esc:1,d:'戰鬥中逃走'}};
+const SK={'北辰一刀流':{w:'ryoma',lv:3,mp:3,t:'one',x:1.7,d:'千葉道場的劍技'},'短筒射擊':{w:'ryoma',f:'gun',mp:4,t:'one',gun:1,d:'S&W短筒，無視防禦'},'短筒連射':{w:'ryoma',f:'gun',lv:14,mp:9,t:'all',gun:1,d:'掃射全體敵人'},
+ '手當':{w:'ryo',lv:1,mp:3,t:'ally',heal:40,d:'治療一名同伴'},'月琴之音':{w:'ryo',lv:8,mp:7,t:'party',heal:30,d:'全員回復'},'起死回生':{w:'ryo',lv:12,mp:12,t:'dead',d:'救醒倒下同伴'},
+ '二刀亂舞':{w:'naka',lv:6,mp:4,t:'one',x:0.95,hits:2,d:'連砍兩刀'},'陸援隊突擊':{w:'naka',lv:13,mp:10,t:'all',x:1.2,d:'攻擊全體敵人'}};
+const FO={dog:{n:'野犬',hp:10,atk:8,def:1,spd:5,exp:2,g:3,lk:{beast:1,h:'#a07040'}},wolf:{n:'山狼',hp:18,atk:12,def:3,spd:9,exp:5,g:5,lk:{beast:1,h:'#7a7a84'}},
+ bandit:{n:'山賊',hp:26,atk:14,def:4,spd:5,exp:8,g:14,lk:{h:'#222',s:'#c89870',b:'#6a5a3a',k:'#4a3a2a'},sk:[['big',.2,'舉起大斧猛劈！']]},
+ hanri:{n:'藩吏',hp:34,atk:17,def:7,spd:6,exp:12,g:16,lk:{h:'#111',s:'#f0c090',b:'#3a4a6a',k:'#2a2a3a'}},
+ ronin:{n:'浪人',hp:46,atk:21,def:8,spd:8,exp:17,g:22,lk:{h:'#333',s:'#d8a878',b:'#4a4a44',k:'#3a3a34'},sk:[['big',.18,'拔刀斬！']]},
+ tori:{n:'捕吏',hp:52,atk:22,def:10,spd:7,exp:21,g:24,lk:{h:'#111',s:'#e8b888',b:'#2a2a2a',k:'#2a2a2a',a:'#4a3a20'},sw:0,sk:[['stun',.22,'拋出捕繩！']]},
+ joi:{n:'攘夷志士',hp:62,atk:26,def:11,spd:10,exp:28,g:30,lk:{h:'#111',s:'#d8a070',b:'#8a3a2a',k:'#3a2a20',w:'#fff'},sk:[['big',.2,'高喊「天誅」撲來！']]},
+ pirate:{n:'海賊',hp:72,atk:28,def:12,spd:9,exp:34,g:42,lk:{h:'#3a2a1a',s:'#c88a5a',b:'#3a5a7a',k:'#5a5a5a',a:'#8a1a1a'},sk:[['all',.15,'揮舞鐵鍊橫掃！']]},
+ shinsen:{n:'新選組隊士',hp:92,atk:32,def:16,spd:12,exp:50,g:46,lk:PAL.shin,sk:[['big',.22,'使出平突！']]},
+ mimawari:{n:'見廻組',hp:102,atk:34,def:18,spd:11,exp:58,g:52,lk:{h:'#111',s:'#f0c090',b:'#22222e',k:'#22222e',a:'#22222e'},sk:[['big',.2,'居合一閃！']]},
+ hohei:{n:'幕府步兵',hp:112,atk:33,def:20,spd:10,exp:64,g:56,lk:{h:'#111',s:'#e8b888',b:'#1a2a4a',k:'#1a2a4a',a:'#1a1a2a'},sw:0,gun:1,sk:[['all',.25,'一齊射擊！']]},
+ otte:{n:'土佐藩追手頭',hp:95,atk:15,def:6,spd:6,exp:40,g:60,boss:1,lk:{h:'#111',s:'#f0c090',b:'#2a3a5a',k:'#1a1a2a',a:'#2a2a2a'},sk:[['big',.25,'「脫藩者，就地正法！」']]},
+ torigashira:{n:'伏見奉行所捕方頭',hp:210,atk:24,def:10,spd:8,exp:130,g:150,boss:1,lk:{h:'#111',s:'#e8b888',b:'#4a2a1a',k:'#2a1a10',a:'#6a5020'},sw:0,sk:[['stun',.25,'十手一揮，捕繩纏身！'],['all',.15,'「團團圍住！」捕方一擁而上！']]},
+ kokura:{n:'小倉口幕府軍隊長',hp:330,atk:30,def:14,spd:9,exp:240,g:260,boss:1,lk:{h:'#111',s:'#f0c090',b:'#2a2a4a',k:'#2a2a4a',a:'#6a1a1a'},sk:[['all',.25,'「大炮，放！」砲彈落下！'],['big',.2,'揮動采配猛攻！']]},
+ hijikata:{n:'新選組副長',hp:520,atk:48,def:20,spd:16,exp:520,g:400,boss:1,lk:{h:'#0a0a0a',s:'#f0c49a',b:'#6a9ad0',k:'#1a1a1a',w:'#fff'},sk:[['big',.28,'「局中法度，不容退後！」'],['stun',.12,'鬼氣逼人，動彈不得！']]},
+ sasaki:{n:'見廻組刺客',hp:560,atk:52,def:22,spd:18,exp:0,g:0,boss:1,lk:{h:'#0a0a0a',s:'#e8c098',b:'#111118',k:'#111118',a:'#111118'},sk:[['big',.3,'「坂本先生，好久不見。」刀光一閃！'],['all',.15,'刺客們同時殺入！']]}};
+const FIMG={};function fimg(k){return FIMG[k]||(FIMG[k]=dFoe(Object.assign({sw:FO[k].sw,gun:FO[k].gun},FO[k].lk)))}
+const ENC=[['dog','dog','wolf'],['wolf','bandit','hanri','bandit'],['hanri','ronin','tori','bandit'],['ronin','tori','joi','pirate'],['joi','pirate','shinsen','ronin'],['shinsen','mimawari','pirate','joi'],['shinsen','mimawari','hohei'],['mimawari','hohei','shinsen'],['mimawari','hohei','shinsen']];
+// ===== 城鎮 =====
+const TOWNS=[
+ {id:'kochi',n:'高知',x:27,y:26,ic:'castle',roof:'#4a4a5a',inn:6,wp:['打刀','稽古胴','薙刀'],sg:['藩','酒','寺']},
+ {id:'yusu',n:'檮原',x:21,y:24,ic:'vil',roof:'#8a7040',inn:4,wp:['打刀','稽古胴'],sg:['那','茶','社']},
+ {id:'shimo',n:'下關',x:11,y:14,ic:'town',roof:'#5a3a3a',inn:14,wp:['備前長船','鎖帷子','打掛','薙刀'],sg:['奇','白','砲']},
+ {id:'naga',n:'長崎',x:4,y:24,ic:'town',roof:'#8a3a2a',inn:18,wp:['小型洋銃','西洋外套','羽織袴'],sg:['洋','社','唐']},
+ {id:'kago',n:'鹿兒島',x:9,y:32,ic:'castle',roof:'#3a3a44',inn:16,wp:['胴田貫','陣羽織','羽織袴'],sg:['藩','大','湯']},
+ {id:'osaka',n:'大坂',x:34,y:17,ic:'castle',roof:'#3a3a48',inn:12,wp:['備前長船','鎖帷子','打掛','羽織袴'],sg:['商','米','船']},
+ {id:'fushimi',n:'伏見',x:36,y:13,ic:'town',roof:'#4a3a30',inn:10,wp:['備前長船','鎖帷子','打掛'],sg:['奉','酒','薩']},
+ {id:'kyoto',n:'京都',x:37,y:10,ic:'castle',roof:'#2a2a38',inn:20,wp:['陸奧守吉行','長曾禰虎徹','陣羽織','西洋外套'],sg:['條','近','薩']},
+ {id:'edo',n:'江戶',x:55,y:11,ic:'castle',roof:'#34343e',inn:15,wp:['備前長船','鎖帷子','打掛','羽織袴','小型洋銃'],sg:['勝','千','城']}];
+const TID={};TOWNS.forEach((t,i)=>{TID[t.id]=t;t.i=i});
+const TMAP=["######################","#T..rrrrr..rrrrr...TT#","#...wwdww..wwdww....T#","#.....,......,.......#","#..,,,,,,,,,,,,,,,,..#","#..,......,.......,..#","#.rrrrr...,...rrrrr..#","#.wwdww...,...wwdww..#","#....,....,.....,....#","#T...,,,,,,,,,,,,....#","#T........,.....rrrr.#","#..rrrr...,.....wdww.#","#..wdww...,......,...#","#TT..,....,.....TT..T#","#....,,,,,,,,,,,.....#","##########,,##########"];
+const SLOT={inn:[6,3],shop:[13,3],wpn:[4,8],D:[16,8],F:[17,12],E:[4,13],p1:[10,6],p2:[8,10],p3:[14,5],p4:[19,4],p5:[12,12]};
+const SIGN=[['宿',6.5,1.5],['道',13.5,1.5],['武',4.5,6.5],[0,16.5,6.5],[2,5,11.5],[1,18,10.5]];
+// ===== 世界地圖 =====
+const MWW=60,MWH=40;let WM=[];
+function inPoly(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function line4(a,b,f){let[x,y]=a;f(x,y);while(x!==b[0]||y!==b[1]){if(Math.abs(b[0]-x)>=Math.abs(b[1]-y))x+=Math.sign(b[0]-x);else y+=Math.sign(b[1]-y);f(x,y)}}
+const LAND=[[[9,13],[12,10],[18,8],[24,7],[30,6],[36,5],[42,5],[48,6],[54,7],[58,9],[58,14],[52,16],[46,17],[42,18],[38,20],[35,21],[33,18],[30,18],[26,18],[22,18],[17,18],[12,17],[9,15]],
+ [[16,22],[20,21],[26,21],[32,21],[34,23],[32,27],[28,29],[24,27],[20,27],[17,25],[15,23]],[[8,18],[12,18],[14,21],[14,26],[13,31],[10,34],[7,33],[6,29],[3,27],[2,24],[4,21],[6,19]]];
+const ROADS=[[[27,26],[21,24]],[[21,24],[17,22]],[[17,17],[11,14]],[[17,17],[24,16],[30,16],[34,17],[36,13],[37,10],[44,10],[50,11],[55,11]],[[11,14],[11,16]],[[11,18],[8,21],[4,24]],[[8,21],[10,27],[9,32]]];
+function genWorld(){WM=[];for(let y=0;y<MWH;y++){const r=[];for(let x=0;x<MWW;x++){let t='~';if(LAND.some(p=>inPoly(p,x+.5,y+.5))){const n=(hh(x,y)+hh(x>>1,y>>1,1)+hh(x>>2,y>>2,2))/3;t=n>.6?'^':n>.5?'f':'.'}r.push(t)}WM.push(r)}
+ for(let y=20;y<=28;y++)if(WM[y][19]!=='~')WM[y][19]='^';
+ ROADS.forEach((rd,ri)=>{for(let i=0;i<rd.length-1;i++)line4(rd[i],rd[i+1],(x,y)=>{WM[y][x]=(ri===1&&x===19)?'H':'='})});
+ for(let y=18;y<=21;y++)WM[y][17]='-';WM[17][11]='-';
+ TOWNS.forEach((t,i)=>{for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=t.x+dx,y=t.y+dy;if(x!==19&&WM[y][x]==='^')WM[y][x]='.'}WM[t.y][t.x]=String.fromCharCode(65+i)})}

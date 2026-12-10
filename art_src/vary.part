@@ -1,0 +1,92 @@
+// ===== 城鎮／建築／風景多樣化（v30）=====
+// se 季節：spr 櫻 / sum 夏 / aut 楓 / win 雪 / plum 梅；tr 樹種；gt 地面色調；riv 河川；boat 河舟；tor 鳥居參道；kura 倉庫比例；west 洋館比例
+const TSTY={
+ tosa:{se:'sum',tr:['pine','cedar','pine','bamboo']},
+ yusu:{se:'sum',tr:['cedar','cedar','bamboo','pine'],gt:['#1e5a26',.22]},
+ bakan:{se:'aut',tr:['maple','pine','ginkgo','pine'],gt:['#b09040',.16]},
+ naga:{se:'sum',tr:['cedar','pine','willow'],west:.4,gt:['#2a7a3a',.12]},
+ satsu:{se:'sum',tr:['pine','cedar','bamboo'],gt:['#8a8478',.3]},
+ osaka:{se:'aut',tr:['maple','pine','willow','ginkgo'],riv:1,boat:1,kura:.3,gt:['#a89040',.14]},
+ fushimi:{se:'aut',tr:['maple','willow','pine'],riv:1,boat:1,kura:.5,gt:['#b08840',.18]},
+ kyo:{se:'aut',tr:['maple','maple','ginkgo','pine'],riv:1,gt:['#c09a3a',.2]},
+ edo:{se:'spr',tr:['sakura','sakura','pine','willow'],riv:1,boat:1},
+ kobe:{se:'spr',tr:['sakura','pine','cedar'],tor:1,west:.2},
+ fukui:{se:'win',tr:['snowpine','snowcedar','snowpine'],kura:.2},
+ tomo:{se:'sum',tr:['pine','pine','cedar'],gt:['#3a8a4a',.1]},
+ dazai:{se:'plum',tr:['plum','plum','pine','cedar'],tor:1},
+ naga2:{se:'sum',tr:['pine','cedar','bamboo'],gt:['#2a7a3a',.1]}};
+const TS=t=>TSTY[t.id]||{se:'sum',tr:['pine']};
+const VC={};
+function vmk(k,w,h,f){if(VC[k])return VC[k];const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return VC[k]=c}
+// 圖片上色（保留透明外形）
+function vtint(im,col,a,k){if(!im)return null;return vmk('ti'+k,im.width,im.height,(g,w,h)=>{g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,w,h)})}
+function vsnow(im,k){if(!im)return null;return vmk('sn'+k,im.width,im.height,(g,w,h)=>{g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(250,252,255,.92)');gr.addColorStop(.42,'rgba(240,246,255,.55)');gr.addColorStop(.6,'rgba(240,246,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)})}
+const TREEK={pine:['pine'],cedar:['pine','#14301e',.42],maple:['sakura','#d2401a',.62],ginkgo:['sakura','#e8b020',.6],plum:['sakura','#fff4f6',.5],sakura:['sakura'],willow:['willow'],bamboo:['willow','#5a9a3a',.45],snowpine:['pine',0,0,1],snowcedar:['pine','#14301e',.42,1]};
+function treeImg(kind){const d=TREEK[kind]||TREEK.pine;let im=ld('to_'+d[0]+'.png');if(!im)return null;if(d[1])im=vtint(im,d[1],d[2],kind);if(d[3])im=vsnow(im,kind);return im}
+// 城鎮高物件：依城鎮季節換樹種
+function tallFor(t,c,tx,ty){const tl=TALL[c];if(!tl)return null;const s=TS(t);let k=null;
+ if(c==='T')k=s.tr[(hh(tx,ty,41)*s.tr.length)|0];else if(c==='s')k={aut:'maple',win:'snowpine',plum:'plum',sum:'pine'}[s.se]||null;else if(c==='Y'&&s.se==='win'){const im=ld('to_willow.png');return im?[vsnow(im,'wil'),tl[1]]:null}
+ if(!k)return[tallImg(tl[0]),tl[1]];const im=treeImg(k);return im?[im,k==='bamboo'?58:tl[1]+(k==='cedar'||k==='snowcedar'?6:0)]:null}
+// 地面：城鎮色調／雪地
+function tgr(t,b,k){if(!b)return null;const s=TS(t);if(s.se==='win')return vmk('gw'+k,32,32,g=>{g.drawImage(b,0,0,32,32);g.fillStyle='rgba(244,248,255,.78)';g.fillRect(0,0,32,32);for(let i=0;i<10;i++){const h=hh(i,k.length,3);g.fillStyle='rgba(170,190,210,.35)';g.fillRect((h*31)|0,(hh(i,7,k.length)*31)|0,2,1)}});
+ if(!s.gt)return b;return vmk('gt'+t.id+k,32,32,g=>{g.drawImage(b,0,0,32,32);g.globalAlpha=s.gt[1];g.fillStyle=s.gt[0];g.fillRect(0,0,32,32)})}
+function troad(t,b,k){if(!b||TS(t).se!=='win')return b;return vmk('rw'+k,32,32,g=>{g.drawImage(b,0,0,32,32);g.fillStyle='rgba(240,245,255,.42)';g.fillRect(0,0,32,32)})}
+// ===== 建築辨識與外觀 =====
+function decorTown(t){const R=t.rows.map(r=>r.split('')),H=R.length,Wd=R[0].length,s=TS(t);let sd=t.i*131+7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ // 河川（城下最下方一列，主道搭橋）
+ const cx=Wd>>1,set=(x,y,c)=>{if(x>0&&y>0&&x<Wd-1&&y<H-1)R[y][x]=c};
+ if(s.riv){const ry=H-4;for(let x=1;x<Wd-1;x++){if(x===cx-1||x===cx){set(x,ry,'=');continue}set(x,ry,'~');if(R[ry-1][x]==='T'||R[ry-1][x]==='g')set(x,ry-1,r()<.35?'Y':'g');if(R[ry+1][x]==='T')set(x,ry+1,'g')}
+  if(s.boat)for(let i=0;i<3;i++){const x=2+((r()*(Wd-4))|0);if(Math.abs(x-cx)>2)set(x,ry,'N')}}
+ if(s.tor){const ty=H-4;if(R[ty][cx-1]!=='~'){set(cx-1,ty,'I');set(cx,ty,'I');for(const dx of[-3,2])if('gT'.includes(R[ty][cx+dx]))set(cx+dx,ty,'l')}}
+ // 外圍樹林換成季節特色：部分空地加竹林／石燈籠／地藏
+ t.rows=R.map(a=>a.join(''));
+ const B=[];t.bm={};
+ for(let y=1;y<H;y++)for(let x=1;x<Wd;x++){if(R[y][x]!=='r'||(R[y-1]||[])[x]==='r'||(R[y][x-1]==='r'&&(R[y-1]||[])[x-1]!=='r'))continue;
+  let x1=x;while(R[y][x1+1]==='r')x1++;let y1=y;while((R[y1+1]||[])[x]==='r')y1++;const wy=y1+1;
+  const di=t.doors.findIndex(d=>d[1]===wy&&d[0]>=x&&d[0]<=x1),D=di>=0?t.D[di]:null,ty=D?(D.g||D.ty):'';
+  const b={x0:x,x1,y0:y,y1:wy,ty};
+  // 屋頂顏色
+  const base=t.roof,pal=[base,shade(base,1.18),shade(base,.82),'#44444e','#3a3a44'];
+  b.roof=pal[(r()*pal.length)|0];b.wall=r()<.5?'pl':'wd';b.style='kawara';
+  if(t.vil&&(ty==='farm'||ty==='minka'||ty==='fisher'||ty==='house'||ty==='nagaya'||!ty)&&r()<.75){b.style='thatch';b.roof=r()<.5?'#a88a4c':'#94783e';b.wall='wd'}
+  if(ty==='temple'||ty==='tera'){b.roof='#4a7868';b.style='copper';b.wall='pl'}
+  if(ty==='han'||ty==='dojo'||ty==='banya'){b.roof='#2c2c36';b.wall=ty==='dojo'?'wd':'pl'}
+  if(ty==='west'||(s.west&&!t.vil&&(ty==='nagaya'||ty==='minka'||ty==='kawara')&&r()<s.west)){b.roof=r()<.5?'#9a3a28':'#6a4a3a';b.style='west';b.wall='west'}
+  else if(s.kura&&(ty==='sake'||ty==='shichi'||ty==='yaku'||ty==='nagaya'||ty==='minka')&&r()<s.kura+.25){b.wall='kura';b.roof='#2e2e36'}
+  if(ty==='tea'||ty==='soba'||ty==='bath'){b.wall='wd';b.nor=ty==='bath'?'#2a4a8a':ty==='tea'?'#c8341e':'#3a2a1a'}
+  b.win=r()<.5?'koshi':'mado';
+  B.push(b);for(let yy=y;yy<=wy;yy++)for(let xx=x;xx<=x1;xx++)t.bm[xx+','+yy]=B.length-1}
+ t.bl=B}
+TOWNS.forEach(decorTown);
+function bAt(t,x,y){const i=t.bm&&t.bm[x+','+y];return i==null?null:t.bl[i]}
+// 屋頂
+function vroof(t,x,y,top,bot){const b=bAt(t,x,y),col=b?b.roof:t.roof,st=b?b.style:'kawara',sn=TS(t).se==='win';const base=troof(col,x,y,top,bot);if(!base)return null;
+ if(st==='kawara'&&!sn)return base;const k='vr'+col+st+sn+(x&3)+(y&3)+top+bot+(b&&x===b.x0)+(b&&x===b.x1);
+ return vmk(k,32,32,g=>{g.drawImage(base,0,0,32,32);
+  if(st==='thatch'){g.fillStyle='rgba(60,40,10,.35)';for(let i=0;i<9;i++){const yy=(i*4+((x*3)&3))%32;g.fillRect(0,yy,32,1)}g.fillStyle='rgba(255,230,160,.18)';for(let i=0;i<14;i++)g.fillRect((hh(x,i,y)*32)|0,(hh(i,y,x)*32)|0,1,3);if(top){g.fillStyle='#5a4428';g.fillRect(0,0,32,5);g.fillStyle='#7a5c34';g.fillRect(0,1,32,2)}}
+  if(st==='copper'){g.fillStyle='rgba(120,190,170,.25)';for(let i=0;i<32;i+=6)g.fillRect(i,0,1,32);if(top){g.fillStyle='#c8a848';g.fillRect(0,0,32,2)}}
+  if(st==='west'){g.fillStyle='rgba(0,0,0,.18)';for(let i=2;i<32;i+=5)g.fillRect(0,i,32,1);if(top&&b&&x===((b.x0+b.x1)>>1)){g.fillStyle='#e8e0d0';g.fillRect(12,0,8,12);g.fillStyle='#8a2a1a';g.fillRect(11,0,10,3)}}
+  if(b&&top&&st==='kawara'||b&&top&&st==='copper'){if(x===b.x0||x===b.x1){g.fillStyle='#22222a';g.fillRect(x===b.x0?0:24,0,8,7)}}
+  if(sn){const gr=g.createLinearGradient(0,0,0,32);gr.addColorStop(0,'rgba(250,252,255,.95)');gr.addColorStop(bot?.7:1,'rgba(240,246,255,.8)');gr.addColorStop(1,'rgba(240,246,255,.2)');g.fillStyle=gr;g.fillRect(0,0,32,bot?26:32);if(bot){g.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<32;i+=4)g.fillRect(i,24,2,2+((hh(x,i,y)*4)|0))}}})}
+// 牆面
+function vwall(t,x,y){const base=t1('wall');if(!base)return null;const b=bAt(t,x,y);if(!b)return base;const k='vw'+b.wall+b.win+(b.nor||'')+(x-b.x0)%3+(x===b.x0)+(x===b.x1);
+ return vmk(k,32,32,g=>{g.drawImage(base,0,0,32,32);const w=b.wall,ph=(x-b.x0)%3;
+  if(w==='wd'){g.globalAlpha=.55;g.fillStyle='#3a2414';g.fillRect(0,0,32,32);g.globalAlpha=1;g.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<32;i+=4)g.fillRect(i,0,1,32)}
+  if(w==='kura'){g.fillStyle='#f4f0e6';g.fillRect(0,0,32,32);g.fillStyle='#5a5a62';g.fillRect(0,17,32,15);g.strokeStyle='#eeeae0';g.lineWidth=1.5;for(let i=-32;i<32;i+=8){g.beginPath();g.moveTo(i,17);g.lineTo(i+15,32);g.moveTo(i+15,17);g.lineTo(i,32);g.stroke()}if(ph===1){g.fillStyle='#2a2a30';g.fillRect(11,4,10,8);g.fillStyle='#8a8a90';g.fillRect(12,5,8,6)}}
+  if(w==='west'){g.fillStyle='#ece6d8';g.fillRect(0,0,32,32);g.fillStyle='rgba(120,100,80,.35)';for(let i=3;i<32;i+=4)g.fillRect(0,i,32,1);if(ph!==2){g.fillStyle='#3a6a4a';g.fillRect(6,6,5,16);g.fillRect(21,6,5,16);g.fillStyle='#2a3a4a';g.fillRect(11,6,10,16);g.fillStyle='#cfe0ea';g.fillRect(12,7,8,6);g.fillRect(12,14,8,7)}}
+  if((w==='pl'||w==='wd')&&ph===1){if(b.win==='koshi'){g.fillStyle='#4a2e18';g.fillRect(6,4,20,12);g.fillStyle='#d8c8a0';for(let i=7;i<26;i+=3)g.fillRect(i,5,1,10)}else{g.fillStyle='#3a2414';g.fillRect(9,4,14,10);g.fillStyle='#f0e4c4';g.fillRect(10,5,12,8);g.fillStyle='#3a2414';g.fillRect(15,5,1,8);g.fillRect(10,9,12,1)}}
+  if(b.nor&&ph!==1){g.fillStyle=b.nor;g.fillRect(2,2,28,11);g.fillStyle='rgba(255,255,255,.6)';g.fillRect(15,2,1,11);g.fillRect(8,2,1,11);g.fillRect(22,2,1,11)}
+  if(x===b.x0){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,2,32)}if(x===b.x1){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(30,0,2,32)}
+  if(TS(t).se==='win'){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,30,32,2)}})}
+// 大地圖樹木：依地區換色（北方雪、各處紅葉／杉林／櫻）
+// v34 天氣內外連動：大地圖每格的季節＝最近城鎮的季節（北方山區下雪），進城後與城內一致
+const WSE={};function wSea(tx,ty){const key=tx+','+ty;if(WSE[key])return WSE[key];let b=null,bd=1e9;for(const t of TOWNS){const d=(t.x-tx)**2+(t.y-ty)**2;if(d<bd){bd=d;b=t}}
+ return WSE[key]=(b&&TS(b).se==='win'&&bd<170)||ty<16?'win':b?TS(b).se:'sum'}
+function wtree(im,tx,ty){if(!im)return im;const v=hh(tx,ty,10),se=wSea(tx,ty);let k=null;if(se==='win')return vsnow(im,'wn');
+ if(se==='aut')k=v<.45?['#d84a18',.55,'wa']:v<.65?['#e8b030',.45,'wg']:null;else if(se==='spr')k=v<.5?['#ffb0cc',.55,'ws']:null;else if(se==='plum')k=v<.45?['#f6d8e2',.55,'wp']:null;else k=v<.3?['#0e2618',.5,'wc']:null;return k?vtint(im,k[0],k[1],k[2]):im}
+// ===== 室內：左右翻轉＋木色／疊蓆／牆色變化＋擺設替換 =====
+function roomVar(t,i){if(!t)return null;const h=hh(t.i,i,77),h2=hh(i,t.i,78),h3=hh(t.i+i,i,79);
+ return{mir:h<.5,ft:[null,['#2a1408',.32],['#d09858',.2],['#5a3a2a',.28]][(h2*4)|0],tt:[null,['#7a9a30',.16],['#c8a060',.14]][(h3*3)|0],wt:[null,['#e8d8b0',.35],['#c8b898',.3],['#f8f0e8',.3]][((h+h2)*2)|0],sw:h3<.5}}
+function roomRows(rows,v){if(!v)return rows;return rows.map(r=>{let a=r.split('');if(v.mir)a.reverse();if(v.sw)a=a.map(c=>({P:'h',h:'P',B:'k',k:'B'})[c]||c);return a.join('')})}
+function mirRS(rs,v){if(!v||!v.mir)return rs;const o={};for(const k in rs)o[k]=[11-rs[k][0],rs[k][1]];return o}
+function rtint(b,tn,k){if(!b||!tn)return b;return vmk('rt'+k+tn[0],32,32,g=>{g.drawImage(b,0,0,32,32);g.globalAlpha=tn[1];g.fillStyle=tn[0];g.fillRect(0,0,32,32)})}
