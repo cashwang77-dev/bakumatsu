@@ -13,7 +13,7 @@ function passGateT(){return tile('pgate',g=>{g.drawImage(mtnT(0),0,0);px(g,'#4a2
 let _hintT=0;
 function passHint(c){if(window.BOTQ||window.FLOW||G.F.path||MAP.k!=='world')return;if(c!=='1'&&c!=='^')return;const t=Date.now();if(t-_hintT<6000)return;_hintT=t;
  run(async()=>say(c==='1'?'韮之峠的山路被封住了，沒有熟悉山路的人帶路過不去。\n去檮原請那須俊平帶路吧。（出城往西北走）':'山勢險峻，無法翻越。\n聽說檮原的那須俊平熟悉山中小徑……'))}
-// 大地圖：Gemini 材質（無縫128px，每格取32px）＋物件
+// 大地圖：材質（無縫128px，每格取32px）＋物件
 ['grass','water','road','plank'].forEach(k=>ld('wt_'+k+'.png'));'tree mtn snow castle town vil volc camp pass'.split(' ').forEach(k=>ld('wo_'+k+'.png'));'castle town vil volc camp pass'.split(' ').forEach(k=>ld('wi_'+k+'.png'));
 ['goto','katsura','keiki','kishu','saigo','shungaku'].forEach(k=>ld('bust_'+k+'.png'));
 const WT={},WT2={},TR=3;function mkT(f){return mk(32*TR,32*TR,g=>{g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.scale(TR,TR);f(g)})}
@@ -24,7 +24,7 @@ function wobj(n,x,y,gate){const k='o'+n+(x&3)+','+(y&3)+(gate?'g':'');if(WT[k])r
 function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if((c==='^'||c==='f')&&ld('wo_tree.png'))return wtex('grass',x,y);if(c==='^')return wobj(y<18||hh(x,y)<.15?'snow':'mtn',x,y);if(c==='f')return wobj('tree',x,y);
  if(c==='=')return roadE(wtex('road',x,y),x,y,(a,b)=>{const q=tileAt(a,b);return q&&!'=-~'.includes(q)&&!(q>='A'&&q<='N')&&!DENT[q]},'w'+(x&3)+(y&3));if(c==='-')return wtex('plank',x,y);if(c>='A'&&c<='N')return wtex('grass',x,y);
  if(DENT[c])return c==='1'?wobj(DENT[c].ic,x,y,!G.F.path):wtex('grass',x,y);return wtex('grass',x,y)}
-// 城鎮／室內：Gemini 材質與物件
+// 城鎮／室內：材質與物件
 'pave dirt ishi paddy floor roof wall kabe tat0 tat1'.split(' ').forEach(k=>ld('tt_'+k+'.png'));
 'willow chaya stall kosatsu hinomi torii nobori boat gate fence sakura lantern well barrel pine bonsai'.split(' ').forEach(k=>ld('to_'+k+'.png'));
 function ttx(n,x,y){const k='t'+n+(x&3)+','+(y&3);if(WT[k])return WT[k];const i=ld('tt_'+n+'.png');if(!i)return null;const q=i.width/4;return WT[k]=mkT(g=>g.drawImage(i,(x&3)*q,(y&3)*q,q,q,0,0,32,32))}
@@ -68,7 +68,7 @@ function wIconDraw(ox,oy){const ps=X.imageSmoothingEnabled;X.imageSmoothingEnabl
   if(c==='f'||c==='^'){const im=ld('wo_'+(c==='f'?'tree':y_snow(tx,ty)?'snow':'mtn')+'.png');if(im){const im2=c==='f'?wtree(im,tx,ty):im,z=c==='f'?42:46,j=(hh(tx,ty,3)-.5)*6;X.drawImage(im2,tx*32-ox+16-z/2+j,ty*32-oy+33-z*126/128,z,z)}continue}
   if(c>='A'&&c<='N')n=TOWNS[c.charCodeAt(0)-65].ic;else if(DENT[c]&&c!=='1')n=DENT[c].ic;if(!n)continue;const im=wIcon(n);if(!im)continue;
   const S=n==='castle'?54:48,s=S/Math.max(im.width,im.height),w=im.width*s,h=im.height*s;X.drawImage(im,tx*32-ox+16-w/2,ty*32-oy+30-h,w,h)}X.imageSmoothingEnabled=ps}
-// 迷宮：Gemini 材質 dt_* 與物件 do_*
+// 迷宮：材質 dt_* 與物件 do_*
 'rock basalt ash grass dirt burnt spring moss trail'.split(' ').forEach(k=>ld('dt_'+k+'.png'));'chest open tent barr cannon fire exit rock bales'.split(' ').forEach(k=>ld('do_'+k+'.png'));
 function dtx(n,x,y,o=0){const k='d'+n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const i=ld('dt_'+n+'.png');if(!i)return null;const q=i.width/128;return WT[k]=mkT(g=>{const sx=((x&3)*32+o)%128;g.drawImage(i,sx*q,(y&3)*32*q,Math.min(32,128-sx)*q,32*q,0,0,Math.min(32,128-sx),32);if(sx>96)g.drawImage(i,0,(y&3)*32*q,(sx-96)*q,32*q,128-sx,0,sx-96,32)})}
 function dob(n,b,bk,fl){const k='do'+n+bk+(fl?'f':'');if(WT[k])return WT[k];const i=ld('do_'+n+'.png');if(!b||!i)return null;return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);if(fl){g.translate(32,0);g.scale(-1,1)}g.drawImage(i,0,0,32,32)})}
