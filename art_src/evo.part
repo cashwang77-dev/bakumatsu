@@ -55,7 +55,7 @@ function drawFieldFx(){if(SCN!=='field'||!MAP)return;const[ox,oy]=camO();X.save(
   X.fillStyle='rgba(255,230,140,.35)';let x=G.x,y=G.y;for(const s of PATH){x+=DX[s];y+=DY[s];X.fillRect(x*32-ox+14,y*32-oy+14,4,4)}}
  X.restore()}
 const _dm=drawMenus;drawMenus=function(){drawFieldFx();if(SCN==='battle')drawPops();_dm();
- if(TOAST&&TOAST.t-->0){X.save();X.globalAlpha=Math.min(1,TOAST.t/20);const L=TOAST.s.split('\n'),w=Math.min(500,Math.max(180,Math.max(...L.map(l=>l.length))*15+28)),h=14+L.length*20,y=420-h;box(256-w/2,y,w,h);L.forEach((l,i)=>txt(l,256,y+8+i*20,'#ffe9a8',15,'center'));X.restore()}
+ if(TOAST&&SCN==='field'&&!MENUS.length&&!MW&&TOAST.t-->0){X.save();X.globalAlpha=Math.min(1,TOAST.t/20);const L=TOAST.s.split('\n'),w=Math.min(500,Math.max(180,Math.max(...L.map(l=>l.length))*15+28)),h=14+L.length*20,y=50;box(256-w/2,y,w,h);L.forEach((l,i)=>txt(l,256,y+8+i*20,'#ffe9a8',15,'center'));X.restore()}
  if(SCN==='field'&&!MENUS.length&&!MW&&T<600&&!localStorage.getItem('bmk_tip33')){X.save();X.globalAlpha=.85;txt('點地圖可自動走過去・Shift/手把X 奔跑・R 切換自動奔跑',256,424,'#ffe9a8',13,'center');X.restore()}
  drawTrans();pollPad()};
 addEventListener('pointerdown',()=>{if(SCN==='field')localStorage.setItem('bmk_tip33',1)});
