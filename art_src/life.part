@@ -1,0 +1,86 @@
+// ===== v31 生活感：室內擺設依店種變化、對話多句輪替、各地方言風土 =====
+// --- 室內：依建築種類放家具、隔間、地板材質 ---
+const KIT={inn:'BhOPpk',item:'DbpPD',wpn:'YYDb',nagaya:'phbO',minka:'DPhkBO',farm:'bbYGpb',fisher:'bbYpbG',banya:'YYhDZ',tea:'UPhpG',soba:'GUpbh',bath:'bPhpb',
+ school:'ZkhPZ',smith:'YGbbY',kami:'BhOPp',kawara:'ZZDhp',shichi:'DDDBp',sake:'bbbbpb',yaku:'DDDpPD',tera:'hkBPh',house:'DPhkBp',han:'hkBDh',dojo:'YhYP',west:'DPhPD',temple:'hkBPh'};
+// 同種建築的替代格局（NPC 站位與 RS 相同）
+const ROOMV={house:[["xxxxxxxxxxxx","xBmmmmmmmmkx","xmmmmmmmmmmx","xmmmmKmmmmmx","xmmmmmmmmmmx","xFFFFFFFFFFx","xFFFFFFFFFFx","xPFFFFFFFFDx","xxxxxEExxxxx"],
+  ["xxxxxxxxxxxx","xDDpxmmmmBkx","xFFFxmmmmmmx","xFFFFmmmmmmx","xFbFxmmOmmmx","xFFFxmmmmmOx","xFFFFFFFFFFx","xPFFFFFFFFpx","xxxxxEExxxxx"],
+  ["xxxxxxxxxxxx","xkmmmhmmmmBx","xmmmmmmmmmmx","xmmmmmmmmmmx","xxxmmmmmmxxx","xFFFFFFFFFFx","xFFFFFFFFFFx","xPFFFFFFFFbx","xxxxxEExxxxx"]],
+ shop:[["xxxxxxxxxxxx","xDDDhDDDDpDx","xmmmmmmmmmmx","xmmmmmmmmmmx","xmmmmmmmFFFx","xCCCCFFFFFFx","xFFFFFFFFFFx","xbFFFFFFFFPx","xxxxxEExxxxx"]],
+ inn:[["xxxxxxxxxxxx","xkmmmBxmmmhx","xmmmmmxmmmmx","xmmmmmmmmmmx","xmmOmmxmOmmx","xCCCCFFFFDpx","xFFFFFFFFFFx","xPFFFFFFFFbx","xxxxxEExxxxx"]],
+ tea:[["xxxxxxxxxxxx","xGFFkFFFpPGx","xFFFFFFFFFFx","xFFUUFFUUFFx","xFFFFFFFFFFx","xUUFFFFFUUFx","xFFFFFFFFFFx","xPFFFFFFFFbx","xxxxxEExxxxx"],
+  ["xxxxxxxxxxxx","xGGFFkFFhPPx","xmmmFFFFmmmx","xmOmFFFFmOmx","xmmmFFFFmmmx","xFFFFFFFFFFx","xUUFFFFFFFFx","xPFFFFFFFFbx","xxxxxEExxxxx"]],
+ han:[["xxxxxxxxxxxx","xkkmmBBmmhhx","xmmmmmmmmmmx","xmmmmmmmmmmx","xxmmmmmmmmxx","xOmmmmmmmmOx","xFFFFFFFFFFx","xPhFFFFFFFDx","xxxxxEExxxxx"]]};
+ROOMV.temple=ROOMV.han;
+function furnish(t,i,ty){let base=ROOM[ty];const vv=ROOMV[ty];if(t&&vv){const k=(t.i*5+i*3+(t.D&&t.D[i]&&t.D[i].g||'').length)%(vv.length+1);if(k)base=vv[k-1]}if(!t||!t.D||!base)return base;const d=t.D[i],g=d.g||(i===0?'inn':i===1?'item':i===2?'wpn':ty);
+ const R=base.map(r=>r.split('')),H=R.length,rs=RS[ty]||{};let sd=t.i*977+i*131+17;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const sp=Object.entries(rs),near=(x,y)=>sp.some(([k,p])=>Math.max(Math.abs(p[0]-x),Math.abs(p[1]-y))<=(k==='K'?2:1));
+ const free=(x,y)=>!near(x,y)&&!(y>=5&&x>=3&&x<=8)&&'mF'.includes(R[y][x]);
+ const ok=()=>{const seen=new Set(['5,7']),q=[[5,7]];while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(seen.has(k)||!R[ny]||!'mFEOS'.includes(R[ny][nx]||'x'))continue;seen.add(k);q.push([nx,ny])}}
+  return sp.every(([k,p])=>{for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(Math.abs(dx)+Math.abs(dy)<=(k==='K'?2:1)&&seen.has((p[0]+dx)+','+(p[1]+dy)))return true;return false})};
+ const put=(x,y,c)=>{if(!free(x,y))return 0;const o=R[y][x];R[y][x]=c;if(!ok()){R[y][x]=o;return 0}return 1};
+ // 地板：農家/漁師為土間；一般住宅隨機榻榻米/木板
+ if(g==='farm'||g==='fisher'){for(let y=1;y<6;y++)for(let x=1;x<11;x++)if(R[y][x]==='m')R[y][x]='F'}
+ else if(ty==='house'||ty==='han'){const q=r();if(q<.25){for(let y=1;y<5;y++)for(let x=1;x<11;x++)if(R[y][x]==='F')R[y][x]='m'}else if(q<.5){for(let y=1;y<6;y++)for(let x=1;x<11;x++)if(R[y][x]==='m')R[y][x]='F'}}
+ // 中央物件：農家圍爐裏、瓦版屋桌、茶屋長椅
+ const mid={farm:'K',fisher:'K',kawara:'Z',tea:'U',soba:'U',school:'Z'}[g];if(mid)for(const[x,y]of[[5,3],[6,3],[5,2],[6,4]]){if(put(x,y,mid))break}
+ // 窄房：一側封牆
+ if(r()<.3){const cx=r()<.5?1:10;let can=true;for(let y=1;y<H-1;y++)if(near(cx,y)||R[y][cx]==='C'||R[y][cx]==='o')can=false;if(can){const bk=R.map(a=>a.slice());for(let y=1;y<H-1;y++)R[y][cx]='x';if(!ok())bk.forEach((a,y)=>R[y]=a)}}
+ // 隔間屏風：住宅類有機率多一道隔牆
+ if((g==='nagaya'||g==='minka'||ty==='han')&&r()<.5){const wx=r()<.5?4:7;for(let y=1;y<4;y++)put(wx,y,y===2?'B':'x')}
+ // 沿牆擺設
+ const kit=KIT[g]||KIT[ty]||'Ph',cand=[];for(let y=1;y<H-1;y++)for(let x=1;x<11;x++)if(free(x,y)&&(R[y-1][x]==='x'||R[y][x-1]==='x'||R[y][x+1]==='x'))cand.push([x,y]);
+ for(let j=cand.length-1;j>0;j--){const k=(r()*(j+1))|0;[cand[j],cand[k]]=[cand[k],cand[j]]}
+ let n=3+((r()*4)|0),ki=(r()*kit.length)|0;for(const[x,y]of cand){if(n<=0)break;if(put(x,y,kit[ki%kit.length])){n--;ki++}}
+ return R.map(a=>a.join(''))}
+
+// --- 各地風土話（路人、居民的第二句）---
+const LOC={
+ tosa:['「土佐的鰹魚，要用稻草火烤成『たたき』才好吃！」','「桂濱的浪可兇了。龍馬少爺小時候常一個人去看海。」','「土佐人辦宴會叫『おきゃく』，一喝就是一整天。」','「高知城的天守，從城下哪裡都看得到。」','「はりまや橋那邊，有和尚為姑娘買簪子的故事呢。」','「下士的孩子，從小就被上士欺負……總有一天會翻身的。」'],
+ yusu:['「山裡的梯田一層一層，像階梯通到天上。」','「冬天山上會下雪，往伊予的路就斷了。」','「村裡的津野山神樂，是跳給神明看的舞。」','「茅草屋頂每三十年，要全村一起換一次。」','「往伊予的山路，只有獵人跟脫藩的浪人在走。」','「山裡的猴子會偷吃柿子，可惡得很。」'],
+ bakan:['「河豚在這裡要叫『ふく』，福氣的福！」','「壇之浦的平家蟹，殼上有一張武士的臉。」','「赤間神宮祭的，是沉在海裡的安德天皇。」','「關門的潮流，一天要變四次方向。」','「白石先生家裡，常住著一大群志士。」','「奇兵隊的人說話都好大聲。」'],
+ naga:['「眼鏡橋映在河裡，就像一副眼鏡。」','「唐人屋敷的清國人，過年會放好多鞭炮。」','「丸山的花街，熱鬧到天亮。」','「荷蘭坂的石板路，下雨天很滑喔。」','「蘭方醫會用奇怪的刀，幫人開肚子治病。」','「龜山那邊住了一群浪人，說要開什麼商社。」'],
+ satsu:['「チェスト！喔，嚇到你了？這是薩摩的吆喝。」','「櫻島的灰一飄過來，衣服就白洗了。」','「薩摩的芋燒酎，喝一口就醉。」','「鄉中教育，薩摩的孩子從小就比劍。」','「示現流只有一招，一刀定生死。」','「錦江灣的對面就是櫻島。」'],
+ osaka:['「做生意要問『儲かりまっか？』──『ぼちぼちでんな』。」','「堂島的米市，一天的價錢能讓人發財，也能讓人破產。」','「八百八橋，大坂的橋全是商人自己出錢蓋的。」','「道頓堀的芝居小屋，天天客滿。」','「天下的米，全部先運到大坂。」','「適塾的緒方洪庵先生，教出來的學生個個是人才。」'],
+ fushimi:['「十石舟從伏見划到大坂，一晚就到。」','「伏見稻荷的千本鳥居，數也數不完。」','「這裡的水叫『伏水』，釀的酒特別柔。」','「河港邊的船宿，夜裡也燈火通明。」','「寺田屋的二樓，常有薩摩的武士在開會。」','「酒藏的白壁，是伏見的招牌。」'],
+ kyo:['「祇園祭的山鉾，一年比一年氣派。」','「京都人問你『要不要吃碗茶泡飯？』就是請你回去的意思。」','「三條大橋是東海道的終點。」','「清水寺的舞台，跳下去願望就會實現……千萬別試。」','「錦市場什麼京野菜都有。」','「壬生那邊有新選組的屯所，少靠近為妙。」'],
+ edo:['「火災跟吵架，是江戶的兩大名物！」','「江戶子不留隔夜錢，賺了就花！」','「日本橋是五街道的起點。」','「淺草的雷門，人擠人。」','「初鰹再貴也要吃，這才是江戶子！」','「兩國的煙火大會，整條隅田川都亮了。」'],
+ kobe:['「生田神社，是神戶這名字的由來。」','「這裡要開港了，以後外國人會越來越多吧。」','「操練所的少年們，每天都在練划船。」','「六甲山吹下來的風，冬天冷得刺骨。」','「湊川神社祭的是楠木正成公。」','「勝先生說，以後的日本要靠海軍。」'],
+ fukui:['「越前蟹要冬天吃，甜得很！」','「永平寺的和尚，連吃飯都是修行。」','「越前和紙，連幕府都在用。」','「雪下得太大的時候，得從二樓出門。」','「春嶽公辦了藩校明道館，連洋學都教。」','「三國湊的北前船，載著蝦夷的昆布。」'],
+ tomo:['「鞆之浦的鯛網，是好幾百年的傳統。」','「常夜燈一亮，船就知道港口到了。」','「仙醉島，美得像仙人喝醉了一樣。」','「等潮的船，都在這裡歇一晚。」','「保命酒是用十六種藥材泡的。」','「朝鮮通信使來的時候，也是在這裡上岸。」'],
+ dazai:['「飛梅的傳說聽過嗎？梅樹追著道真公，一夜飛到太宰府。」','「考試前來拜天神，學問會進步喔。」','「梅枝餅要趁熱吃。」','「太宰府政廳的遺址，現在只剩礎石了。」','「三條公他們五位公卿，就住在這裡。」','「九州的志士，都來這裡跟公卿們見面。」'],
+ naga2:['「肱川的鵜飼，夜裡點火抓魚。」','「從長濱搭船，可以到長州，也可以到大坂。」','「大洲的城，就蓋在肱川旁邊。」','「這裡的川霧很有名，早上整條河都是白的。」','「船宿的老闆，什麼人都見過。」','「浪人來來去去，我們也不多問。」']};
+const locL=(t,n)=>{const L=LOC[t&&t.id];return L?L[((t.i*3+n)%L.length+L.length)%L.length]:null};
+const rot=(a,k)=>{k=((k%a.length)+a.length)%a.length;return a.slice(k).concat(a.slice(0,k))};
+const LN=(arr,n,loc)=>{const t=MAP&&MAP.t,o=rot(arr,(t?t.i:0)+(MAP&&MAP.i||0)+(n||0));const l=loc?locL(t,(MAP&&MAP.i||0)+n):null;return l?[o[0],l,...o.slice(1)]:o};
+
+// --- 各章額外傳聞 ---
+const RUMX=[['「江戶的千葉道場，每天都有好幾百人在練劍。」','「聽說薩摩的島津久光公帶兵上京了。」'],['「長州在下關架了大砲，要打外國船。」','「京都天天有人被『天誅』，夜裡別出門。」'],
+ ['「將軍上洛，京都到處都是武士。」','「勝海舟要在神戶開海軍學校，聽說誰都能去。」'],['「新選組的近藤勇，劍術了得。」','「長州的兵，聽說要攻進京都。」'],
+ ['「長州藩內打起來了，俗論黨跟正義派。」','「薩摩的船，最近常在長崎出入。」'],['「長崎的外國商人什麼都賣，連軍艦都賣。」','「幕府又要征長，這回各藩都不想出兵。」'],
+ ['「寺田屋那邊，好像出了事……」','「薩摩跟長州的人，居然同桌喝酒？」'],['「土佐的後藤大人，在長崎買了好多船。」','「海援隊？聽說是浪人組的商社。」'],
+ ['「將軍慶喜公，聽說要把政權還給朝廷。」','「京都到處都在跳『ええじゃないか』。」'],['「天子要親政了，以後還有幕府嗎？」','「薩長的兵，好像都往京都集結。」'],['「江戶城，聽說要不流血地交出去了。」','「新時代啊……我們老百姓的日子，會變好嗎？」']];
+const RUMS=(c,pre)=>{const x=RUMX[Math.min(c,RUMX.length-1)];return LN([pre+RUM[c],pre+x[0],pre+x[1]],0)};
+
+// --- 一般建築：每個角色多句，各城起頭不同，居民會講在地話 ---
+Object.assign(GNPC,{
+ nagaya:(a,r)=>{a(r.a,'wom',LN(['「長屋的水井和茅廁，都是大家共用的。」','「隔壁夫婦吵架，整排長屋都聽得一清二楚。」','「味噌沒了？跟隔壁借就好啦。」'],0,1));a(r.c,'man',LN(['「房東『大家』就像親爹一樣，什麼都管。」','「我是木工，一天三百文，夠喝兩合酒。」','「房租一個月五百文，還過得去。」'],1));if(r.d)a(r.d,'girl',LN(['「阿兄，陪我玩羽子板！」','「我長大要當茶屋的看板娘！」','「娘說天黑前要回家。」'],2))},
+ minka:(a,r)=>{a(r.a,'old',LN(['「最近物價漲得好兇，都是開港害的。」','「年輕時我也去伊勢參拜過，走了一個月呢。」','「這把老骨頭，只求孫子平安長大。」'],0,1));a(r.c,'girl',LN(['「我在寺子屋學寫字喔！」','「你看，這是我摺的紙鶴！」','「大哥哥是武士嗎？刀給我摸摸！」'],1))},
+ farm:(a,r)=>{a(r.a,'man',LN(['「今年的年貢，又要繳一半的收成……」','「插秧的時候，全村的人都來幫忙。」','「天不下雨，就只能去求龍神了。」'],0,1));a(r.c,'wom',LN(['「圍爐裏的火，一年到頭都不能熄。」','「冬天閒的時候，就在家裡編草鞋。」','「新米煮的飯，配鹹菜就是一餐。」'],1))},
+ fisher:(a,r)=>{a(r.a,'man',LN(['「網元說今年的鰹魚大豐收！」','「起大風的日子，誰也不敢出海。」','「天亮前出海，中午就回來了。」'],0,1));a(r.c,'wom',LN(['「男人出海，女人補網。」','「曬魚乾要看太陽的臉色。」','「海神大人保佑，今年沒人回不來。」'],1))},
+ tea:(a,r)=>{a(r.a,'girl',()=>payHeal('茶屋娘',8,LN(['「來一碗茶、一串糰子，歇歇腳吧？」','「今天的糰子剛蒸好喔！歇一下吧？」','「旅途辛苦了，喝碗茶再走吧？」'],0)[0]),'tea');a(r.b,'man',LN(['旅人：「走東海道，就靠路邊的茶屋喘口氣。」','旅人：「下一站還有三里路，先歇歇。」','旅人：「這家的茶，比上一站的香。」'],1,1));a(r.d,'old',LN(['「茶屋娘的笑容，比糰子還甜。」','「我每天都來，坐同一個位子。」','「年輕人，走路別太急。」'],2))},
+ soba:(a,r)=>{a(r.a,'man',()=>payHeal('蕎麥屋',6,LN(['「二八蕎麥，一碗十六文！來一碗？」','「熱湯蕎麥，暖暖身子吧？」','「天婦羅蕎麥，今天有新鮮的蝦！」'],0)[0]),'soba');a(r.c,'sam',LN(['「蕎麥麵要一口氣吸，才是江戶風。」','「夜鳴蕎麥的攤子，半夜也開。」','「在下只吃得起一碗，別笑。」'],1,1))},
+ bath:(a,r)=>{a(r.K,'old',()=>payHeal('番台',12,'「湯錢，大人十二兩……開玩笑的，算你便宜。泡個澡吧？」',1),'bath');a(r.a,'man',LN(['「湯屋的二樓，可以下棋、喝茶、聊八卦。」','「泡完澡來一杯，人生最快活。」','「搓背的三助，手勁可大了。」'],0,1));a(r.c,'old',LN(['「幕府說要禁止男女混浴的『入込湯』，誰理它。」','「水太燙了！再加點冷水！」','「泡湯能治腰痛，我天天來。」'],1))},
+ school:(a,r)=>{a(r.a,'old',()=>say('師匠：「讀書寫字算盤，是做人的根本。今天的課是──」\n'+goal().t),'sch');a(r.b,'girl',LN(['寺子：「いろはにほへと……」','寺子：「師匠說字寫歪了，要重寫十遍……」','寺子：「我會背『論語』第一句了！」'],0));a(r.c,'girl',LN(['寺子：「一二三，算盤啪啪啪！」','寺子：「九九乘法，我背到七了。」','寺子：「下課要去河邊抓魚！」'],1));a(r.d,'girl',LN(['寺子：「師匠，我想去尿尿！」','寺子：「（偷偷在紙上畫烏龜）」','寺子：「我的硯台被打翻了……」'],2))},
+ kami:(a,r,c)=>{a(r.K,'man',()=>say('髮結：「剃月代、結丁髷，武士的門面就靠我。聽說了嗎？──\n'+RUMS(c,'')[(T>>4)%3]),'kami');a(r.a,'sam',LN(['客人：「髮結床的閒話，比瓦版還快。」','客人：「最近流行的髮型，叫『總髮』。」','客人：「洋人剪短頭髮，看起來真怪。」'],0,1))},
+ kawara:(a,r,c,F,K)=>{a(r.K,'man',()=>say('瓦版屋：「最新的消息！\n『'+NEWS(c,K)+'』」'),'kw');a(r.a,'wom',LN(['「瓦版是用黏土版印的，一張四文。」','「讀賣邊走邊唱，大家就圍過來了。」','「有時候瓦版說的，比真的還誇張。」'],0,1))},
+ smith:(a,r)=>{a(r.K,'old',LN(['刀鍛冶：「刀是武士之魂……可惜現在的人，只想要洋槍。」','刀鍛冶：「玉鋼要摺疊鍛打十五次，才有那層刃紋。」','刀鍛冶：「最近村裡來訂的，全是鋤頭跟鐮刀。」'],0));a(r.b,'man',LN(['徒弟：「鎚子敲三萬下，才打得出一把好刀。」','徒弟：「師父的火候，看顏色就知道。」','徒弟：「淬火那一下，整間屋子都是白煙。」'],1,1))},
+ shichi:(a,r)=>{a(r.K,'man',LN(['質屋：「當了刀的武士，越來越多了。這世道……」','質屋：「三個月不來贖，東西就流掉囉。」','質屋：「冬天大家來當夏衣，夏天來當棉被。」'],0));if(r.b)a(r.b,'sam',LN(['浪人：「這把刀……先放這裡，我一定會回來贖。」','浪人：「別看我，我只是來問問價錢。」'],1,1))},
+ sake:(a,r)=>{a(r.K,'man',LN(['酒屋：「門口掛的杉玉變成褐色，就表示新酒熟了。」','酒屋：「這桶是灘的下り酒，從大坂船運來的。」','酒屋：「量酒的升，要裝得滿滿的才夠意思。」'],0));a(r.a,'old',LN(['「一升酒，喝到天亮！」','「酒是百藥之長，醫生說的。」','「老闆，記帳記帳！」'],1,1))},
+ yaku:(a,r)=>{a(r.K,'man',LN(['藥種問屋：「越中富山的賣藥郎，先放藥，用了才收錢。」','藥種問屋：「這是朝鮮人參，一根抵一兩銀子。」','藥種問屋：「百味簞笥裡，每一格都是不同的藥。」'],0));a(r.a,'wom',LN(['「葛根湯治感冒，什麼都治。」','「孩子發燒了，有沒有退燒的藥？」','「聽說蘭方醫的藥，苦得要命。」'],1,1))},
+ tera:(a,r)=>{a(r.a,'monk',()=>heal('住持：「每家都是寺的檀家，生死都登記在宗門人別帳上。願佛祖保佑你。」'),'tera');a(r.b,'old',LN(['「盂蘭盆節，大家都會回來掃墓、跳盆踊。」','「除夕的鐘，要敲一百零八下。」','「我每天來念佛，求個往生極樂。」'],0,1));if(r.c)a(r.c,'girl',LN(['「寺裡的柿子樹，和尚說不能摘。」','「我在等娘念完經……」'],1))},
+ banya:(a,r)=>{a(r.a,'sold',LN(['自身番：「町內的火災與可疑人物，都歸我們自身番管。」','自身番：「夜裡過了四つ，木戶就關了。」','自身番：「你……沒什麼可疑的吧？」'],0));a(r.b,'man',LN(['「半鐘響三下，就是附近失火了！」','「町火消的『い組』，最會拆房子滅火。」','「巡夜的拍子木一響，就該睡了。」'],1,1))}});
+
+// 路人多加幾種
+OUT.all.push(['wom','賣花的：「花～要不要花～？插在家裡香一整天！」'],['man','金魚賣：「金魚～金魚～！」'],['old','「腰痛又犯了……年紀大囉。」'],['girl','「我在玩捉迷藏，你沒看到我喔！」'],['man','雨傘修理：「破傘、舊傘，修理喔～！」'],['wom','「今天的晚飯要煮什麼好呢……」']);
+const TI={};

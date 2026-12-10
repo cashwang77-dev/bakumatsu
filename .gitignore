@@ -1,0 +1,6 @@
+art_src/*
+!art_src/*.part
+!art_src/*.py
+art_src/__pycache__/
+promo/
+itch/

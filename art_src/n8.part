@@ -1,0 +1,54 @@
+// ===== 標題・主迴圈 =====
+async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
+ enterTown('tosa');SCN='field';await say('【操作】方向鍵／WASD：移動　Shift：奔跑\nZ・Enter：決定／調查／進門　X・Esc：取消／選單\n手機：左下十字鍵移動，右下「A 決定」「B 取消」，上方「跑」切換奔跑。');await say('房子都可以進去，衣櫃、壺、木桶裡也許藏著東西。\n先回坂本家，向乙女姊姊道別吧。\n（選單的「目標」與地圖上的▼會指引方向）')}
+async function toTitle(){SCN='title';MW=null;MENUS=[];busy=true;
+ for(;;){const has=!!localStorage.getItem(SKEY),c=await ask(['從頭開始',(has?'':'~')+'繼續冒險','結局收集','全螢幕'],{x:176,y:270,w:160});if(c===3){fullS();continue}
+  if(c===0){newGame();await opening();break}
+  if(c===1&&has){G=JSON.parse(localStorage.getItem(SKEY));const{x,y,dir}=G;goMap(G.loc,x,y,dir);SCN='field';await say(ERA()+'，'+(MAP.k==='world'?'旅途中':MAP.n)+'。冒險繼續——');break}
+  if(c===2){const got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');await say(Object.keys(ENDS).map(k=>(got[k]?'◆ '+ENDS[k].n:'◇ ？？？')).join('\n')+'\n（共 5 種結局，已收集 '+Object.keys(got).length+' 種）')}}
+ busy=false}
+function drawTitle(){
+ txt('幕末謀略錄',258,66,'#000',56,'center');txt('幕末謀略錄',256,62,'#f4e4b0',56,'center');txt('～ 龍馬奔走記 ～',256,134,'#e0c080',22,'center');txt('一八六二 ― 一八六八',256,170,'#aab',14,'center')}
+function drawEnd(){X.fillStyle='rgba(0,0,0,.55)';X.fillRect(-OX,0,W,H);txt('～ '+END.e.n+' ～',256,150,'#f4e4b0',28,'center');txt('完',256,206,'#fff',40,'center');txt('已收集結局 '+END.n+' / 5',256,290,'#ccc',16,'center');if(T%60<40)txt('按 Z 回到標題',256,330,'#aaa',14,'center')}
+function loop(){T++;fieldUpdate();npcTick();X.setTransform(SC,0,0,SC,0,0);hd(0);
+ if(SCN==='field'&&G&&MAP)drawField();else{X.fillStyle='#000';X.fillRect(0,0,W,H);
+  if(SCN==='title')bgPic(pic('title'),.25);else if(SCN==='battle'&&B)drawBattleBg();else if(SCN==='debate'&&D)bgPic(pic('room'),.35);else if(SCN==='cut'||SCN==='end')bgPic((SCN==='cut'&&CUTEV&&ld('ev_'+CUTEV+'.jpg'))||pic(CUT||(END&&END.e.p)||'title'))}
+ X.save();X.translate(OX,0);if(SCN==='title')drawTitle();else if(SCN==='battle'&&B)drawBattle();else if(SCN==='debate'&&D)drawDebate();else if(SCN==='end'&&END)drawEnd();
+ if(OVER)OVER();drawMW();drawMenus();X.restore();if(FADE>0){X.fillStyle='rgba(0,0,0,'+FADE+')';X.fillRect(0,0,W,H)}requestAnimationFrame(loop)}
+// ===== 測試 =====
+async function flowTest(route){window.DBGWIN=1;window.FLOW=1;newGame();G.P[0]=newMem('ryoma',30);const log=[];
+ const call=async(loc,k,q)=>{if(q)window.BOTQ=q.slice();if(DUN[loc]){const d=DUN[loc];goMap(loc,d.start[0],d.start[1],d.start[2])}else goMap(loc,5,7,1);const n=NPCL.find(n=>n.k===k);if(!n)throw Error('no npc '+loc+' '+k+' ch'+G.ch);await n.t(n);log.push(loc+'/'+k+':'+G.ch)};
+ const chk=(c,s)=>{if(G.ch!==c)throw Error(s+' ch'+G.ch+'≠'+c)};
+ await call('tosa:3','otome');await call('yusu:3','nasu',[0]);if(!G.F.path)throw Error('path');await call('nira','boss');chk(0,'nira');await call('naga2:3','boat');chk(1,'boat');await call('bakan:3','shira');
+ await call('edo:3','chiba');await call('edo:4','katsu');chk(2,'katsu');await call('edo:3','chiba',[0]);if(!G.F.menkyo)throw Error('menkyo');
+ await call('fukui:3','yokoi');await call('fukui:4','shungaku');await call('kobe:3','katsu');chk(3,'kobe');
+ await call('kyo:8','ougi');await call('osaka:6','oyabun');if(G.P.length!==2)throw Error('ryo');await call('fushimi:0','K');if(!G.F.tose)throw Error('tose');await call('kyo:3','komatsu');chk(4,'komatsu');
+ await call('dazai:3','naka');await call('bakan:3','takasugi');await call('bakan:4','katsura');chk(5,'katsura');
+ await call('satsu:4','okubo');await call('satsu:3','saigo');await call('naga:3','glover');await call('bakan:4','katsura');if(!G.F.kgo)throw Error('kgo');
+ await call('kokura','boss');chk(6,'kokura');await call('kiri','boss');if(!G.F.yama)throw Error('yama');
+ await call('kyo:6','komatsu6');chk(6,'alliance');await call('fushimi:0','K');chk(7,'teradaAtk');await call('naga:5','goto7');await call('tomo:3','kishu',[route==='kougi'?0:1]);chk(8,'kishu');
+ if(route==='kougi'){await call('tosa:5','goto');chk(9,'goto');await call('kyo:4','nagai');chk(10,'nagai');await call('kyo:5','oumi')}
+ else{await call('fushimi:3','satsu');await call('toba','boss');chk(9,'toba');await call('edo:4','katsu')}
+ for(const t of TOWNS){enterTown(t.id);for(let i=0;i<t.doors.length;i++){goMap(t.id+':'+i,5,7,1);drawField()}if(Object.keys(t.ps).length<8)throw Error('ps '+t.id);drawField()}goMap('world',54,52,0);drawField();
+ document.title+=' FLOW '+route+' OK ch'+G.ch+' '+log.length}
+async function balTest(){const cases=[['otte,dog',[['ryoma',5]]],['mamushi,mamushi',[['ryoma',2]]],['oyabun',[['ryoma',9]]],['torigashira,tori,tori',[['ryoma',17],['ryo',16],['naka',17]]],['chiba',[['ryoma',12]]],['kokura,hohei',[['ryoma',16],['ryo',15],['naka',16]]],['yamanushi',[['ryoma',18],['ryo',17],['naka',18]]],['hijikata,shinsen',[['ryoma',22],['ryo',21],['naka',22]]],['sasaki,shikaku',[['ryoma',24],['ryo',23],['naka',24]]],['shinsen,mimawari,hohei',[['ryoma',20],['ryo',19],['naka',20]]]],out=[];
+ for(const[fs,ps]of cases){let w=0;for(let i=0;i<20;i++){newGame();G.P=ps.map(([id,lv])=>newMem(id,lv));const L=G.P[0].lv;G.P[0].wp=L>=20?'陸奧守吉行':L>=10?'備前長船':'肥前忠廣';G.P[0].ar=L>=20?'陣羽織':L>=10?'鎖帷子':'稽古胴';G.P[0].ac=L>=10?'龍之根付':'守袋';G.F.gun=L>=16;
+  if(G.P[2]){G.P[2].wp=L>=20?'長曾禰虎徹':'胴田貫';G.P[2].ar='陣羽織';G.P[1].wp='小型洋銃';G.P[1].ar='打掛'}goMap('tosa',11,15,1);SCN='field';const r=await battle(fs.split(','),{story:'end'});if(r==='win')w++}out.push(fs+':'+w+'/20')}document.title='BAL '+out.join(' ')}
+genWorld();requestAnimationFrame(loop);
+window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
+(async()=>{const t=Q.get('t'),dm=Q.get('demo');
+ if(t==='trade'){try{await tradeTest()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
+ if(t==='flow'){try{await flowTest('kougi');const a=document.title;await flowTest('buryoku');document.title=a+' | '+document.title}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
+ if(t==='bal'){await balTest();return}
+ if(dm){newGame();G.P.push(newMem('ryo',8),newMem('naka',9));G.F.gun=1;G.P[0]=newMem('ryoma',10);G.P[0].ac='懷中時計';G.P[1].poi=1;
+  if(dm==='field'){G.ch=2;G.vis={tosa:1,osaka:1,fushimi:1,yusu:1};goMap('world',60,32,3);G.trail=[[29,16,3],[28,16,3],[27,16,3]];SCN='field'}
+  else if(dm==='town'){enterTown(Q.get('id')||'kyo');G.y=+(Q.get('y')||G.y);G.trail=[];SCN='field'}
+  else if(dm==='room'){goMap(Q.get('id')||'tosa:3',5,5,1);G.trail=[[5,6,1],[5,7,1]];SCN='field'}
+  else if(dm==='dun'){const d=DUN[Q.get('id')||'kiri'];goMap(Q.get('id')||'kiri',d.start[0],d.start[1],d.start[2]);SCN='field'}
+  else if(dm==='battle'){SCN='field';enterTown('kyo');run(()=>battle(['shinsen','ronin','tori'],{bg:'town'}))}
+  else if(dm==='debate'){SCN='field';enterTown('kyo');run(()=>debate('kishu'))}
+  else if(dm==='cut'){SCN='cut';[CUT,CUTEV]=(Q.get('p')||'room').split(':');if(CUTEV)ld('ev_'+CUTEV+'.jpg')}
+  else if(dm==='status'){enterTown('kyo');SCN='field';OVER=statusDraw}
+  return}
+ toTitle()})();
+</script></body></html>

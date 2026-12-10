@@ -444,7 +444,7 @@ const FO={dog:{n:'野犬',hp:10,atk:8,def:1,spd:5,exp:2,g:3,lk:{beast:1,h:'#a070
  mimawari:{n:'見廻組',hp:102,atk:34,def:18,spd:11,exp:58,g:52,lk:{h:'#111',s:'#f0c090',b:'#22222e',k:'#22222e',a:'#22222e'},sk:[['big',.2,'居合一閃！']]},
  hohei:{n:'幕府步兵',hp:112,atk:33,def:20,spd:10,exp:64,g:56,lk:{h:'#111',s:'#e8b888',b:'#1a2a4a',k:'#1a2a4a',a:'#1a1a2a'},sw:0,gun:1,sk:[['all',.25,'一齊射擊！']]},
  shikaku:{n:'刺客',hp:118,atk:36,def:17,spd:14,exp:66,g:40,lk:PAL.assas,sk:[['big',.22,'暗處一刀！'],['poi',.12,'淬毒的小柄飛來！']]},
- otte:{n:'土佐藩追手頭',hp:95,atk:15,def:6,spd:6,exp:40,g:60,boss:1,lk:{h:'#111',s:'#f0c090',b:'#2a3a5a',k:'#1a1a2a',a:'#2a2a2a'},sk:[['big',.25,'「脫藩者，就地正法！」']]},
+ otte:{n:'土佐藩追手頭',hp:90,atk:14,def:6,spd:6,exp:40,g:60,boss:1,lk:{h:'#111',s:'#f0c090',b:'#2a3a5a',k:'#1a1a2a',a:'#2a2a2a'},sk:[['big',.25,'「脫藩者，就地正法！」']]},
  torigashira:{n:'伏見奉行所捕方頭',hp:210,atk:24,def:10,spd:8,exp:130,g:150,boss:1,lk:{h:'#111',s:'#e8b888',b:'#4a2a1a',k:'#2a1a10',a:'#6a5020'},sw:0,sk:[['stun',.25,'十手一揮，捕繩纏身！'],['all',.15,'「團團圍住！」捕方一擁而上！']]},
  kokura:{n:'小倉口幕府軍隊長',hp:330,atk:30,def:14,spd:9,exp:240,g:260,boss:1,lk:{h:'#111',s:'#f0c090',b:'#2a2a4a',k:'#2a2a4a',a:'#6a1a1a'},sk:[['all',.25,'「大炮，放！」砲彈落下！'],['big',.2,'揮動采配猛攻！']]},
  yamanushi:{n:'霧島山之主',hp:430,atk:38,def:16,spd:10,exp:380,g:200,boss:1,lk:{beast:1,tusk:1,h:'#4a2a1a',e:'#ff4020'},sk:[['big',.3,'挾著火山灰猛撞！'],['all',.15,'地動山搖！']]},
@@ -679,7 +679,7 @@ function mapOf(loc){if(loc==='world')return{k:'world',n:'日本'};
  if(loc==='oumi2')return{k:'room',id:loc,rows:ROOM.oumi2,n:'近江屋・二樓',ty:'house'};
  const[tid,di]=loc.split(':'),t=TID[tid];if(di==null)return{k:'town',id:loc,t,rows:t.rows,n:t.n};
  const i=+di,ty=t.D[i].room,rv=roomVar(t,i);return{k:'room',id:loc,t,i,ty,rv,rows:roomRows(furnish(t,i,ty),rv),n:dname(t,i)}}
-function goMap(loc,x,y,dir=1){G.loc=loc;MAP=mapOf(loc);G.x=x;G.y=y;G.dir=dir;G.trail=[];MV=null;if(MAP.k==='town')G.vis[MAP.t.id]=1;if(MAP.k==='dun')G.vis[loc]=1;NPCL=buildNpcs(loc)}
+function goMap(loc,x,y,dir=1){if(typeof hint==='function')setTimeout(()=>hint(loc==='world'?'world':String(loc).includes(':')?'room':DUN[loc]?'dun':TID[loc]?(G.H&&G.H.trade&&G.P.length>1?'bond':'trade'):''),600);G.loc=loc;MAP=mapOf(loc);G.x=x;G.y=y;G.dir=dir;G.trail=[];MV=null;if(MAP.k==='town')G.vis[MAP.t.id]=1;if(MAP.k==='dun')G.vis[loc]=1;NPCL=buildNpcs(loc)}
 function enterTown(id){const t=TID[id];goMap(id,t.sp[0],t.sp[1],1)}
 function toWorld(){const t=MAP.t;goMap('world',t.x,t.y,0);G.cool=3}
 function refreshNpcs(){NPCL=buildNpcs(G.loc)}
@@ -704,10 +704,11 @@ function arrive(){const c=tileAt(G.x,G.y),k=MAP.k;G.steps++;
  if(k==='dun'){const d=MAP.d;if(d.ex[c]){const[l,x,y]=d.ex[c];return run(()=>fade(async()=>{goMap(l,x,y,0);G.cool=3}))}
   if(c==='o'){healAll();SE.splash();SE.heal();return run(()=>say('泡進了山中的溫泉，熱氣讓人通體舒暢。\n（全員回復）'))}
   return encounter(d.enc,d.bg,1/14)}
- if(c>='A'&&c<='N'){const t=TOWNS[c.charCodeAt(0)-65];if(!G.vis[t.id]&&goal().to!==t.id){SE.sel();const g=goal(),gt=TID[g.to];toast(t.n+'的關所：「沒有通行手形，不得入內。」'+(gt?'　目標→'+gt.n:''));return}return run(async()=>{await fade(async()=>enterTown(t.id));await STORY.enter(t.id)})}
+ if(c>='A'&&c<='N'){const t=TOWNS[c.charCodeAt(0)-65];if(!G.vis[t.id]&&goal().to!==t.id){SE.sel();const g=goal(),gt=TID[g.to];toast(t.n+'的關所：「沒有通行手形，不得入內。」'+(gt?'\n目前目標→'+gt.n+'（跟著金色箭頭走）':''));return}return run(async()=>{await fade(async()=>enterTown(t.id));await STORY.enter(t.id)})}
  if(c==='1'&&!G.F.otte)return run(()=>enterDun('nira'));
  if(c==='2'&&G.F.kgo&&!G.F.kokura)return run(()=>enterDun('kokura'));
  if(c==='3')return run(()=>enterDun('kiri'));
+if(roadEv(c))return;
  encounter(ENC[Math.min(G.ch,9)],c==='f'?'forest':G.ch>=7?'war':'plain',{'.':1/24,f:1/13,'=':1/50}[c]||0)}
 function srcIdx(x,y,cls){let n=0;for(let j=0;j<MAP.rows.length;j++)for(let i=0;i<MAP.rows[j].length;i++){if(i===x&&j===y)return n;if(cls.includes(MAP.rows[j][i]))n++}return n}
 const LOOT={'tosa:3':['漢方藥'],'tosa:4':['$20'],'yusu:4':['毒消草'],'edo:3':['仁丹'],'edo:5':['萬金丹'],'fukui:5':['$80'],'kobe:4':['焙烙玉'],'fushimi:5':['酒','酒'],'kyo:3':['萬金丹'],
@@ -1396,7 +1397,7 @@ let RUN=+(localStorage.getItem('bmk_run')||0),PATH=[],PGOAL=null,POPS=[],DUST=[]
 const isRun=()=>RUN^(held.sh?1:0);
 addEventListener('keydown',e=>{if(e.key==='Shift')held.sh=1;if((e.key==='r'||e.key==='R')&&!e.repeat){RUN^=1;localStorage.setItem('bmk_run',RUN);toast(RUN?'自動奔跑：開':'自動奔跑：關')}});
 addEventListener('keyup',e=>{if(e.key==='Shift')held.sh=0});
-let TOAST=null;function toast(s){TOAST={s,t:90}}
+let TOAST=null;function toast(s,t){TOAST={s,t:t||Math.max(150,s.length*7)}}
 // 行走：奔跑加速＋點地圖自動尋路
 const _fu=fieldUpdate;fieldUpdate=function(){
  if(MV&&SCN==='field'&&(isRun()||PATH.length>2)){MV.t+=3;if(T%3===0)DUST.push({x:G.x,y:G.y,d:MV.d,t:18})}
@@ -1448,16 +1449,31 @@ function drawFieldFx(){if(SCN!=='field'||!MAP)return;const[ox,oy]=camO();X.save(
   X.fillStyle='rgba(255,230,140,.35)';let x=G.x,y=G.y;for(const s of PATH){x+=DX[s];y+=DY[s];X.fillRect(x*32-ox+14,y*32-oy+14,4,4)}}
  X.restore()}
 const _dm=drawMenus;drawMenus=function(){drawFieldFx();if(SCN==='battle')drawPops();_dm();
- if(TOAST&&TOAST.t-->0){X.save();X.globalAlpha=Math.min(1,TOAST.t/20);box(256-90,404,180,34);txt(TOAST.s,256,413,'#ffe9a8',15,'center');X.restore()}
+ if(TOAST&&TOAST.t-->0){X.save();X.globalAlpha=Math.min(1,TOAST.t/20);const L=TOAST.s.split('\n'),w=Math.min(500,Math.max(180,Math.max(...L.map(l=>l.length))*15+28)),h=14+L.length*20,y=420-h;box(256-w/2,y,w,h);L.forEach((l,i)=>txt(l,256,y+8+i*20,'#ffe9a8',15,'center'));X.restore()}
  if(SCN==='field'&&!MENUS.length&&!MW&&T<600&&!localStorage.getItem('bmk_tip33')){X.save();X.globalAlpha=.85;txt('點地圖可自動走過去・Shift/手把X 奔跑・R 切換自動奔跑',256,424,'#ffe9a8',13,'center');X.restore()}
  drawTrans();pollPad()};
 addEventListener('pointerdown',()=>{if(SCN==='field')localStorage.setItem('bmk_tip33',1)});
 // 手機：奔跑鈕
 {const p=document.getElementById('pad');if(p){const d=document.createElement('div');d.className='ab';d.style.cssText='right:calc(var(--b)*.65);bottom:calc(var(--b)*1.55 + 40px);width:calc(var(--b)*1.1);height:calc(var(--b)*.6);border-radius:21px;font-size:17px';d.textContent='跑 RUN';const up=()=>{d.style.background=RUN?'rgba(230,170,60,.75)':''};up();
  d.addEventListener('touchstart',e=>{e.preventDefault();RUN^=1;localStorage.setItem('bmk_run',RUN);up();toast(RUN?'自動奔跑：開':'自動奔跑：關')},{passive:false});p.appendChild(d)}}
+// v35：路上小事件＋首次情境提示
+function hint(k){if(!k||!G||!G.P||window.FLOW)return;G.H=G.H||{};if(G.H[k])return;const T={
+ world:'【大地圖】畫面邊緣的金色箭頭指向下個目標\n劇情還沒到的城鎮有關所，進不去　按「跑」走得快',
+ room:'【室內】衣櫃、壺、木桶都能調查，按 A／Z',
+ dun:'【迷宮】出口標記在地圖邊緣；被打倒前記得用藥',
+ bond:'【絆】選單「絆」可和夥伴促膝長談，升級解鎖合體技',
+ trade:'【商い】港口城鎮可買賣特產，低買高賣賺旅費'}[k];if(!T)return;G.H[k]=1;toast(T,300)}
+const ROADEV=[
+ async()=>{await say('路邊有間小茶屋。\n「客官，喝杯茶歇歇腳吧。」');G.P.forEach(m=>{if(m.hp>0){m.hp=Math.min(m.mhp,m.hp+Math.ceil(m.mhp*.3));m.mp=Math.min(m.mmp,m.mp+Math.ceil(m.mmp*.3))}});SE.sel&&SE.sel();await say('一行人喝了熱茶，恢復了些體力。')},
+ async()=>{addItem('握飯');await say('同路的旅人：「看你們走得辛苦，這個握飯拿去吧。」\n得到了握飯。')},
+ async()=>{const v=5+Math.floor(Math.random()*16);G.gold+=v;await say('草叢裡有個掉落的錢袋……\n得到了 '+v+' 兩。')},
+ async()=>{const g=goal(),t=TID[g.to];if(!t)return say('飛腳從身邊跑過：「借過借過！」');const dx=t.x-G.x,dy=t.y-G.y,d=Math.hypot(dx,dy),dir=Math.abs(dx)>Math.abs(dy)*2?(dx>0?'東':'西'):Math.abs(dy)>Math.abs(dx)*2?(dy>0?'南':'北'):(dy>0?'南':'北')+(dx>0?'東':'西');
+  await say('飛腳停下來喘口氣：「去'+t.n+'？往'+dir+'走，'+(d<12?'就快到了':d<30?'還有一段路':'還遠著呢')+'。」')},
+ async()=>{await say(['行商：「聽說長崎的洋貨，在京都能賣好價錢。」','雲水僧：「天下將變，施主保重。」','馬夫：「這條街道往前有驛站，累了就歇歇。」','巡禮的老婆婆：「年輕人，走路別光看腳下，要看遠方哪。」'][Math.floor(Math.random()*4)])}];
+function roadEv(c){if(c!=='='||window.NOENC||window.FLOW||busy)return false;G.rd=(G.rd||0)+1;if(G.rd<25||Math.random()>=1/30)return false;G.rd=0;run(ROADEV[Math.floor(Math.random()*ROADEV.length)]);return true}
 // ===== 標題・主迴圈 =====
 async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
- enterTown('tosa');SCN='field';await say('【操作】方向鍵／WASD：移動\nZ・Enter：對話・調查・進門　X・Esc：選單\n手機請用畫面下方按鈕。');await say('房子都可以進去，衣櫃、壺、木桶裡也許藏著東西。\n先回坂本家，向乙女姊姊道別吧。\n（選單的「目標」與地圖上的▼會指引方向）')}
+ enterTown('tosa');SCN='field';await say('【操作】方向鍵／WASD：移動　Shift：奔跑\nZ・Enter：決定／調查／進門　X・Esc：取消／選單\n手機：左下十字鍵移動，右下「A 決定」「B 取消」，上方「跑」切換奔跑。');await say('房子都可以進去，衣櫃、壺、木桶裡也許藏著東西。\n先回坂本家，向乙女姊姊道別吧。\n（選單的「目標」與地圖上的▼會指引方向）')}
 async function toTitle(){SCN='title';MW=null;MENUS=[];busy=true;
  for(;;){const has=!!localStorage.getItem(SKEY),c=await ask(['從頭開始',(has?'':'~')+'繼續冒險','結局收集','全螢幕'],{x:176,y:270,w:160});if(c===3){fullS();continue}
   if(c===0){newGame();await opening();break}

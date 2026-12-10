@@ -1,0 +1,71 @@
+// ===== v32 大進化：龜山社中「商い」交易＋同伴「絆」 =====
+const GD={'土佐紙':{o:'tosa',b:20},'鰹節':{o:'tosa',b:32},'樟腦':{o:'yusu',b:40},'楮皮':{o:'yusu',b:14},'鹽':{o:'bakan',b:10},'河豚乾':{o:'bakan',b:38},
+ '洋書':{o:'naga',b:120},'硝石':{o:'naga',b:85},'黑糖':{o:'satsu',b:26},'薩摩燒':{o:'satsu',b:95},'米':{o:'osaka',b:16},'木棉':{o:'osaka',b:30},
+ '清酒':{o:'fushimi',b:36},'宇治茶':{o:'kyo',b:46},'京友禪':{o:'kyo',b:150},'生絲':{o:'edo',b:105},'浮世繪':{o:'edo',b:60},'菜種油':{o:'kobe',b:22},
+ '越前和紙':{o:'fukui',b:26},'越前漆器':{o:'fukui',b:115},'保命酒':{o:'tomo',b:52}};
+const GDK=Object.keys(GD),TRT=[[0,'行商人'],[300,'商人'],[1500,'豪商'],[4000,'海援隊算盤役']];
+EQ['社中算盤']={t:'c',d:3,s:3,w:ALL,x:'防+3 速+3'};EQ['海援隊旗']={t:'c',a:6,d:4,s:2,w:ALL,x:'攻+6 防+4 速+2'};
+function TRD(){return G.tr||(G.tr={c:{},p:0,r:0,s:{},pend:'',bon:'',seen:0})}
+const jun=()=>(G.steps/120)|0,cargoN=()=>Object.values(TRD().c).reduce((a,v)=>a+v[0],0),cap=()=>6+(G.F.shachu?10:0)+TRD().r*2;
+const tdist=(a,b)=>Math.hypot(TID[a].x-TID[b].x,TID[a].y-TID[b].y);
+function rumor(){const j=jun(),g=GDK[(hh(j,5,9)*GDK.length)|0];let ts=TOWNS.filter(t=>t.id!==GD[g].o);return{g,t:ts[(hh(j,7,3)*ts.length)|0].id}}
+function buyP(g){return Math.max(2,Math.round(GD[g].b*.8*(.9+.2*hh(jun(),GDK.indexOf(g),1))))}
+function sellP(g,t){const d=GD[g],gi=GDK.indexOf(g);if(d.o===t)return Math.round(d.b*.6);const ru=rumor(),n=TRD().s[jun()+t+g]||0;
+ let p=d.b*(1+tdist(d.o,t)/38)*(.85+.3*hh(jun(),gi+TOWNS.findIndex(x=>x.id===t)*13,2));if(ru.g===g&&ru.t===t)p*=1.6;if(TRD().bon===t)p*=1.25;return Math.max(1,Math.round(p*Math.max(.6,1-.03*n)))}
+function cargoAdd(g,n,cost){const c=TRD().c;c[g]=c[g]||[0,0];c[g][0]+=n;c[g][1]+=cost;if(c[g][0]<=0)delete c[g]}
+function cargoLose(g,n){const c=TRD().c[g];if(!c)return 0;n=Math.min(n,c[0]);c[1]=Math.round(c[1]*(c[0]-n)/c[0]);c[0]-=n;if(c[0]<=0)delete TRD().c[g];return n}
+async function rankUp(){const t=TRD();while(t.r<TRT.length-1&&t.p>=TRT[t.r+1][0]){t.r++;SE.lv();await say('商名遠播！\n稱號升為「'+TRT[t.r][1]+'」，行李上限+2。');
+ if(t.r===1){addItem('萬金丹',2);await say('問屋仲間送來賀禮：萬金丹×2。')}if(t.r===2){G.bag.push('社中算盤');await say('得到了「社中算盤」！（飾品：'+EQ['社中算盤'].x+'）')}
+ if(t.r===3){G.bag.push('海援隊旗');await say('得到了「海援隊旗」！（飾品：'+EQ['海援隊旗'].x+'）\n「日本を今一度せんたくいたし申候」')}}}
+async function roadEv(){const t=TRD(),k=t.pend;t.pend='';if(!k||!cargoN()||Math.random()>.5)return;const ks=Object.keys(t.c),g=rnd(ks),v=ks.reduce((a,x)=>a+t.c[x][0]*GD[x].b,0),r=Math.random();
+ if(k==='sea'){if(r<.3){const n=cargoLose(g,R(1,2));return say('【航海日誌】途中遇上大浪，\n'+g+'被打濕了'+n+'件，只好丟進海裡。')}
+  if(r<.6&&G.ch>=4){await say('【航海日誌】海賊船靠了過來！「貨留下，人可以走！」');const res=await battle(['pirate'],{bg:'night'});if(res==='win'){G.gold+=40;return say('擊退海賊，還繳獲了 40 兩。')}cargoLose(g,99);return say('……'+g+'全被搶走了。')}
+  t.bon=G.loc;return say('【航海日誌】一路順風，提早靠港。\n碼頭上的商人說：今天這裡收貨價格好一點（本地賣出+25%）。')}
+ if(r<.3){const tax=Math.max(5,Math.round(v*.06));if(G.gold>=tax){G.gold-=tax;return say('【道中記】關所的役人攔下貨車：「通行稅 '+tax+' 兩。」\n只能乖乖付了。')}cargoLose(g,1);return say('【道中記】關所收稅，錢不夠，被扣下一件'+g+'。')}
+ if(r<.55){await say('【道中記】山路上竄出一夥人：「把貨交出來！」');const e=ENC[Math.min(G.ch,ENC.length-1)],res=await battle([rnd(e),rnd(e)],{bg:'plain'});if(res==='win')return say('貨物平安無事。');const n=cargoLose(g,Math.ceil((t.c[g]?t.c[g][0]:0)/2));return say('慌亂之中，'+g+'少了'+n+'件。')}
+ if(r<.75){const n=cargoLose(g,1);return say('【道中記】半路下起大雨，'+g+'泡水壞了'+n+'件。')}
+ if(cargoN()<cap()){cargoAdd(g,1,0);return say('【道中記】幫路邊翻車的商人推車，\n對方硬塞了一件'+g+'當謝禮。')}t.bon=G.loc;return say('【道中記】路上結識了本地商人，說好要高價收貨。\n（本地賣出+25%）')}
+async function ledger(){const t=TRD(),ru=rumor(),here=G.loc,vs=TOWNS.filter(x=>G.vis[x.id]);let s='【帳簿】稱號：'+TRT[t.r][1]+'　累計獲利 '+t.p+' 兩\n今旬傳聞：'+TID[ru.t].n+'的'+ru.g+'行情大漲！\n';
+ const ks=Object.keys(t.c);if(!ks.length)s+='（目前沒有貨物）';else s+=ks.map(g=>{let b=vs.reduce((a,x)=>{const p=sellP(g,x.id);return p>a[1]?[x.id,p]:a},['',0]);return g+'×'+t.c[g][0]+' 本地'+sellP(g,here)+'／'+TID[b[0]].n+b[1]}).join('\n');
+ await say(s)}
+async function tradeMenu(){const t=TRD(),town=MAP.t;if(!t.seen){t.seen=1;await say('問屋掌櫃：「想做買賣嗎？各地特產在當地便宜，運到遠方就能賣高價。」\n「每旬（約走120步）行情會變，記得看帳簿裡的傳聞！」')}
+ await roadEv();for(;;){const loc=GDK.filter(g=>GD[g].o===town.id);
+  const c=await ask(['買進特產','賣出貨物','帳簿・行情','離開'],{title:town.n+'問屋 '+G.gold+'兩 行李'+cargoN()+'/'+cap(),cancel:1,x:236,w:262});if(c<0||c===3)return say('掌櫃：「生意興隆！」');
+  if(c===0){if(!loc.length){await say('掌櫃：「本地沒有什麼特產……要不要看看別的？」');continue}const i=await ask(loc.map(g=>g+' '+buyP(g)+'兩'),{title:'特產',cancel:1,x:236,w:262});if(i<0)continue;
+   const g=loc[i],p=buyP(g),mx=Math.min(cap()-cargoN(),(G.gold/p)|0);if(mx<=0){await say(cargoN()>=cap()?'行李已經裝滿了。':'錢不夠喔。');continue}
+   const qs=[1,3,5,mx].filter((q,j,a)=>q<=mx&&a.indexOf(q)===j),q=await ask(qs.map(q=>q+'件 '+q*p+'兩'),{title:g,cancel:1,x:300,w:198});if(q<0)continue;
+   G.gold-=qs[q]*p;cargoAdd(g,qs[q],qs[q]*p);SE.coin();await say('買進'+g+'×'+qs[q]+'。')}
+  else if(c===1){const ks=Object.keys(t.c);if(!ks.length){await say('沒有貨物可以賣。');continue}const i=await ask(ks.map(g=>g+'×'+t.c[g][0]+' '+sellP(g,town.id)+'兩'),{title:'賣出',cancel:1,x:216,w:282});if(i<0)continue;
+   const g=ks[i],have=t.c[g][0],q=await ask([1,have].filter((v,j,a)=>a.indexOf(v)===j).map(v=>v+'件'),{title:g,cancel:1,x:340,w:158});if(q<0)continue;
+   const n=q===0?1:have;let got=0;for(let j=0;j<n;j++){got+=sellP(g,town.id);t.s[jun()+town.id+g]=(t.s[jun()+town.id+g]||0)+1}
+   const cost=Math.round(t.c[g][1]*n/have);cargoLose(g,n);G.gold+=got;t.p+=got-cost;SE.coin();
+   await say('賣出'+g+'×'+n+'，得 '+got+' 兩。\n'+(got>=cost?'賺了 '+(got-cost)+' 兩！':'虧了 '+(cost-got)+' 兩……'));await rankUp()}
+  else await ledger()}}
+// --- 絆 ---
+const BTH=[0,6,16,32,55,85],BLIKE={ryo:['京友禪','黑糖','保命酒'],naka:['清酒','洋書','鰹節']};
+const BTALK={ryo:['阿龍：「你這人老是說走就走，鞋子都磨破了吧？拿來，我幫你補。」','阿龍：「我爹是醫生，他走了以後家裡過得很苦……所以我不怕吃苦。」','阿龍：「月琴？想聽的話……就彈一首。只彈一首喔。」',
+  '阿龍：「你說要讓日本變成誰都能自由來去的國家，那時候，帶我去看海外的海。」','阿龍：「聽說霧島山頂插著天之逆鉾。哪天一起去拔拔看？」','阿龍：「不管你要去哪裡，我都跟著。這句話，我只說一次。」'],
+ naka:['中岡：「坂本，又在發呆？大事未成，可沒空賞月。」','中岡：「我是庄屋的兒子，從小看著繳不出年貢的農民……這個國家得改。」','中岡：「薩摩跟長州是死對頭，但要倒幕，非讓這兩隻老虎握手不可。」',
+  '中岡：「你那套『商社』的想法，起初我覺得是歪理。現在嘛……算你有一套。」','中岡：「我寫了篇《時勢論》，你看看？……喂，別打瞌睡！」','中岡：「往後不論發生什麼，我中岡慎太郎的背後交給你了。」']};
+SK['比翼之癒']={w:'ryo',f:'bd_ryo3',mp:9,t:'party',heal:50,d:'與龍馬的絆：全員大回復'};SK['龍飛鳳舞']={w:'ryoma',f:'bd_ryo5',mp:10,t:'all',x:1.45,d:'與阿龍的合擊，攻擊全體'};
+SK['背中合擊']={w:'naka',f:'bd_naka3',mp:6,t:'one',x:2,d:'與龍馬背靠背的一擊'};SK['薩長同心斬']={w:'ryoma',f:'bd_naka5',mp:10,t:'one',x:2.6,d:'與中岡的合體奧義'};
+function BD(){return G.bd||(G.bd={ryo:0,naka:0,tk:{}})}const blv=id=>{const p=BD()[id]||0;let l=0;while(l<5&&p>=BTH[l+1])l++;return l};
+async function bondSync(m){const b=BD();b.lv=b.lv||{};const o=b.lv[m.id]||0,n=blv(m.id);if(n<=o)return;b.lv[m.id]=n;for(let l=o+1;l<=n;l++){m.atk+=2;m.def+=1;m.mhp+=6;m.hp+=6;G.F['bd_'+m.id+l]=1}SE.lv();
+ await say('與'+m.n+'的「絆」加深到 '+'♥'.repeat(n)+'！\n（'+m.n+' 攻+2 防+1 HP+6）');if(n>=3&&o<3)await say(m.n+'領悟了合力技「'+(m.id==='ryo'?'比翼之癒':'背中合擊')+'」！');if(n>=5&&o<5)await say('龍馬領悟了合體奧義「'+(m.id==='ryo'?'龍飛鳳舞':'薩長同心斬')+'」！')}
+async function bondAdd(m,v){BD()[m.id]=(BD()[m.id]||0)+v;await bondSync(m)}
+function bondWin(){if(!G||!G.P)return;const b=BD();G.P.forEach(m=>{if(m.id!=='ryoma'&&m.hp>0&&Math.random()<.5)b[m.id]=(b[m.id]||0)+1})}
+async function bondCheck(){for(const m of G.P)if(m.id!=='ryoma')await bondSync(m)}
+async function bondMenu(){const L=G.P.filter(m=>m.id!=='ryoma');if(!L.length)return say('還沒有同伴。');
+ const i=await ask(L.map(m=>m.n+' '+('♥'.repeat(blv(m.id))+'♡'.repeat(5-blv(m.id)))),{title:'絆',cancel:1,x:236,w:262});if(i<0)return;const m=L[i];
+ const c=await ask(['促膝長談','送禮物','返回'],{title:m.n,cancel:1,x:340,w:158});if(c<0||c===2)return;
+ if(c===0){const k=jun()+m.id;if(BD().tk[k]){await say(m.n+'：「今天已經聊很多了，留點話明天說吧。」');return}BD().tk[k]=1;await say(BTALK[m.id][blv(m.id)]);await bondAdd(m,2)}
+ else{const ks=Object.keys(TRD().c);if(!ks.length)return say('沒有能送的東西。（交易的貨物可以當禮物）');const j=await ask(ks,{title:'送什麼？',cancel:1,x:300,w:198});if(j<0)return;const g=ks[j];cargoLose(g,1);
+  const like=BLIKE[m.id].includes(g);await say(like?m.n+'：「這是……我最喜歡的'+g+'！謝謝你。」':m.n+'：「'+g+'？……嗯，謝了。」');await bondAdd(m,like?5:1)}}
+// 換城鎮時記錄道中事件
+{const _gm=goMap;goMap=function(l,...a){const pv=G&&G.loc;_gm(l,...a);if(G&&TID[l]&&pv&&pv!==l&&(pv==='world'||TID[pv])&&G.tr&&cargoN())G.tr.pend=pv==='world'?'land':'sea'}}
+async function tradeTest(){window.DBGWIN=1;newGame();G.P.push(newMem('ryo'),newMem('naka'));G.gold=2000;G.F.shachu=1;const L=[];
+ goMap('kyo',5,7,1);window.BOTQ=[0,1,2, 3];await tradeMenu();if(TRD().c['京友禪'][0]!==5)throw Error('buy '+JSON.stringify(TRD().c));L.push('buy5');
+ goMap('world',TID.kyo.x,TID.kyo.y,0);goMap('edo',5,7,1);if(TRD().pend!=='land')throw Error('pend');const g0=G.gold;window.BOTQ=[1,0,1, 3];await tradeMenu();if(TRD().c['京友禪'])throw Error('sell');if(G.gold<=g0)throw Error('nogain');L.push('sell+'+(G.gold-g0)+' p'+TRD().p+' r'+TRD().r);
+ window.BOTQ=[0,0,0,2,3];await tradeMenu();window.BOTQ=[0,1,0];await bondMenu();window.BOTQ=[1,1,0];await bondMenu();window.BOTQ=[0,0];await bondMenu();L.push('bd'+BD().ryo+'/'+BD().naka);
+ for(let i=0;i<40;i++)bondWin();await bondCheck();L.push('lv'+blv('ryo')+blv('naka')+' sk'+skillsOf(G.P[1]).join('/')+' | '+skillsOf(G.P[0]).join('/'));await ledger();
+ window.BOTQ=[0,0,0,3];goMap('osaka',5,7,1);await tradeMenu();document.title='TRADE OK '+L.join(' ; ')}

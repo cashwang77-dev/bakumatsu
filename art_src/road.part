@@ -1,0 +1,15 @@
+// v35：路上小事件＋首次情境提示
+function hint(k){if(!k||!G||!G.P||window.FLOW)return;G.H=G.H||{};if(G.H[k])return;const T={
+ world:'【大地圖】畫面邊緣的金色箭頭指向下個目標\n劇情還沒到的城鎮有關所，進不去　按「跑」走得快',
+ room:'【室內】衣櫃、壺、木桶都能調查，按 A／Z',
+ dun:'【迷宮】出口標記在地圖邊緣；被打倒前記得用藥',
+ bond:'【絆】選單「絆」可和夥伴促膝長談，升級解鎖合體技',
+ trade:'【商い】港口城鎮可買賣特產，低買高賣賺旅費'}[k];if(!T)return;G.H[k]=1;toast(T,300)}
+const ROADEV=[
+ async()=>{await say('路邊有間小茶屋。\n「客官，喝杯茶歇歇腳吧。」');G.P.forEach(m=>{if(m.hp>0){m.hp=Math.min(m.mhp,m.hp+Math.ceil(m.mhp*.3));m.mp=Math.min(m.mmp,m.mp+Math.ceil(m.mmp*.3))}});SE.sel&&SE.sel();await say('一行人喝了熱茶，恢復了些體力。')},
+ async()=>{addItem('握飯');await say('同路的旅人：「看你們走得辛苦，這個握飯拿去吧。」\n得到了握飯。')},
+ async()=>{const v=5+Math.floor(Math.random()*16);G.gold+=v;await say('草叢裡有個掉落的錢袋……\n得到了 '+v+' 兩。')},
+ async()=>{const g=goal(),t=TID[g.to];if(!t)return say('飛腳從身邊跑過：「借過借過！」');const dx=t.x-G.x,dy=t.y-G.y,d=Math.hypot(dx,dy),dir=Math.abs(dx)>Math.abs(dy)*2?(dx>0?'東':'西'):Math.abs(dy)>Math.abs(dx)*2?(dy>0?'南':'北'):(dy>0?'南':'北')+(dx>0?'東':'西');
+  await say('飛腳停下來喘口氣：「去'+t.n+'？往'+dir+'走，'+(d<12?'就快到了':d<30?'還有一段路':'還遠著呢')+'。」')},
+ async()=>{await say(['行商：「聽說長崎的洋貨，在京都能賣好價錢。」','雲水僧：「天下將變，施主保重。」','馬夫：「這條街道往前有驛站，累了就歇歇。」','巡禮的老婆婆：「年輕人，走路別光看腳下，要看遠方哪。」'][Math.floor(Math.random()*4)])}];
+function roadEv(c){if(c!=='='||window.NOENC||window.FLOW||busy)return false;G.rd=(G.rd||0)+1;if(G.rd<25||Math.random()>=1/30)return false;G.rd=0;run(ROADEV[Math.floor(Math.random()*ROADEV.length)]);return true}

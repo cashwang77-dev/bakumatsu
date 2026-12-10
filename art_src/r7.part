@@ -1,0 +1,87 @@
+// ===== 劇情 =====
+let CUT=null,END=null;
+async function cut(p,lines){const prev=SCN;SCN='cut';CUT=p;MW=null;for(const l of lines)await say(l);SCN=prev;CUT=null}
+function goal(){const F=G.F,c=G.ch;
+ if(c===0)return !F.otome?{t:'在高知城下向乙女姊姊道別。',to:'kochi'}:!F.path?{t:'前往檮原，請那須俊平帶路越過山嶺。',to:'yusu'}:{t:'從檮原西邊的韮之峠脫藩！\n（地圖上原本是山的地方，出現了山道）',to:'yusu'};
+ if(c===1)return{t:'前往江戶，會一會幕臣勝海舟。\n（渡過海峽後一路往東）',to:'edo'};
+ if(c===2)return !F.ryo?{t:'到伏見的寺田屋落腳，打探京都的情勢。',to:'fushimi'}:{t:'到京都的薩摩藩邸，拜訪小松帶刀。',to:'kyoto'};
+ if(c===3)return !F.naka?{t:'前往下關，與中岡慎太郎會合。',to:'shimo'}:{t:'在下關說服桂小五郎與薩摩和解。\n（先向高杉打聽桂的心思會更有把握）',to:'shimo'};
+ if(c===4)return !F.saigo?{t:'渡海到鹿兒島，說服西鄉。\n（大久保或許知道西鄉的心思）',to:'kago'}:!F.guns?{t:'到長崎找英國商人格拉巴，以薩摩名義替長州買槍。',to:'naga'}:{t:'把槍送到下關交給桂小五郎。',to:'shimo'};
+ if(c===5)return{t:'到京都薩摩藩邸，促成薩長同盟！',to:'kyoto'};
+ if(F.route==='kougi')return c===6?{t:'回高知說服後藤象二郎，讓土佐提出大政奉還。',to:'kochi'}:c===7?{t:'到京都二條城，說服將軍的心腹永井尚志。',to:'kyoto'}:{t:'大政奉還成了。到京都近江屋歇歇腳吧。',to:'kyoto'};
+ return c===6?{t:'到伏見與薩摩軍會合，迎擊舊幕府軍！',to:'fushimi'}:{t:'趕往江戶，說服勝海舟，別讓江戶陷入戰火。\n（論戰只有一次機會）',to:'edo'}}
+function N(slot,s,t){const[x,y]=SLOT[slot];return{x,y,s,t,dir:0}}
+function buildNpcs(id){const t=TID[id],F=G.F,c=G.ch,K=F.route==='kougi',L=[N('inn','man',()=>inn(t)),N('shop','wom',()=>itemShop()),N('wpn','old',()=>wpnShop(t))],add=(...a)=>L.push(N(...a));
+ if(id==='kochi'){add('p1','wom',S.otome);add('D','sam',async()=>c===6&&K?S.goto():say('門衛：「這裡是土佐藩廳。鄉士不得擅入！」'));
+  add('p2','man','「上士穿木屐，下士只能赤腳。這就是土佐。」');add('p3','girl','「坂本家的愛哭鬼龍馬，現在劍術可厲害了。」');add('p4','sam2',c>=1?'「聽說那個龍馬脫藩了！真是膽大包天。」':'「武市先生的土佐勤王黨，最近聲勢很大。」');add('p5','old','「自從黑船來了，世道全變了。」')}
+ if(id==='yusu'){add('D','old',S.nasu);add('p1','wom','「這裡是通往伊予的山中村落。」');add('p2','man','「韮之峠的山道很險，晚上還有山狼出沒。」')}
+ if(id==='edo'){add('D','sam',S.katsu);add('E','girl',async()=>{healAll();SE.heal();await say('千葉佐那：「龍馬先生，北辰一刀流可不能荒廢喔。」\n（在道場稍作休息，全員回復了）')});
+  add('p2','man','「江戶八百八町，住了一百萬人呢！」');add('p3','girl','「千葉道場的佐那小姐，劍術比男人還強。」');add('p4','sam','「井伊大老在櫻田門外被殺了……幕府的威信掃地啊。」');add('p5','wom','「品川海上的炮台，是黑船來了以後趕工築的。」')}
+ if(id==='fushimi'){L[0].t=()=>c===2&&!F.ryo?S.teradaya():inn(t);add('F','sat',async()=>c===6&&!K?S.toba():say('薩摩兵：「這裡是薩摩藩伏見藩邸。」'));
+  add('p2','man','「伏見的酒好喝，因為水好。」');add('p3','wom','「寺田屋的阿登勢老闆娘，對志士們很照顧。」');add('p4','sold','「奉行所最近在搜捕可疑浪人。」')}
+ if(id==='kyoto'){add('F','sam2',S.komatsu);add('D','sold',async()=>c===7&&K?S.nijo():say('門番：「二條城，閒雜人等不得靠近！」'));add('E','man',async()=>c===8&&K?S.oumi():say('近江屋：「小店賣醬油，二樓偶爾借給熟客住。」'));
+  add('p2','shin','「看什麼看？新選組辦事！」');add('p3','wom','「池田屋那晚，鴨川都染紅了……」');add('p4','monk','「天子腳下，人心卻最亂。」');add('p5','man',c>=6?'「ええじゃないか！ええじゃないか！大家都瘋了似地跳舞！」':'「長州被趕出京都後，到處都是薩摩和會津的兵。」')}
+ if(id==='shimo'){if(c>=3&&!F.naka)add('p1','naka',S.naka);add('D','sam2',S.takasugi);add('F','sam',S.katsura);
+  add('p2','sold','「長州向外國船開炮，結果被四國艦隊打得落花流水。」');add('p3','man','「奇兵隊不問出身，農民、商人都能拿槍。」');add('p4','wom','「關門海峽的潮流很急哦。」')}
+ if(id==='kago'){add('p1','sat',S.okubo);add('D','sat',S.saigo);add('p2','sat','「薩摩隼人，從不退縮！」');add('p3','wom','「櫻島又在冒煙了。」');add('p4','man','「薩英戰爭之後，藩裡反而跟英國親近了。」')}
+ if(id==='naga'){add('D','west',S.glover);add('E','man',F.shachu?'社中夥伴：「船隨時可以出航！要去哪裡，從選單選「海路」就行。」':'「龜山的山腰上，有間空屋子。」');
+  add('p2','girl','「長崎蛋糕，要不要嚐嚐？」');add('p3','man','「英國商人格拉巴先生，在南山手蓋了洋館。」');add('p4','monk','「出島的荷蘭人，帶來了好多新奇的書。」')}
+ if(id==='osaka'){add('p1','man','「天下的廚房大坂，米價又漲了。」');add('p2','wom','「商人只認銀子，不認主子。」');add('p3','sam',c>=4?'「將軍大人親自坐鎮大坂城，要征討長州。」':'「大坂灣也有黑船出沒。」')}
+ return L}
+const S={
+ async otome(){const F=G.F;if(F.otome)return say(G.ch>=1?'乙女：「你寄來的信，姊姊每封都讀了好幾遍。」':'乙女：「去檮原找那須俊平先生，他會帶你越過山。」');
+  await say('乙女：「龍馬，你真的要走？……姊姊知道攔不住你。」');await say('乙女：「這把肥前忠廣是家裡最好的刀，還有這些盤纏，拿去吧。」');
+  F.otome=1;G.gold+=50;G.bag.push(G.P[0].wp);G.P[0].wp='肥前忠廣';SE.lv();await say('得到了肥前忠廣（已裝備）與 50 兩！\n乙女：「去檮原找那須俊平先生，他會帶你越過山。」')},
+ async nasu(){const F=G.F;if(G.ch>0)return say('那須俊平：「聽說你在外頭闖出名堂了。好啊！」');if(F.path)return say('那須俊平：「山道就在村子西邊。保重！」');
+  await say('那須俊平：「要脫藩，就得越過西邊的韮之峠。藩裡的追手可不好惹。」',{keep:1});const c=await ask(['我要脫藩，請帶路','……讓我再想想','還是留在土佐吧'],{x:220,w:276});MW=null;
+  if(c===0){F.path=1;refreshNpcs();await say('那須俊平：「好！山中密道已經打開了，就在村子西邊。」\n（世界地圖上的山，出現了一條山道）')}
+  else if(c===2){await say('龍馬：「……我，還是留在土佐吧。」',{keep:1});const d=await ask(['就這樣吧','不，我還是要走'],{x:280,w:216});MW=null;if(d===0)return ending('tosa')}
+  else await say('那須俊平：「想清楚再來。男子漢一旦出發，就別回頭。」')},
+ async pass(){await say('「站住！坂本龍馬，脫藩可是死罪！」\n土佐藩的追手擋住了山道。');const r=await battle(['otte'],{story:1,bg:'forest'});if(r!=='win')return;
+  G.F.otte=1;G.ch=1;await cut('sea',['越過韮之峠，龍馬脫藩了。','從此他不再是土佐的鄉士，而是一介浪人。','「日本的夜明前，就快到了。」','——目標，江戶。']);save()},
+ async katsu(){const c=G.ch,F=G.F;
+  if(c===1){const r=await debate('katsu1');if(r!=='win')return say('龍馬：「……今天先撤退，下次再來。」');G.ch=2;G.gold+=200;await say('勝海舟：「京都才是天下的中心。去伏見的寺田屋落腳吧，那裡的老闆娘很照顧人。」\n（得到旅費 200 兩）');save();return}
+  if(c===7&&F.route==='buryoku'){if(F.k2)return;F.k2=1;const r=await debate('katsu2');return ending(r==='win'?'muketsu':'taika')}
+  await say('勝海舟：「龍馬，日本的海軍，就靠你們這些年輕人了。」')},
+ async teradaya(){await say('寺田屋・登勢：「哎呀，坂本先生。今晚就住下吧，不收錢。」');await fade(async()=>healAll());
+  await cut('night',['深夜，寺田屋。','「龍馬先生！快起來！」','一名女子從浴室衝上樓梯，衣衫不整，大聲示警——','「伏見奉行所的捕吏，把這裡包圍了！」']);
+  const r=await battle(['torigashira'],{story:1,bg:'night'});if(r!=='win')return;G.F.ryo=1;join('ryo');refreshNpcs();
+  await say('那名女子叫做阿龍。\n阿龍：「我也要一起走！大家的傷，我來照顧。」');SE.lv();await say('阿龍加入了隊伍！\n（阿龍會使用回復招式「手當」）');G.home='fushimi';save()},
+ async komatsu(){const c=G.ch,F=G.F;
+  if(c===2){if(!F.ryo)return say('小松帶刀：「伏見最近不太平靜，先去那裡看看吧。」');G.ch=3;await say('小松帶刀：「坂本君，薩摩想與長州和解，卻沒有人能牽線……」');await say('小松帶刀：「中岡慎太郎正在下關奔走。你去跟他會合，說服長州的桂小五郎吧。」');return}
+  if(c===5)return S.alliance();await say('小松帶刀：「坂本君，辛苦了。薩摩藩邸隨時歡迎你。」')},
+ async naka(){G.F.naka=1;join('naka');refreshNpcs();await say('中岡慎太郎：「龍馬！我也正想撮合薩長。一起幹吧！」');SE.lv();await say('中岡慎太郎加入了隊伍！')},
+ async takasugi(){const F=G.F;if(G.ch===3&&!F.i_katsura){F.i_katsura=1;await say('高杉晉作：「你要說服桂？那傢伙嘴硬，但說出口的都是真心話。」');return say('高杉晉作：「他講什麼，你就針對什麼反駁。別想太多！」\n（得到情報：桂說的話不會口是心非）')}
+  await say(G.ch>=5?'高杉晉作：「我的身體撐不了多久了……新時代，就交給你們了。」':'高杉晉作：「奇兵隊，任何人都能成為武士！」')},
+ async katsura(){const c=G.ch,F=G.F;
+  if(c===3){const r=await debate('katsura');if(r!=='win')return say('龍馬：「……桂先生的心結，沒那麼容易解開。」');G.ch=4;await say('桂小五郎：「不過，長州被禁止購買武器。沒有新式槍砲，長州撐不下去。」');return say('中岡：「去薩摩吧！只要西鄉點頭，就能用薩摩的名義買槍！」');}
+  if(c===4){if(!F.guns)return say('桂小五郎：「長州需要的是新式的槍。」');if(F.kokura)return;
+   await say('桂小五郎：「槍到了！……可是幕府軍已經攻到小倉口了！」');const r=await battle(['kokura','hohei'],{story:1,bg:'sea'});if(r!=='win')return;
+   F.kokura=1;F.gun=1;G.ch=5;await say('高杉晉作：「幹得好，坂本！這把史密斯威森短筒送你，防身用。」');SE.lv();await say('得到了 S&W 短筒！\n（龍馬可使用招式「短筒射擊」）');await say('桂小五郎：「我這就去京都。坂本君，薩摩藩邸見！」');save();return}
+  await say('桂小五郎：「坂本君，保重。」')},
+ async okubo(){const F=G.F;if(G.ch===4&&!F.i_saigo){F.i_saigo=1;return say('大久保一藏：「吉之助那人，從不說違心之論。他說什麼，就是什麼。」\n（得到情報：西鄉說的話不會口是心非）')}await say('大久保一藏：「薩摩不會永遠只當幕府的手下。」')},
+ async saigo(){const F=G.F;if(G.ch===4&&!F.saigo){const r=await debate('saigo');if(r!=='win')return say('龍馬：「……改天再來拜訪。」');F.saigo=1;return say('西鄉：「去長崎找格拉巴吧，就說是薩摩要的槍。」')}await say('西鄉吉之助：「坂本先生，日本就拜託了。」')},
+ async glover(){const F=G.F;if(G.ch===4&&F.saigo&&!F.guns){await say('格拉巴：「薩摩的名義？No problem！米涅槍七千三百挺，成交！」');F.guns=1;F.shachu=1;
+   await cut('sea',['慶應元年，長崎・龜山。','龍馬與同志們成立了日本第一家商社——「龜山社中」。','用薩摩的名義買槍，用長州的米回報薩摩。','生意，也能改變天下。']);refreshNpcs();return say('（選單開放「海路」：可搭船前往去過的城鎮）\n下一步：把槍送到下關給桂！')}
+  await say(G.ch===4?'格拉巴：「長州被幕府禁止買武器……除非，用薩摩的名義？」':'格拉巴：「Business is business！」')},
+ async alliance(){await cut('room',['慶應二年正月，京都・薩摩藩邸。','桂小五郎與西鄉吉之助相對而坐，誰也不肯先開口。','龍馬一拍榻榻米：「都什麼時候了！為了日本，還要計較面子嗎！」','……西鄉深深低下了頭。','薩長同盟，就此締結。']);
+  await say('小松帶刀：「坂本君，接下來呢？幕府還不會輕易倒下。」',{keep:1});const c=await ask(['以公議實現無血變革','以武力推翻幕府'],{x:180,w:316,title:'龍馬的決斷'});MW=null;
+  G.F.route=c===1?'buryoku':'kougi';G.ch=6;refreshNpcs();await say(c===1?'龍馬：「舊的不打倒，新的就站不起來。」\n——前往伏見，與薩摩軍會合！':'龍馬：「讓將軍自己交出政權，就不必流血。」\n——回土佐，說服後藤象二郎！');save()},
+ async goto(){const r=await debate('goto');if(r!=='win')return say('龍馬：「……後藤這關，不好過啊。」');
+  await cut('sea',['慶應三年六月，夕顏丸船上。','龍馬向後藤口述了新國家的藍圖——','一、天下政權奉還朝廷。\n二、設上下議政局，萬機決於公論……','後世稱之為「船中八策」。']);G.ch=7;refreshNpcs();save()},
+ async nijo(){const r=await debate('keiki');if(r!=='win')return say('龍馬：「……還差一步。」');
+  await cut('castle',['慶應三年十月十四日，二條城。','將軍德川慶喜，向朝廷奉還政權。','二百六十年的德川幕府，在這一天落幕。','龍馬：「將軍的決斷……我願為他獻上這條命。」']);G.ch=8;refreshNpcs();save()},
+ async oumi(){await say('近江屋：「坂本先生，二樓已經收拾好了。」');healAll();
+  await cut('night',['慶應三年十一月十五日夜，近江屋二樓。','龍馬感冒了，正和中岡慎太郎圍著火盆閒聊。','「十津川鄉士求見——」','樓梯上，傳來急促的腳步聲……']);
+  const r=await battle(['sasaki','mimawari'],{story:'end',bg:'night'});return ending(r==='win'?'kaientai':'oumiya')},
+ async toba(){await cut('fire',['慶應四年正月三日，鳥羽・伏見。','薩長軍與舊幕府軍激戰，伏見街道陷入火海。','錦之御旗揚起——','「新選組殺過來了！」']);
+  const r=await battle(['hijikata','shinsen'],{story:1,bg:'war'});if(r!=='win')return;G.ch=7;refreshNpcs();await say('舊幕府軍敗走。官軍東進，目標江戶。\n龍馬必須比大軍更早趕到江戶！');save()}};
+const STORY={async enter(id){if(id==='fushimi'&&G.ch===6&&G.F.route==='buryoku')await S.toba()},pass:()=>S.pass()};
+// ===== 結局 =====
+const ENDS={kaientai:{n:'真結局・世界的海援隊',p:'dawn',L:['刺客倒下了。龍馬與中岡，活了下來。','明治元年。新政府依「船中八策」開設議會，萬機決於公論。','西鄉、桂、後藤都進了新政府，龍馬卻婉拒了官位。','「我啊，想當世界的海援隊。」','數年後，一艘掛著海援隊旗的蒸汽船，駛向了太平洋的朝陽。']},
+ muketsu:{n:'江戶無血開城',p:'castle',L:['慶應四年三月，勝海舟與西鄉吉之助會談。','江戶城無血開城，百萬江戶百姓免於戰火。','龍馬站在品川的海邊，望著遠方的蒸汽船。','「仗打完了，真正的工作才要開始啊。」','——日本，迎來了明治。']},
+ oumiya:{n:'近江屋之變',p:'night',L:['慶應三年十一月十五日。','坂本龍馬與中岡慎太郎，在近江屋遇刺。','龍馬享年三十三歲。','大政奉還的果實，他終究沒能親眼看到……','但他畫下的藍圖，仍引領著新的日本。']},
+ taika:{n:'江戶大火',p:'fire',L:['談判破裂，官軍發動總攻。','勝海舟依計點火，江戶八百八町陷入火海。','新時代在灰燼中誕生，但代價太過沉重。','龍馬跪在焦土上：「我……還是太慢了嗎……」']},
+ tosa:{n:'桂濱之月',p:'tosa',L:['龍馬終究沒有越過山嶺。','他當了一輩子土佐鄉士，每晚到桂濱看月亮。','黑船、攘夷、倒幕……那些風雲，都與他無關了。','「如果那時候走出去，會怎樣呢？」','海浪，沒有回答。']}};
+async function ending(k){const e=ENDS[k],got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');got[k]=1;localStorage.setItem('bmk_rpg_end',JSON.stringify(got));
+ MENUS=[];await cut(e.p,e.L);SCN='end';END={e,n:Object.keys(got).length};document.title='END:'+k;if(window.FLOW)return;await waitKey();await wait(30);await waitKey();END=null;MW=null;busy=false;toTitle()}

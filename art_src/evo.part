@@ -1,0 +1,64 @@
+// ===== v33 操作與畫面大進化 =====
+let RUN=+(localStorage.getItem('bmk_run')||0),PATH=[],PGOAL=null,POPS=[],DUST=[],TRANS=null;
+const isRun=()=>RUN^(held.sh?1:0);
+addEventListener('keydown',e=>{if(e.key==='Shift')held.sh=1;if((e.key==='r'||e.key==='R')&&!e.repeat){RUN^=1;localStorage.setItem('bmk_run',RUN);toast(RUN?'自動奔跑：開':'自動奔跑：關')}});
+addEventListener('keyup',e=>{if(e.key==='Shift')held.sh=0});
+let TOAST=null;function toast(s,t){TOAST={s,t:t||Math.max(150,s.length*7)}}
+// 行走：奔跑加速＋點地圖自動尋路
+const _fu=fieldUpdate;fieldUpdate=function(){
+ if(MV&&SCN==='field'&&(isRun()||PATH.length>2)){MV.t+=3;if(T%3===0)DUST.push({x:G.x,y:G.y,d:MV.d,t:18})}
+ if(!MV&&PATH.length&&!busy&&!handler&&SCN==='field'){if(['u','d','l','r'].some(k=>held[k])){PATH=[];PGOAL=null}else{const d=PATH.shift(),bx=G.x,by=G.y;tryMove(d);if(G.x===bx&&G.y===by){PATH=[];PGOAL=null}}
+  if(!PATH.length&&PGOAL&&!MV){const g=PGOAL;PGOAL=null;if(g.face){G.dir=DK[g.face];fieldKey('a')}}}
+ _fu()};
+function camO(){const m=MAP,room=m.k==='room';let cx=G.x*32,cy=G.y*32;let ox=cx-W/2+16,oy=cy-208;const mw=m.rows&&m.rows[0]?m.rows[0].length*32:0,mh=m.rows?m.rows.length*32:0;
+ if(room){ox=(mw-W)/2;oy=(mh-448)/2}else if(m.k!=='world'){ox=mw<W?(mw-W)/2:clamp(ox,0,mw-W);oy=mh<448?(mh-448)/2:clamp(oy,0,mh-448)}return[ox,oy]}
+function avoid(x,y){const c=tileAt(x,y);if(MAP.k==='world')return c>='A'&&c<='N';if(MAP.k==='town')return c==='d'||y>=MAP.rows.length-1;return false}
+function findPath(tx,ty){const key=(x,y)=>x+','+y,prev={},q=[[G.x,G.y]];prev[key(G.x,G.y)]=null;const D=[['u',0,-1],['d',0,1],['l',-1,0],['r',1,0]];let n=0;
+ while(q.length&&n++<4000){const[x,y]=q.shift();if(x===tx&&y===ty){const p=[];let k=key(x,y);while(prev[k]){p.unshift(DK[prev[k][2]]);k=prev[k][0]}return p}
+  for(const[d,dx,dy]of D){const nx=x+dx,ny=y+dy,k=key(nx,ny);if(k in prev||Math.abs(nx-G.x)>30||Math.abs(ny-G.y)>30)continue;if(!(nx===tx&&ny===ty)&&(!walk(nx,ny)||avoid(nx,ny)))continue;if(nx===tx&&ny===ty&&!walk(nx,ny))continue;prev[k]=[key(x,y),0,d];q.push([nx,ny])}}return null}
+function tapField(lx,ly){const[ox,oy]=camO(),tx=Math.floor((lx+ox)/32),ty=Math.floor((ly+oy)/32);
+ if(tx===G.x&&ty===G.y){fieldKey('a');return}
+ const adj=Math.abs(tx-G.x)+Math.abs(ty-G.y)===1,fd=tx>G.x?'r':tx<G.x?'l':ty>G.y?'d':'u';
+ if(!walk(tx,ty)){// 對象是人/物：走到旁邊再互動
+  let best=null;for(const[dx,dy,f]of[[0,1,'u'],[0,-1,'d'],[1,0,'l'],[-1,0,'r']]){const ax=tx+dx,ay=ty+dy;if(ax===G.x&&ay===G.y){best={p:[],f};break}if(!walk(ax,ay))continue;const p=findPath(ax,ay);if(p&&(!best||p.length<best.p.length))best={p,f}}
+  if(!best){if(adj){G.dir=DK[fd];fieldKey('a')}return}PATH=best.p;PGOAL={x:tx,y:ty,face:best.f,t:0};if(!PATH.length){G.dir=DK[best.f];PGOAL=null;fieldKey('a')}return}
+ const p=findPath(tx,ty);if(p){PATH=p;PGOAL={x:tx,y:ty,t:0}}}
+const toLogic=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+function menuHit(lx,ly){const m=MENUS[MENUS.length-1];if(!m)return -1;const x=lx-OX;let y0=m.y+16+(m.title?26:0)-12;if(x<m.x||x>m.x+m.w)return -2;const k=Math.floor((ly-y0)/30);if(k<0||k>=m.vis||ly>m.y+m.h)return -2;const j=m.top+k;return j<m.items.length?j:-2}
+cv.addEventListener('pointerdown',e=>{const[lx,ly]=toLogic(e);
+ if(MENUS.length&&handler){const j=menuHit(lx,ly);e.stopImmediatePropagation();if(j>=0){const m=MENUS[MENUS.length-1];if(m.i===j)push('a');else{m.i=j;SE.sel();if(e.pointerType==='mouse')push('a')}}else if(e.pointerType==='mouse')push('b');return}
+ if(SCN==='field'&&!busy&&!handler&&G&&MAP){e.stopImmediatePropagation();tapField(lx,ly);return}
+ if(e.pointerType!=='mouse'&&handler)push('a')},true);
+cv.addEventListener('mousedown',e=>{if(SCN==='field'||MENUS.length)e.stopImmediatePropagation()},true);
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!MENUS.length)return;const[lx,ly]=toLogic(e),j=menuHit(lx,ly),m=MENUS[MENUS.length-1];if(j>=0&&m.i!==j)m.i=j;cv.style.cursor=j>=0?'pointer':''});
+cv.addEventListener('wheel',e=>{if(MENUS.length&&handler){e.preventDefault();push(e.deltaY>0?'d':'u')}},{passive:false});
+// 手把
+let GPS={};function pollPad(){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;if(!gp)return;const b=i=>gp.buttons[i]&&gp.buttons[i].pressed,ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+ const st={u:b(12)||ay<-.5,d:b(13)||ay>.5,l:b(14)||ax<-.5,r:b(15)||ax>.5,a:b(0),b:b(1)||b(9),sh:b(2)||b(7)};
+ for(const k in st){if(st[k]&&!GPS[k]){held[k]=1;if(k!=='sh')push(k);GPS[k]=T}else if(st[k]&&'udlr'.includes(k)&&handler&&T-GPS[k]>18&&T%6===0)push(k);else if(!st[k]&&GPS[k]){held[k]=0;GPS[k]=0}}}
+// 戰鬥：轉場＋傷害數字＋斬擊
+const _bt=battle;battle=async function(keys,o){if(!BOT&&!window.DBGWIN&&SCN==='field'){TRANS={t:0,n:34,k:'in'};PATH=[];PGOAL=null;await wait(34);TRANS={t:0,n:26,k:'out'}}return _bt(keys,o)};
+const _hf=hitFoe;hitFoe=async function(f,v,m){POPS.push({x:f.sx||256,y:f.sy||180,s:String(v),c:v>=40?'#ffe060':'#fff',t:0,big:v>=40});POPS.push({x:f.sx||256,y:f.sy||180,sl:1,t:0,a:Math.random()*.8-.4});return _hf(f,v,m)};
+const _hm=hitMem;hitMem=async function(m,v){const i=G.P.indexOf(m);if(m.guard)v=Math.max(1,v>>1);POPS.push({x:8+i*168+80,y:70,s:String(m.guard?v:v),c:'#ff6a5a',t:0});if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}return _hm(m,v)};
+function drawPops(){for(const p of POPS){p.t++;if(p.sl){if(p.t>14)continue;const a=1-p.t/14,L=90;X.save();X.translate(p.x,p.y);X.rotate(-.7+p.a);X.globalAlpha=a;X.strokeStyle='#fff';X.lineWidth=5*a+1;X.shadowColor='#ffd070';X.shadowBlur=14;X.beginPath();X.moveTo(-L*(1-a*.2),0);X.lineTo(L,0);X.stroke();X.restore();continue}
+  const k=p.t,y=p.y-Math.min(k,20)*1.6+(k<8?-Math.sin(k/8*Math.PI)*10:0),sz=(p.big?30:24)*(k<5?1+(5-k)*.12:1);X.save();X.globalAlpha=k>50?Math.max(0,1-(k-50)/15):1;X.font='bold '+Math.round(sz)+'px sans-serif';X.textAlign='center';X.lineWidth=5;X.strokeStyle='#201008';X.strokeText(p.s,p.x,y);X.fillStyle=p.c;X.fillText(p.s,p.x,y);X.restore()}
+ POPS=POPS.filter(p=>p.t<(p.sl?14:65))}
+function drawTrans(){if(!TRANS)return;const t=++TRANS.t/TRANS.n;X.save();X.translate(-OX,0);
+ if(TRANS.k==='in'){if(TRANS.t<6){X.fillStyle='rgba(255,255,255,'+(TRANS.t%2?.7:.2)+')';X.fillRect(0,0,W,H)}
+  const n=10,e=Math.min(1,Math.max(0,(t-.15)/.85));X.fillStyle='#05040a';for(let i=0;i<n;i++){const y=i*H/n,len=Math.min(1,Math.max(0,e*1.6-i*.06))*W;i%2?X.fillRect(W-len,y,len+1,H/n+1):X.fillRect(0,y,len,H/n+1)}
+  X.strokeStyle='rgba(255,220,140,'+(.8*(1-e))+')';X.lineWidth=3;for(let i=0;i<6;i++){X.beginPath();const a=i*1.05+t*4;X.moveTo(W/2,H/2);X.lineTo(W/2+Math.cos(a)*W*e*1.2,H/2+Math.sin(a)*W*e*1.2);X.stroke()}}
+ else{const r=Math.hypot(W,H)*t;X.fillStyle='#05040a';X.beginPath();X.rect(0,0,W,H);X.arc(W/2,H*.45,r,0,7,true);X.fill()}
+ X.restore();if(TRANS.t>=TRANS.n)TRANS=null}
+function drawFieldFx(){if(SCN!=='field'||!MAP)return;const[ox,oy]=camO();X.save();X.translate(-OX,0);
+ for(const d of DUST){d.t--;const a=d.t/18,px=d.x*32-ox+16-DX[d.d]*6,py=d.y*32-oy+28;X.fillStyle='rgba(225,210,180,'+(.45*a)+')';X.beginPath();X.arc(px+(1-a)*(d.t%2?6:-6),py-(1-a)*6,3+(1-a)*5,0,7);X.fill()}DUST=DUST.filter(d=>d.t>0);
+ if(PGOAL){PGOAL.t++;const px=PGOAL.x*32-ox+16,py=PGOAL.y*32-oy+16,r=8+(PGOAL.t%30)/30*8;X.strokeStyle='rgba(255,230,140,'+(1-(PGOAL.t%30)/30)+')';X.lineWidth=2;X.beginPath();X.ellipse(px,py+8,r,r*.5,0,0,7);X.stroke();
+  X.fillStyle='rgba(255,230,140,.35)';let x=G.x,y=G.y;for(const s of PATH){x+=DX[s];y+=DY[s];X.fillRect(x*32-ox+14,y*32-oy+14,4,4)}}
+ X.restore()}
+const _dm=drawMenus;drawMenus=function(){drawFieldFx();if(SCN==='battle')drawPops();_dm();
+ if(TOAST&&TOAST.t-->0){X.save();X.globalAlpha=Math.min(1,TOAST.t/20);const L=TOAST.s.split('\n'),w=Math.min(500,Math.max(180,Math.max(...L.map(l=>l.length))*15+28)),h=14+L.length*20,y=420-h;box(256-w/2,y,w,h);L.forEach((l,i)=>txt(l,256,y+8+i*20,'#ffe9a8',15,'center'));X.restore()}
+ if(SCN==='field'&&!MENUS.length&&!MW&&T<600&&!localStorage.getItem('bmk_tip33')){X.save();X.globalAlpha=.85;txt('點地圖可自動走過去・Shift/手把X 奔跑・R 切換自動奔跑',256,424,'#ffe9a8',13,'center');X.restore()}
+ drawTrans();pollPad()};
+addEventListener('pointerdown',()=>{if(SCN==='field')localStorage.setItem('bmk_tip33',1)});
+// 手機：奔跑鈕
+{const p=document.getElementById('pad');if(p){const d=document.createElement('div');d.className='ab';d.style.cssText='right:calc(var(--b)*.65);bottom:calc(var(--b)*1.55 + 40px);width:calc(var(--b)*1.1);height:calc(var(--b)*.6);border-radius:21px;font-size:17px';d.textContent='跑 RUN';const up=()=>{d.style.background=RUN?'rgba(230,170,60,.75)':''};up();
+ d.addEventListener('touchstart',e=>{e.preventDefault();RUN^=1;localStorage.setItem('bmk_run',RUN);up();toast(RUN?'自動奔跑：開':'自動奔跑：關')},{passive:false});p.appendChild(d)}}

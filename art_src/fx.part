@@ -1,0 +1,76 @@
+// ===== 精緻化特效 fx（v28）=====
+const FXC={};
+function fxCv(k,w,h,f){const id=k+w+'x'+h;if(FXC[id])return FXC[id];const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return FXC[id]=c}
+// 快取漸層條（h=1 橫向）
+function fxG(k,w,h,hz,vt,st){return fxCv('g'+k,w,h,(g)=>{const gr=g.createLinearGradient(0,0,hz?w:0,vt?h:0);st.forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,w,h)})}
+// 暗角
+function fxVig(a=.5){X.drawImage(fxCv('vig'+a,W,H,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,h*.32,w/2,h/2,Math.hypot(w,h)*.56);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(0,0,0,'+a+')');g.fillStyle=r;g.fillRect(0,0,w,h)}),0,0)}
+// 角色腳下影子
+function fxShadow(x,y,rx=11,ry=4,a=.32){X.fillStyle='rgba(0,0,0,'+a+')';X.beginPath();X.ellipse(x,y,rx,ry,0,0,7);X.fill()}
+// 各地圖哪些格子是「牆／建物」
+function fxSolid(k,c){if(k==='dun')return c==='%'||c==='X'||c==='w'||c==='r';if(k==='room')return c==='x'||c==='X';if(k==='town')return 'wrRkd'.includes(c);return false}
+function fxWater(k,c){return c==='~'||(k==='dun'&&c==='o')}
+// 牆緣立體感：牆面落影、懸崖側面、水岸浪花與波光
+function fxShade(m,ox,oy,tx0,ty0){const k=m.k,nx=Math.ceil(W/32)+1;if(k==='world'){fxCoast(ox,oy,tx0,ty0,nx);return}
+ for(let ty=ty0;ty<ty0+15;ty++)for(let tx=tx0;tx<tx0+nx;tx++){const c=tileAt(tx,ty),sx=tx*32-ox,sy=ty*32-oy,S=(a,b)=>fxSolid(k,tileAt(a,b));
+  if(S(tx,ty)){
+   if(k==='dun'&&!S(tx,ty+1)&&tileAt(tx,ty+1)!=='X'){// 懸崖正面
+    X.drawImage(fxG('cf',32,14,0,1,[[0,'rgba(20,14,10,.25)'],[1,'rgba(10,6,4,.75)']]),sx,sy+18);
+    X.fillStyle='rgba(255,240,210,.16)';X.fillRect(sx,sy+17,32,2)}
+   if(k==='dun'){X.fillStyle='rgba(0,0,0,.28)';if(!S(tx,ty-1))X.fillRect(sx,sy,32,2);if(!S(tx-1,ty))X.fillRect(sx,sy,2,32);if(!S(tx+1,ty))X.fillRect(sx+30,sy,2,32)}
+   continue}
+  if(c==='X')continue;
+  if(k==='dun'&&c==='z'){X.save();X.globalCompositeOperation='lighter';fxHalo(sx+16,sy+14,44+4*Math.sin(T/5+tx),'255,140,50');X.restore()}
+  // 牆下的落影（光從左上來）
+  if(S(tx,ty-1)){const d=k==='dun'?12:k==='room'?14:10,a=k==='town'?.32:.45;X.drawImage(fxG('t'+d+a,32,d,0,1,[[0,'rgba(0,0,0,'+a+')'],[1,'rgba(0,0,0,0)']]),sx,sy)}
+  if(S(tx-1,ty)){X.drawImage(fxG('l',9,32,1,0,[[0,'rgba(0,0,0,.3)'],[1,'rgba(0,0,0,0)']]),sx,sy)}
+  if(k!=='town'&&S(tx+1,ty)){X.drawImage(fxG('r',6,32,1,0,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.18)']]),sx+26,sy)}
+  if(fxWater(k,c)){const U=(a,b)=>!fxWater(k,tileAt(a,b));if(U(tx,ty-1)){X.drawImage(fxG('w',32,12,0,1,[[0,'rgba(10,30,40,.45)'],[1,'rgba(10,30,40,0)']]),sx,sy)}X.strokeStyle='rgba(255,255,255,.22)';X.lineWidth=1;for(let r=0;r<2;r++){const yy=sy+9+r*13+Math.sin(T/22+tx+r)*2,xx=sx+((T*.25+tx*11+r*16)%32);X.beginPath();X.moveTo(xx-6,yy);X.quadraticCurveTo(xx,yy-2,xx+6,yy);X.stroke()}fxEdge(tx,ty,sx,sy,(a,b)=>!fxWater(k,tileAt(a,b))&&tileAt(a,b)!=='X');fxGlint(tx,ty,sx,sy);if(c==='o'){X.fillStyle='rgba(70,66,60,.9)';if(U(tx,ty-1))X.fillRect(sx,sy,32,3);if(U(tx,ty+1))X.fillRect(sx,sy+29,32,3);if(U(tx-1,ty))X.fillRect(sx,sy,3,32);if(U(tx+1,ty))X.fillRect(sx+29,sy,3,32);
+   for(let i=0;i<2;i++){const p=((T*.012+hh(tx,ty,30+i))%1),y=sy+20-p*44,x=sx+10+i*12+Math.sin(T/30+i+tx)*5,r=8+p*12,g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,255,255,'+(.32*Math.sin(p*Math.PI))+')');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2)}}}}}
+function fxEdge(tx,ty,sx,sy,L){const a=.42+.18*Math.sin(T/18+tx*.9+ty*1.3),w=6;
+ const E=(x,y,ww,hh,x2,y2)=>{const g=X.createLinearGradient(x,y,x2,y2);g.addColorStop(0,'rgba(240,248,255,'+a+')');g.addColorStop(.45,'rgba(220,240,255,'+(a*.35)+')');g.addColorStop(1,'rgba(220,240,255,0)');X.fillStyle=g;X.fillRect(Math.min(x,x2),Math.min(y,y2),ww,hh)};
+ if(L(tx,ty-1))E(sx,sy,32,w,sx,sy+w);if(L(tx,ty+1))E(sx,sy+32,32,w,sx,sy+32-w);if(L(tx-1,ty))E(sx,sy,w,32,sx+w,sy);if(L(tx+1,ty))E(sx+32,sy,w,32,sx+32-w,sy)}
+function fxGlint(tx,ty,sx,sy){const h=hh(tx,ty,5);if(h>.35)return;const p=(T*.03+h*40)%4;if(p>1)return;const s=Math.sin(p*Math.PI),x=sx+6+hh(tx,ty,6)*20,y=sy+6+hh(tx,ty,8)*20;
+ X.fillStyle='rgba(255,255,255,'+(.75*s)+')';X.fillRect(x-3*s,y,6*s+1,1);X.fillRect(x,y-2*s,1,4*s+1)}
+// 大地圖：柔和海岸浪花＋波光＋雲影
+function fxCoast(ox,oy,tx0,ty0,nx){const L=(a,b)=>tileAt(a,b)!=='~';
+ for(let ty=ty0;ty<ty0+15;ty++)for(let tx=tx0;tx<tx0+nx;tx++){if(tileAt(tx,ty)!=='~')continue;const sx=tx*32-ox,sy=ty*32-oy;fxEdge(tx,ty,sx,sy,L);fxGlint(tx,ty,sx,sy)}}
+function fxClouds(ox,oy){X.save();for(let i=0;i<5;i++){const sp=.12+hh(i,1,3)*.1,px=((hh(i,2,3)*2400+T*sp-ox*1)%(W+520)+W+520)%(W+520)-260,py=((hh(i,4,3)*1800+T*sp*.35-oy)%(H+300)+H+300)%(H+300)-150;
+ const r=X.createRadialGradient(px,py,10,px,py,140+hh(i,5,3)*80);r.addColorStop(0,'rgba(10,20,30,.16)');r.addColorStop(1,'rgba(10,20,30,0)');X.fillStyle=r;X.beginPath();X.ellipse(px,py,230,110,0,0,7);X.fill()}X.restore()}
+// 粒子（決定性：由 T 與種子算位置，不用存狀態）
+function fxParts(kind,n,ox,oy){X.save();for(let i=0;i<n;i++){const a=hh(i,11,7),b=hh(i,13,7),c=hh(i,17,7);let x,y,al=1;
+ if(kind==='ember'){y=H+20-((T*(.6+c*.9)+b*H*1.2)%(H+60));x=((a*W*1.3+Math.sin(T/30+i)*18-ox*.3)%(W+40)+W+40)%(W+40)-20;al=Math.min(1,y/H*1.6);X.fillStyle='rgba(255,'+(120+(c*90|0))+',40,'+(.85*al)+')';X.fillRect(x,y,2+c*2,2+c*2);continue}
+ if(kind==='ash'){y=((T*(.25+c*.3)+b*H*1.3-oy*.4)%(H+40)+H+40)%(H+40)-20;x=((a*W*1.4+T*(.15+c*.2)+Math.sin(T/40+i*2)*14-ox*.4)%(W+40)+W+40)%(W+40)-20;X.fillStyle='rgba(220,215,205,'+(.35+.3*c)+')';X.fillRect(x,y,2,2);continue}
+ if(kind==='snow'){y=((T*(.5+c*.6)+b*H*1.3-oy*.6)%(H+40)+H+40)%(H+40)-20;x=((a*W*1.4+Math.sin(T/30+i*2)*16-ox*.6)%(W+40)+W+40)%(W+40)-20;X.fillStyle='rgba(255,255,255,'+(.55+.4*c)+')';X.beginPath();X.arc(x,y,1+c*1.8,0,7);X.fill();continue}
+ if(kind==='leaf'||kind==='petal'||kind==='plum'){y=((T*(.45+c*.4)+b*H*1.3-oy*.5)%(H+40)+H+40)%(H+40)-20;x=((a*W*1.4+T*(.3+c*.3)+Math.sin(T/35+i*3)*22-ox*.5)%(W+40)+W+40)%(W+40)-20;
+  X.save();X.translate(x,y);X.rotate(T/25+i);X.fillStyle=kind==='petal'?'rgba(255,196,214,.9)':kind==='plum'?'rgba(255,248,250,.92)':['rgba(200,120,40,.85)','rgba(170,70,30,.85)','rgba(220,170,60,.85)'][i%3];X.beginPath();X.ellipse(0,0,3.2,1.7,0,0,7);X.fill();X.restore();continue}
+ if(kind==='mote'){x=((a*W+Math.sin(T/80+i)*30)%W+W)%W;y=((b*H+Math.cos(T/90+i*1.7)*24-T*.08)%H+H)%H;al=.25+.25*Math.sin(T/20+i*2);X.fillStyle='rgba(255,236,190,'+al+')';X.fillRect(x,y,2,2);continue}
+ if(kind==='firefly'){x=((a*W+Math.sin(T/60+i)*40-ox*.2)%W+W)%W;y=((b*H+Math.cos(T/70+i*1.3)*30-oy*.2)%H+H)%H;al=Math.max(0,Math.sin(T/25+i*2.3));const r=X.createRadialGradient(x,y,0,x,y,7);r.addColorStop(0,'rgba(220,255,140,'+(.8*al)+')');r.addColorStop(1,'rgba(220,255,140,0)');X.fillStyle=r;X.fillRect(x-7,y-7,14,14)}}
+ X.restore()}
+// 霧帶
+function fxMist(ox,oy,a=.18){X.save();for(let i=0;i<4;i++){const y=((hh(i,21,3)*H+Math.sin(T/200+i)*30-oy*.3)%(H+120)+H+120)%(H+120)-60,x=((T*(.2+i*.07)-ox*.5+hh(i,23,3)*W)%(W*2)+W*2)%(W*2)-W/2;
+ const g=X.createRadialGradient(x,y,0,x,y,260);g.addColorStop(0,'rgba(235,235,240,'+a+')');g.addColorStop(1,'rgba(235,235,240,0)');X.fillStyle=g;X.beginPath();X.ellipse(x,y,320,70,0,0,7);X.fill()}X.restore()}
+// 氣氛層：依場景加光線色調＋粒子＋暗角
+function fxAtmos(m,ox,oy){const k=m.k;
+ if(k==='world'){fxClouds(ox,oy);const se=wSea(G.x,G.y);if(se==='win'){X.fillStyle='rgba(200,215,240,.12)';X.fillRect(0,0,W,H);fxParts('snow',50,ox,oy)}else if(se==='spr')fxParts('petal',12,ox,oy);else if(se==='plum')fxParts('plum',10,ox,oy);else if(se==='aut')fxParts('leaf',12,ox,oy);fxGoalArrow(ox,oy);fxVig(.38);return}
+ if(k==='town'){const g=X.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,230,170,.10)');g.addColorStop(.6,'rgba(255,230,170,0)');g.addColorStop(1,'rgba(30,40,80,.10)');X.fillStyle=g;X.fillRect(0,0,W,H);
+  const se=m.t?TS(m.t).se:'sum';if(se==='spr')fxParts('petal',16,ox,oy);else if(se==='plum')fxParts('plum',14,ox,oy);else if(se==='aut')fxParts('leaf',16,ox,oy);else if(se==='win'){X.fillStyle='rgba(200,215,240,.12)';X.fillRect(0,0,W,H);fxParts('snow',60,ox,oy)}else if(m.t&&m.t.id==='satsu')fxParts('ash',22,ox,oy);else fxParts('mote',12,ox,oy);fxVig(.42);return}
+ if(k==='room'){const r=X.createRadialGradient(W/2,H/2,40,W/2,H/2,300);r.addColorStop(0,'rgba(255,190,110,.10)');r.addColorStop(1,'rgba(40,20,10,.35)');X.fillStyle=r;X.fillRect(0,0,W,H);fxParts('mote',16,0,0);fxVig(.55);return}
+ if(k==='dun'){const th=m.d.th;
+  if(th==='volc'){X.fillStyle='rgba(60,40,30,.10)';X.fillRect(0,0,W,H);fxMist(ox,oy,.2);fxParts('ash',30,ox,oy);fxVig(.55)}
+  else if(th==='mtn'){X.save();X.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const x=W*(.15+i*.32)+Math.sin(T/150+i)*30;const g=X.createLinearGradient(x,0,x+140,H);g.addColorStop(0,'rgba(255,240,190,.10)');g.addColorStop(1,'rgba(255,240,190,0)');X.fillStyle=g;X.beginPath();X.moveTo(x,0);X.lineTo(x+46,0);X.lineTo(x+200,H);X.lineTo(x+120,H);X.fill()}X.restore();fxParts('leaf',18,ox,oy);fxParts('firefly',8,ox,oy);fxVig(.5)}
+  else if(th==='fire'){const f=.12+.04*Math.sin(T/6)+.03*Math.sin(T/2.3);X.fillStyle='rgba(180,50,10,'+f+')';X.fillRect(0,0,W,H);fxParts('ember',36,ox,oy);fxMist(ox,oy,.1);fxVig(.6)}
+  else{X.fillStyle='rgba(70,60,40,.08)';X.fillRect(0,0,W,H);fxMist(ox,oy,.12);fxParts('ash',14,ox,oy);fxVig(.5)}}}
+// 室內四周背景（取代全黑）
+function fxRoomBg(){X.drawImage(fxCv('rbg',W,H,(g,w,h)=>{const r=g.createRadialGradient(w/2,h/2,60,w/2,h/2,w*.7);r.addColorStop(0,'#2a1c14');r.addColorStop(1,'#0a0605');g.fillStyle=r;g.fillRect(0,0,w,h);
+ g.strokeStyle='rgba(255,220,170,.035)';for(let y=0;y<h;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}}),0,0)}
+// 論戰頭像：下緣淡出＋背光
+function fxBust(im){if(!im||!im.width)return im;if(im._fx)return im._fx;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+ g.globalCompositeOperation='destination-out';const gr=g.createLinearGradient(0,c.height*.68,0,c.height);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);return im._fx=c}
+function fxHalo(x,y,r,col='255,210,140'){const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+',.38)');g.addColorStop(.6,'rgba('+col+',.12)');g.addColorStop(1,'rgba('+col+',0)');X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2)}
+
+// v34 大地圖目標指引：目標在畫面外時，畫面邊緣顯示箭頭
+function fxGoalArrow(ox,oy){if(SCN!=='field'||typeof goal!=='function')return;const g=goal();let tx,ty;if(TID[g.to]){tx=TID[g.to].x;ty=TID[g.to].y}else if(/^d\d/.test(g.to)&&DENT[g.to[1]]){tx=DENT[g.to[1]].x;ty=DENT[g.to[1]].y}else return;
+ const sx=tx*32-ox+16,sy=ty*32-oy+16;if(sx>20&&sx<W-20&&sy>20&&sy<H-20)return;const px=G.x*32-ox+16,py=G.y*32-oy+16,a=Math.atan2(sy-py,sx-px),r=Math.min(W,H)*.36+Math.sin(T/8)*4;
+ X.save();X.translate(px+Math.cos(a)*r,py+Math.sin(a)*r);X.rotate(a);X.fillStyle='rgba(255,210,90,.95)';X.strokeStyle='#3a2a10';X.lineWidth=2;X.beginPath();X.moveTo(14,0);X.lineTo(-8,-10);X.lineTo(-3,0);X.lineTo(-8,10);X.closePath();X.fill();X.stroke();X.restore();
+ const nm=TID[g.to]?TID[g.to].n:DUN[DENT[g.to[1]].d].n;X.save();X.font='bold 13px "DotGothic16",sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#000';const lx=px+Math.cos(a)*(r-26),ly=py+Math.sin(a)*(r-26)+4;X.strokeText(nm,lx,ly);X.fillStyle='#ffe9a0';X.fillText(nm,lx,ly);X.restore()}
