@@ -76,7 +76,7 @@ async function say(t,o={}){const L=wrapT(t);for(let i=0;i<L.length;i+=3){const p
  if(i+3<L.length||!o.keep){MW.arrow=!o.auto;await(o.auto?waitAuto(o.auto):waitKey())}}if(!o.keep)MW=null}
 function drawMW(){if(!MW)return;box(16,300,480,136);let n=MW.n;MW.L.forEach((l,i)=>{const s=l.slice(0,Math.max(0,Math.floor(n)));n-=l.length;txt(s,36,318+i*36)});if(MW.arrow&&T%40<24)txt('▼',248,410)}
 function ask(items,o={}){const m={items,i:0,top:0,x:o.x??320,y:o.y??40,w:o.w??176,title:o.title,vis:Math.min(8,items.length)};
- m.h=m.vis*30+28+(m.title?26:0);if(o.y==null&&MW)m.y=300-m.h;
+ m.h=m.vis*30+28+(m.title?26:0);if(o.y==null&&MW)m.y=300-m.h;if(m.y+m.h>442)m.y=Math.max(6,442-m.h);
  if(BOT){const q=window.BOTQ&&window.BOTQ.length?window.BOTQ.shift():0;return Promise.resolve(q<0?(o.cancel?-1:0):Math.min(q,items.length-1))}
  MENUS.push(m);return new Promise(r=>{handler=k=>{const n=items.length;
   SE.sel();if(k==='u')m.i=(m.i+n-1)%n;else if(k==='d')m.i=(m.i+1)%n;

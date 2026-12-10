@@ -76,7 +76,7 @@ async function say(t,o={}){const L=wrapT(t);for(let i=0;i<L.length;i+=3){const p
  if(i+3<L.length||!o.keep){MW.arrow=!o.auto;await(o.auto?waitAuto(o.auto):waitKey())}}if(!o.keep)MW=null}
 function drawMW(){if(!MW)return;box(16,300,480,136);let n=MW.n;MW.L.forEach((l,i)=>{const s=l.slice(0,Math.max(0,Math.floor(n)));n-=l.length;txt(s,36,318+i*36)});if(MW.arrow&&T%40<24)txt('▼',248,410)}
 function ask(items,o={}){const m={items,i:0,top:0,x:o.x??320,y:o.y??40,w:o.w??176,title:o.title,vis:Math.min(8,items.length)};
- m.h=m.vis*30+28+(m.title?26:0);if(o.y==null&&MW)m.y=300-m.h;
+ m.h=m.vis*30+28+(m.title?26:0);if(o.y==null&&MW)m.y=300-m.h;if(m.y+m.h>442)m.y=Math.max(6,442-m.h);
  if(BOT){const q=window.BOTQ&&window.BOTQ.length?window.BOTQ.shift():0;return Promise.resolve(q<0?(o.cancel?-1:0):Math.min(q,items.length-1))}
  MENUS.push(m);return new Promise(r=>{handler=k=>{const n=items.length;
   SE.sel();if(k==='u')m.i=(m.i+n-1)%n;else if(k==='d')m.i=(m.i+1)%n;
@@ -1449,7 +1449,7 @@ function drawFieldFx(){if(SCN!=='field'||!MAP)return;const[ox,oy]=camO();X.save(
   X.fillStyle='rgba(255,230,140,.35)';let x=G.x,y=G.y;for(const s of PATH){x+=DX[s];y+=DY[s];X.fillRect(x*32-ox+14,y*32-oy+14,4,4)}}
  X.restore()}
 const _dm=drawMenus;drawMenus=function(){drawFieldFx();if(SCN==='battle')drawPops();_dm();
- if(TOAST&&TOAST.t-->0){X.save();X.globalAlpha=Math.min(1,TOAST.t/20);const L=TOAST.s.split('\n'),w=Math.min(500,Math.max(180,Math.max(...L.map(l=>l.length))*15+28)),h=14+L.length*20,y=420-h;box(256-w/2,y,w,h);L.forEach((l,i)=>txt(l,256,y+8+i*20,'#ffe9a8',15,'center'));X.restore()}
+ if(TOAST&&SCN==='field'&&!MENUS.length&&!MW&&TOAST.t-->0){X.save();X.globalAlpha=Math.min(1,TOAST.t/20);const L=TOAST.s.split('\n'),w=Math.min(500,Math.max(180,Math.max(...L.map(l=>l.length))*15+28)),h=14+L.length*20,y=50;box(256-w/2,y,w,h);L.forEach((l,i)=>txt(l,256,y+8+i*20,'#ffe9a8',15,'center'));X.restore()}
  if(SCN==='field'&&!MENUS.length&&!MW&&T<600&&!localStorage.getItem('bmk_tip33')){X.save();X.globalAlpha=.85;txt('點地圖可自動走過去・Shift/手把X 奔跑・R 切換自動奔跑',256,424,'#ffe9a8',13,'center');X.restore()}
  drawTrans();pollPad()};
 addEventListener('pointerdown',()=>{if(SCN==='field')localStorage.setItem('bmk_tip33',1)});
