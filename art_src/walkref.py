@@ -1,4 +1,4 @@
-# 產生 Gemini 參考圖：每組每列一個角色 [正面, 背面]
+# 產生參考圖：每組每列一個角色 [正面, 背面]
 import numpy as np
 from PIL import Image
 exec(open('art_src/slice8.py',encoding='utf8').read().split("P=Image.open(S+'party2.png')")[0])
