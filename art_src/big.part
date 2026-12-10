@@ -1,0 +1,169 @@
+// ===== v36 大進化：天下情勢・航海・第三結局/二週目・連攜技/弱點・小遊戲・支線/圖鑑/年表・多存檔/PWA =====
+// --- 天下情勢 ---
+const HANS=[{k:'bakufu',n:'幕府',b:-80},{k:'aizu',n:'會津',b:-90},{k:'kishu',n:'紀州',b:-60},{k:'tosa',n:'土佐',b:-40},{k:'hizen',n:'肥前',b:-20},{k:'satsu',n:'薩摩',b:-20},{k:'echi',n:'越前',b:0},{k:'uwa',n:'宇和島',b:0},{k:'choshu',n:'長州',b:50}];
+function hanV(k){const F=G.F,D=G.DW||{},c=G.ch,X=(G.HX||{})[k]||0,tr=TRD().r||0;let v=HANS.find(h=>h.k===k).b+X;
+ if(k==='satsu')v+=(c>=4?25:0)+(F.alli?30:0)+(D.saigo?15:0)+Math.min(15,tr*5);
+ if(k==='choshu')v+=(D.katsura?20:0)+(F.alli?20:0);
+ if(k==='tosa')v+=(D.goto?25:0)+(c>=8?20:0)+(F.yama?15:0);
+ if(k==='echi')v+=(D.shungaku?25:0)+(D.katsu1?10:0);
+ if(k==='kishu')v+=(D.kishu?30:0);
+ if(k==='aizu')v+=(D.keiki?10:0);
+ if(k==='hizen')v+=Math.min(40,tr*10);
+ if(k==='uwa')v+=(F.alli?20:0)+(c>=6?10:0);
+ if(k==='bakufu')v+=(D.keiki?30:0)+(D.katsu2?20:0)+(D.katsu1?10:0);
+ return clamp(v,-100,100)}
+function hanAdd(k,v){(G.HX=G.HX||{})[k]=((G.HX||{})[k]||0)+v}
+function seiryoku(){return Math.round(HANS.reduce((a,h)=>a+hanV(h.k),0)/HANS.length/2+50)}
+function stance(v){return v<=-25?'佐幕':v>=25?(G.F.route==='kougi'?'公議':'倒幕'):'中立'}
+function drawHan(){X.fillStyle='rgba(8,6,4,.82)';X.fillRect(-OX,0,W,H);box(40,14,432,420);txt('天下情勢　'+ERA(),60,26,'#ffd86a',18);
+ txt('佐幕',196,56,'#7ab0ff',12,'center');txt('中立',300,56,'#ccc',12,'center');txt('倒幕・公議',404,56,'#ff8a7a',12,'center');
+ HANS.forEach((h,i)=>{const v=hanV(h.k),y=76+i*34,cx=300;txt(h.n,60,y+2,'#fff',15);px(X,'#2a2a2a',150,y+6,300,12);px(X,'#555',cx-1,y+2,2,20);
+  const w=Math.abs(v)*1.5;px(X,v<0?'#4a7ad8':'#d8584a',v<0?cx-w:cx,y+6,w,12);const s=stance(v);txt(s,462,y+2,s==='佐幕'?'#9ac0ff':s==='中立'?'#ccc':'#ffa090',13,'right')});
+ const sr=seiryoku();txt('天下之勢 '+sr+'%',60,388,'#ffd86a',16);px(X,'#333',190,392,200,12);px(X,'#e0b040',190,392,2*sr,12);
+ txt(sr>=65?'時機已到……或許能改變那個夜晚的命運。':'論戰、交易、羈絆，都會推動天下。',60,412,'#bbb',12);if(T%60<40)txt('▼',452,412,'#fff',12)}
+
+// --- 戰鬥：連攜技＋流派相剋/弱點 ---
+Object.assign(SK,{'龍虎連斬':{w:'ryoma',cb:'naka',bl:2,mp:8,t:'all',x:1.9,d:'與中岡默契連攜，斬向全體敵人（需中岡在隊且羈絆2）'},
+ '月下龍吟':{w:'ryoma',cb:'ryo',bl:2,mp:8,t:'party2',d:'阿龍的月琴配龍馬的口笛：全員回復並提升攻擊（需阿龍在隊且羈絆2）'},
+ '海援隊總攻':{w:'ryoma',cb:'all',bl:3,lv:14,mp:14,t:'all',x:2.6,d:'三人羈絆的總攻擊（需兩人羈絆3）'}});
+const partOK=id=>{const p=G.P.find(q=>q.id===id);return p&&p.hp>0&&blv(id)};
+function cbOK(s){if(s.cb==='all')return(partOK('ryo')||0)>=s.bl&&(partOK('naka')||0)>=s.bl;return(partOK(s.cb)||0)>=s.bl}
+const WK={dog:['火'],wolf:['火'],inoshishi:['火'],kuma:['火'],shishi:['火'],mamushi:['火'],pirate:['火'],ronin:['銃'],bandit:['銃'],oyabun:['銃'],joi:['銃'],
+ tori:['銃'],torigashira:['銃'],ashigaru:['劍'],hohei:['劍'],kokura:['劍'],mimawari:['銃','劍'],shikaku:['銃','劍'],hijikata:['銃','劍'],sasaki:['銃','劍'],chiba:[null,'劍'],otte:['火']};
+let CUR=null;
+const _doAct=doAct;doAct=async function(a){const m=a.m;CUR=a.t==='atk'?'劍':a.t==='sk'&&SK[a.s]?(SK[a.s].gun?'銃':'劍'):a.t==='it'&&IT[a.k]&&IT[a.k].bomb?'火':null;
+ try{if(a.t==='sk'&&SK[a.s]&&SK[a.s].cb&&m.hp>0){const s=SK[a.s];if(m.mp<s.mp)return bs(m.n+'的MP不足……');if(!cbOK(s))return bs('同伴無法配合……');m.mp-=s.mp;SE.crit();
+  await bs('★連攜技★「'+a.s+'」！');
+  if(s.t==='party2'){const v=40+m.lv*2;G.P.forEach(p=>{if(p.hp>0){p.hp=Math.min(p.mhp,p.hp+v);p.buf=1}});SE.heal();return bs('全員回復 '+v+' 點HP，鬥志高昂！（攻擊上升）')}
+  const pt=s.cb==='all'?G.P.filter(p=>p.id!=='ryoma'&&p.hp>0):[G.P.find(p=>p.id===s.cb)],ak=atkOf(m)+pt.reduce((t,p)=>t+atkOf(p)*.5,0);
+  for(const f of B.foes.filter(f=>f.hp>0))await hitFoe(f,dmg(ak*s.x,f.def),m);return}
+  return await _doAct(a)}finally{CUR=null}};
+const _hitFoe=hitFoe;hitFoe=async function(f,v,m){const w=WK[f.k];if(CUR&&w&&m&&G.P.includes(m)){if(w[0]===CUR){v=Math.round(v*1.5);await bs('正中弱點！（'+CUR+'）')}else if(w[1]===CUR){v=Math.round(v*.7);await bs('對方看穿了招式……（'+CUR+'被化解）')}}return _hitFoe(f,v,m)};
+
+// --- 小遊戲 ---
+let MG=null;
+function drawDojo(){const s=MG;X.fillStyle='rgba(10,8,6,.88)';X.fillRect(-OX,0,W,H);const bi=ld('foe_chiba.png');if(bi)X.drawImage(bi,196,40,120,120);
+ txt('千葉道場・三本勝負　第'+s.r+'回',256,176,'#ffd86a',18,'center');txt('龍馬 '+'●'.repeat(s.me)+'○'.repeat(2-s.me)+'　　重太郎 '+'●'.repeat(s.op)+'○'.repeat(2-s.op),256,204,'#fff',15,'center');
+ const bx=66,bw=380,y=250;px(X,'#3a2a1a',bx,y,bw,28);px(X,'#d8a830',bx+bw*(s.zc-s.zw/2),y,bw*s.zw,28);px(X,'#fff2b0',bx+bw*s.zc-1,y,2,28);
+ px(X,'#fff',bx+bw*s.p-3,y-8,6,44);txt(s.msg||'游標進入金色區時按 A（Z）出擊！',256,304,s.fl>0?'#ffe080':'#ccc',16,'center');if(s.fl>0)s.fl--}
+async function dojoGame(){if(BOT)return'win';const prev=SCN;MW=null;await say('千葉重太郎：「龍馬，用竹刀比試！三本勝負，先取兩本者勝。」\n（游標進入金色區時按 A 出擊）');MW=null;
+ const s=MG={r:0,me:0,op:0,p:0,v:.015,zw:.18,zc:.5,msg:'',fl:0};SCN='mini';OVER=drawDojo;
+ while(s.me<2&&s.op<2){s.r++;s.zc=.25+Math.random()*.5;s.zw=Math.max(.07,.18-s.r*.03);s.v=.012+s.r*.005;s.p=0;s.msg='';let dir=1,hit=null,t=0;handler=k=>{if(k==='a')hit=s.p};
+  while(hit===null&&t<700){await frame();t++;s.p+=s.v*dir;if(s.p>1){s.p=1;dir=-1}if(s.p<0){s.p=0;dir=1}}handler=null;
+  const ok=hit!==null&&Math.abs(hit-s.zc)<=s.zw/2;if(ok){s.me++;SE.crit();s.msg='面——！一本！'}else{s.op++;SE.hit();s.msg=hit===null?'猶豫太久，被打中了！':'時機錯了！被重太郎反擊一本！'}s.fl=60;await wait(70)}
+ OVER=null;SCN=prev;MG=null;return s.me>=2?'win':'lose'}
+const TMAP=['###########','#R..#....E#','#.#.#.##..#','#.#...#...#','#.###.#.#.#','#.....#.#.#','#.###...#.#','###########'];
+function tSee(g,x,y){if(g.dead)return false;if(g.x===x&&g.y===y)return true;let cx=g.x,cy=g.y;for(let i=0;i<2;i++){cx+=g.dx;cy+=g.dy;if(TMAP[cy][cx]==='#')return false;if(cx===x&&cy===y)return true}return false}
+function drawTera(){const s=MG,cs=36,ox=58,oy=86;X.fillStyle='rgba(6,6,14,.92)';X.fillRect(-OX,0,W,H);txt('寺田屋脫出　躲開捕吏的視線，從後門逃走！',256,30,'#ffd86a',16,'center');txt('十字鍵移動・A原地等待',256,56,'#aaa',12,'center');
+ for(let y=0;y<8;y++)for(let x=0;x<11;x++){const c=TMAP[y][x];px(X,c==='#'?'#3a2614':(x+y)%2?'#a89858':'#b4a464',ox+x*cs,oy+y*cs,cs-1,cs-1);if(c==='E')txt('出口',ox+x*cs+18,oy+y*cs+10,'#2a8a3a',13,'center')}
+ s.g.forEach(g=>{if(g.dead)return;let cx=g.x,cy=g.y;for(let i=0;i<2;i++){cx+=g.dx;cy+=g.dy;if(TMAP[cy][cx]==='#')break;X.fillStyle='rgba(230,60,40,.45)';X.fillRect(ox+cx*cs,oy+cy*cs,cs-1,cs-1)}
+  X.fillStyle='#2a3a6a';X.beginPath();X.arc(ox+g.x*cs+18,oy+g.y*cs+18,14,0,7);X.fill();txt('捕',ox+g.x*cs+18,oy+g.y*cs+10,'#fff',14,'center')});
+ X.fillStyle='#a8302a';X.beginPath();X.arc(ox+s.x*cs+18,oy+s.y*cs+18,14,0,7);X.fill();txt('龍',ox+s.x*cs+18,oy+s.y*cs+10,'#fff',14,'center');if(s.msg)txt(s.msg,256,388,'#ff9a7a',15,'center')}
+async function teraGame(){if(BOT)return'win';const prev=SCN;MW=null;
+ const s=MG={x:1,y:1,msg:'',g:[{p:[[5,1],[6,1],[7,1],[8,1]],i:0,d:1},{p:[[5,2],[5,3],[5,4],[5,5]],i:0,d:1},{p:[[9,6],[9,5],[9,4],[9,3],[8,3],[7,3]],i:0,d:1}]};
+ const place=g=>{const[a,b]=g.p[g.i],n=g.p[g.i+g.d]||g.p[g.i-g.d];g.x=a;g.y=b;g.dx=Math.sign(n[0]-a);g.dy=Math.sign(n[1]-b)};s.g.forEach(place);
+ const step=g=>{if(g.dead)return;if(!g.p[g.i+g.d])g.d=-g.d;g.i+=g.d;const[a,b]=g.p[g.i],n=g.p[g.i+g.d]||g.p[g.i-g.d];g.x=a;g.y=b;g.dx=Math.sign(n[0]-a)*(g.p[g.i+g.d]?1:-1);g.dy=Math.sign(n[1]-b)*(g.p[g.i+g.d]?1:-1)};
+ SCN='mini';OVER=drawTera;let tries=0;
+ for(;;){const k=await new Promise(r=>{handler=r});handler=null;const D={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]}[k];
+  if(D){const nx=s.x+D[0],ny=s.y+D[1];if(TMAP[ny][nx]!=='#'){s.x=nx;s.y=ny;SE.step&&SE.step()}}else if(k!=='a')continue;
+  if(TMAP[s.y][s.x]==='E')break;let seen=s.g.find(g=>tSee(g,s.x,s.y));if(!seen){s.g.forEach(step);seen=s.g.find(g=>tSee(g,s.x,s.y))}
+  if(seen){s.msg='「在那裡！坂本龍馬！」';OVER=null;SCN=prev;const r=await battle(['tori'],{story:1,bg:'night'});if(r!=='win')return'lose';seen.dead=1;tries++;s.msg='擊退了捕吏……繼續潛行！';SCN='mini';OVER=drawTera}}
+ OVER=null;SCN=prev;MG=null;G.F.teraEsc=tries?1:2;return'win'}
+let ZBUSY=0;const _battle=battle;battle=async function(keys,o={}){
+ if(!BOT&&!ZBUSY&&keys.length===1&&keys[0]==='chiba'){const c=await ask(['竹刀比試（技巧）','真劍對決（戰鬥）'],{title:'千葉道場',x:150,w:220});MW=null;if(c===0){const r=await dojoGame();if(r==='win')zf('chiba');return r}}
+ const r=await _battle(keys,o);if(r==='win'){keys.forEach(zf);
+  if(!BOT&&!ZBUSY&&keys[0]==='torigashira'){ZBUSY=1;try{await say('捕方頭倒下了，但樓下還有大批捕吏……\n龍馬：「阿龍，從後門走！」');const e=await teraGame();if(e!=='win')return e;await say(G.F.teraEsc===2?'無聲無息地溜出了寺田屋！（阿龍的機智令人佩服）':'雖然驚險，總算逃出了寺田屋！');const ry=G.P.find(p=>p.id==='ryo');if(ry)await bondAdd(ry,G.F.teraEsc===2?4:2)}finally{ZBUSY=0}}}
+ return r};
+function zf(k){(G.ZF=G.ZF||{})[k]=(G.ZF[k]||0)+1}
+const _deb=debate;debate=async function(k){const r=await _deb(k);if(r==='win'&&G)(G.DW=G.DW||{})[k]=1;return r};
+
+// --- 航海 ---
+const PORTS=['tosa','bakan','naga','satsu','osaka','kobe','tomo','edo'];
+function drawSail(){const s=MG;X.fillStyle='#0c2a50';X.fillRect(-OX,0,W,H);const sk=s.storm?'#2a2e3a':'#3a6aa8';px(X,sk,-OX,0,W,170);
+ for(let i=0;i<40;i++){const x=((i*97+T*(s.storm?3:1))%(W+40))-OX-20,y=180+(i*53)%250;px(X,s.storm?'#3a5a7a':'#5a8ac8',x,y,18,2)}
+ if(s.storm&&T%40<3){X.fillStyle='rgba(255,255,255,.5)';X.fillRect(-OX,0,W,H)}
+ const sx=60+s.t*3.4,sy=220+Math.sin(T/(s.storm?6:14))*(s.storm?9:4);px(X,'#4a2a1a',sx,sy,90,18);px(X,'#2a1a10',sx+10,sy+18,70,6);px(X,'#ddd',sx+38,sy-60,4,60);px(X,'#f4f0e0',sx+12,sy-56,26,40);px(X,'#f4f0e0',sx+44,sy-50,30,34);
+ if(G.ship){px(X,'#222',sx+66,sy-34,10,34);X.fillStyle='rgba(200,200,200,.5)';X.beginPath();X.arc(sx+72-((T/2)%30),sy-44-((T/2)%30)/2,8,0,7);X.fill()}
+ box(16,370,480,64);txt((G.ship?'「'+G.ship+'」':'社中之船')+'　航向 '+s.to,36,384,'#fff',16);txt(s.msg||'海風正好……',36,408,'#ffd86a',14)}
+async function sail(to){const t=TID[to],s=MG={t:0,to:t.n,storm:0,msg:''};const prev=SCN;SCN='mini';OVER=drawSail;MW=null;
+ const run=async n=>{for(let i=0;i<n&&!BOT;i++){await frame();s.t+=.5}};await run(50);
+ const r=Math.random(),pir=G.ship?.15:.25,stm=G.ship?.08:.18;
+ if(r<pir){s.msg='遠方出現黑帆——是海賊！';await run(20);OVER=null;SCN=prev;
+  if(G.ship){await say('「'+G.ship+'」的艦砲轟然齊發！海賊船受到重創！')}
+  const res=await battle(G.ship?['pirate']:['pirate','pirate'],{bg:'sea'});if(res!=='win'){healAll();return say('被海賊打退，船只好折返……')}
+  const g=R(40,90);G.gold+=g;await say('從海賊船上搜出了 '+g+' 兩！');hanAdd('hizen',3);SCN='mini';OVER=drawSail}
+ else if(r<pir+stm){s.storm=1;s.msg='暴風雨！浪頭打上甲板！';await run(60);G.P.forEach(p=>{if(p.hp>0)p.hp=Math.max(1,Math.round(p.hp*.75))});s.msg='全員被浪打得渾身濕透（HP減少）';await run(30);s.storm=0}
+ else if(r<pir+stm+.12){s.msg='海面漂來一只木箱……';await run(30);const g=R(20,60);G.gold+=g;s.msg='箱子裡有 '+g+' 兩！'}
+ else if(r<pir+stm+.24&&G.P.length>1){s.msg='一群海豚追著船跳躍，大家看得入神。';await run(30);const m=rnd(G.P.filter(p=>p.id!=='ryoma'));await bondAdd(m,1);s.msg=m.n+'：「龍馬，海真大呢。」（羈絆+1）'}
+ await run(70);OVER=null;SCN=prev;MG=null;await fade(async()=>enterTown(to));await say('抵達了'+t.n+'。')}
+async function seaMenu(){const here=MAP.t&&MAP.t.id;
+ const L=PORTS.filter(id=>G.vis[id]&&id!==here),op=L.map(id=>TID[id].n);if(here==='naga'&&!G.ship)op.push('購入蒸汽船（500兩）');
+ if(!op.length){await say('還沒有去過其他港口。');return 0}
+ const i=await ask(op,{title:G.ship?'「'+G.ship+'」':'社中之船',cancel:1,x:280,w:210});MW=null;if(i<0)return 0;
+ if(i>=L.length){if(G.gold<500){await say('格拉巴：「五百兩，一分都不能少喔。」');return 0}G.gold-=500;G.ship='ユニオン號';SE.lv();hanAdd('satsu',10);hanAdd('choshu',10);
+  await say('格拉巴：「ユニオン號，是你們的了！」\n（貨物上限+8，海賊與暴風較少，海戰有艦砲支援）');save();return 0}
+ await sail(L[i]);return 1}
+
+// --- 支線・圖鑑・年表 ---
+const SQ=[{id:'ryo',n:'阿龍的妹妹',w:'京',town:'kyo',ok:()=>G.P.some(p=>p.id==='ryo')&&blv('ryo')>=1,
+  run:async()=>{await say('阿龍：「龍馬……我妹妹被惡人騙去大坂了。聽說那幫人在京都落腳。」');await say('阿龍：「我自己去討！你只要在旁邊看著就好。」');
+   const r=await battle(['ronin','bandit','ronin'],{story:1,bg:'night'});if(r!=='win')return 0;await say('阿龍揪著惡棍的衣領：「把我妹妹還來！」\n——妹妹平安回家了。');G.gold+=80;await bondAdd(G.P.find(p=>p.id==='ryo'),5);return 1}},
+ {id:'naka',n:'五卿的密使',w:'太宰府',town:'dazai',ok:()=>G.P.some(p=>p.id==='naka')&&G.ch>=5,
+  run:async()=>{await say('中岡：「三條實美公想知道，薩長能不能真的聯手。」');await say('三條實美：「坂本，薩摩與長州積怨已深，你要如何說服他們？」',{keep:1});
+   const c=await ask(['讓薩摩用名義替長州買槍','先讓兩藩的主君見面','用朝廷的權威命令他們'],{x:16,w:300});MW=null;
+   if(c===0){await say('三條：「以利相連，再以義相結……妙計！」');hanAdd('choshu',10);hanAdd('satsu',10)}else await say('三條：「嗯……只怕沒那麼簡單。」');
+   await bondAdd(G.P.find(p=>p.id==='naka'),c===0?5:2);return 1}},
+ {id:'otome',n:'乙女姊的信',w:'土佐',town:'tosa',ok:()=>G.ch>=4,
+  run:async()=>{await say('飛腳：「坂本先生，令姊乙女的信！」');await say('乙女：「龍馬，你在外面闖蕩，姊姊每天都在高知替你擔心。\n——不過，你要做的事，就放手去做吧。」');
+   healAll();G.gold+=100;hanAdd('tosa',10);await say('（全員回復，得到100兩。土佐的藩論稍稍動搖了）');return 1}},
+ {id:'cargo',n:'薩摩的軍需',w:'薩摩',town:'satsu',ok:()=>!!G.ship,
+  run:async()=>{await say('小松帶刀：「用你的船，把這批米運往長州吧。這是薩長的信義。」');G.gold+=200;hanAdd('satsu',15);hanAdd('choshu',15);await say('（運送完成：得到200兩，薩長的情勢大幅推進）');return 1}}];
+const ZP=[['坂本龍馬',()=>1,'土佐脫藩浪士。北辰一刀流免許皆傳，夢想讓日本成為與世界做生意的國家。'],['阿龍',()=>G.F.ryo,'楢崎龍。性格剛烈、機智過人，寺田屋事件救了龍馬一命。後與龍馬同遊霧島。'],
+ ['中岡慎太郎',()=>G.F.naka,'陸援隊長。與龍馬並肩奔走薩長同盟，近江屋事件中同遭刺客襲擊。'],['武市半平太',()=>G.ch>=1,'土佐勤王黨首領，龍馬的遠親與舊友。'],['千葉重太郎',()=>(G.ZF||{}).chiba,'千葉道場的少主，龍馬的劍友。'],
+ ['勝海舟',()=>(G.DW||{}).katsu1,'幕臣、軍艦奉行。本來要被龍馬斬殺，反而收他為徒，開了神戶海軍操練所。'],['松平春嶽',()=>(G.DW||{}).shungaku,'越前藩主。曾借龍馬五千兩資助海軍。'],
+ ['桂小五郎',()=>(G.DW||{}).katsura,'長州的領袖，後名木戶孝允。薩長同盟的長州代表。'],['西鄉吉之助',()=>(G.DW||{}).saigo,'薩摩的重臣，後名西鄉隆盛。體格魁梧、重情重義。'],
+ ['登勢',()=>G.F.tose,'伏見寺田屋的老闆娘，照顧志士們如自家孩子。'],['小松帶刀',()=>G.F.tatk,'薩摩家老，資助龜山社中，安排龍馬夫婦到霧島療傷。'],['格拉巴',()=>G.F.shachu,'長崎的英國商人，與社中做槍砲生意。'],
+ ['後藤象二郎',()=>(G.DW||{}).goto,'土佐藩重臣，原為龍馬的仇敵，後一同推動大政奉還。'],['永井尚志',()=>(G.DW||{}).keiki,'幕府若年寄格，與龍馬會談大政奉還。'],['土方歲三',()=>(G.ZF||{}).hijikata,'新選組副長，天然理心流的劍士。']];
+const YRS=['文久二年（1862）脫藩','文久二年（1862）入勝海舟門下','文久三年（1863）神戶海軍操練所','元治元年（1864）池田屋・禁門之變','慶應元年（1865）龜山社中成立','慶應元年（1865）奔走薩長','慶應二年（1866）薩長同盟・寺田屋','慶應三年（1867）海援隊・いろは丸','慶應三年（1867）船中八策','慶應三年（1867）大政奉還','慶應三年（1867）十一月十五日'];
+async function recMenu(){for(;;){const c=await ask(['天下情勢','志士支線','人物圖鑑','敵人圖鑑','史實年表'],{title:'記錄',cancel:1,x:260,w:180});if(c<0)return;
+ if(c===0){OVER=drawHan;await waitKey();OVER=null}
+ else if(c===1){const L=SQ.map(q=>{const d=(G.SQ||{})[q.id];return(d?'✔ ':q.ok()?'！':'~')+q.n+(d?'':'（'+q.w+'）')});const i=await ask(L,{title:'志士支線',cancel:1,x:200,w:280});MW=null;if(i<0)continue;const q=SQ[i];
+  if((G.SQ||{})[q.id]){await say('這件事已經辦妥了。');continue}if(!q.ok()){await say('時機未到……（條件：同伴、羈絆或章節）');continue}if(!(MAP.t&&MAP.t.id===q.town)){await say('要到「'+q.w+'」才能進行。');continue}
+  MENUS=[];if(await q.run()){(G.SQ=G.SQ||{})[q.id]=1;SE.lv();save()}return 'ret'}
+ else if(c===2){const L=ZP.map(z=>z[1]()?z[0]:'~？？？');const n=ZP.filter(z=>z[1]()).length;const i=await ask(L,{title:'人物圖鑑 '+n+'/'+ZP.length,cancel:1,x:200,w:220});MW=null;if(i>=0&&ZP[i][1]())await say('【'+ZP[i][0]+'】\n'+ZP[i][2])}
+ else if(c===3){const ks=Object.keys(FO).filter(k=>(G.ZF||{})[k]);if(!ks.length){await say('還沒有擊敗過任何敵人。');continue}
+  const i=await ask(ks.map(k=>FO[k].n+' ×'+G.ZF[k]),{title:'敵人圖鑑 '+ks.length+'/'+Object.keys(FO).length,cancel:1,x:200,w:240});MW=null;if(i<0)continue;const f=FO[ks[i]],w=WK[ks[i]]||[];
+  await say('【'+f.n+'】HP '+f.hp+'　攻 '+f.atk+'　防 '+f.def+'\n弱點：'+(w[0]||'—')+'　抗性：'+(w[1]||'—')+'\n（劍＝攻擊/劍技　銃＝短筒　火＝焙烙玉）')}
+ else{const L=YRS.slice(0,Math.min(G.ch,10)+1);for(let i=0;i<L.length;i+=4)await say(L.slice(i,i+4).join('\n'))}}}
+async function bigDo(o){if(o==='記錄'){const r=await recMenu();return r||1}if(o==='海路')return(await seaMenu())?'ret':1;if(o==='存檔'){await saveMenu();return 1}return 0}
+
+// --- 第三結局・二週目 ---
+ENDS.yume={n:'夢結局・龍馬生還',p:'dawn',L:['阿龍的直覺、中岡的情報、天下的大勢——','那一夜，龍馬沒有留在近江屋。','刺客撲了空，只在二樓找到一盆還溫著的火。','明治元年。龍馬帶著阿龍，駕著海援隊的船，','向著當年夢想的世界——出航了。']};
+const _oumi=S.oumi;S.oumi=async function(){if(G.ch===10&&G.F.route==='kougi'){const bd=blv('ryo')+blv('naka'),sr=seiryoku();
+ if(bd>=5&&sr>=(G.F.ng?55:65)){await say('中岡：「龍馬，等等。見廻組最近在打聽你的落腳處。」');await say('阿龍：「今晚別住近江屋了。我有不好的預感……」',{keep:1});
+  const c=await ask(['聽兩人的，移往土佐藩邸','沒事的，照常住下'],{x:16,w:300});MW=null;
+  if(c===0){await cut('night:oumi',['慶應三年十一月十五日夜。','龍馬一行悄悄移往土佐藩邸。','深夜，近江屋的樓梯上響起急促的腳步聲——','但二樓，已經空無一人。']);
+   const r=await battle(['sasaki','shikaku'],{story:'end',bg:'night'});if(r!=='win')return ending('oumiya');G.F.oumi=1;return ending('yume')}}}
+ return _oumi()};
+const _ending=ending;ending=async function(k){try{const o=JSON.parse(localStorage.getItem('bmk_ng')||'{}');localStorage.setItem('bmk_ng',JSON.stringify({lv:Math.max(o.lv||1,G.P[0].lv),bd:{ryo:(G.bd||{}).ryo||0,naka:(G.bd||{}).naka||0},n:(o.n||0)+1,zf:Object.assign({},o.zf,G.ZF)}))}catch(e){}return _ending(k)};
+drawEnd=function(){const n=Object.keys(ENDS).length;X.fillStyle='rgba(0,0,0,.55)';X.fillRect(-OX,0,W,H);txt('～ '+END.e.n+' ～',256,150,'#f4e4b0',28,'center');txt('完',256,206,'#fff',40,'center');txt('已收集結局 '+END.n+' / '+n,256,290,'#ccc',16,'center');
+ if(localStorage.getItem('bmk_ng'))txt('二週目已解鎖：繼承等級・羈絆・圖鑑',256,316,'#ffd86a',14,'center');if(T%60<40)txt('按 Z 回到標題',256,344,'#aaa',14,'center')};
+
+// --- 多存檔 ---
+const SVK=['bmk_rpg5','bmk_rpg5_s2','bmk_rpg5_s3'];let SLOT=+(localStorage.getItem('bmk_slot')||0);
+save=function(){localStorage.setItem(SVK[SLOT],JSON.stringify(G));localStorage.setItem('bmk_slot',SLOT)};
+function slotInfo(i){try{const g=JSON.parse(localStorage.getItem(SVK[i]));if(!g)return null;const t=TID[g.loc];return'第'+'一二三'[i]+'格　'+(t?t.n:g.loc.includes(':')&&TID[g.loc.split(':')[0]]?TID[g.loc.split(':')[0]].n:'旅途')+'　Lv'+g.P[0].lv+(g.F&&g.F.ng?'　二週目':'')}catch(e){return null}}
+async function saveMenu(){const i=await ask([0,1,2].map(i=>(i===SLOT?'▶':'')+(slotInfo(i)||'第'+'一二三'[i]+'格　— 空白 —')),{title:'存檔',cancel:1,x:150,w:300});MW=null;if(i<0)return;SLOT=i;save();await say('已記錄在冒險之書（第'+'一二三'[i]+'格）。')}
+async function pickSlot(load){const L=[0,1,2].map(i=>slotInfo(i)||'第'+'一二三'[i]+'格　— 空白 —');if(load)return ask(L.map((s,i)=>slotInfo(i)?s:'~'+s),{title:'繼續哪一冊？',cancel:1,x:120,w:300});
+ const e=L.findIndex((s,i)=>!slotInfo(i));if(e>=0)return e;const i=await ask(L,{title:'要覆蓋哪一冊？',cancel:1,x:120,w:300});return i}
+toTitle=async function(){SCN='title';MW=null;MENUS=[];busy=true;
+ for(;;){const has=[0,1,2].some(slotInfo),ng=JSON.parse(localStorage.getItem('bmk_ng')||'null'),op=['從頭開始',(has?'':'~')+'繼續冒險'];if(ng)op.push('二週目（繼承）');op.push('結局收集','全螢幕');
+  const c=await ask(op,{x:166,y:ng?236:262,w:180});MW=null;const o=(op[c]||'').replace('~','');if(o==='全螢幕'){fullS();continue}
+  if(o==='從頭開始'||o==='二週目（繼承）'){const s=await pickSlot(0);MW=null;if(s<0)continue;SLOT=s;newGame();
+   if(o!=='從頭開始'){G.F.ng=ng.n||1;G.P[0]=newMem('ryoma',Math.min(30,ng.lv||1));G.bd={ryo:ng.bd.ryo||0,naka:ng.bd.naka||0,tk:{}};G.ZF=Object.assign({},ng.zf);G.gold+=300}
+   await opening();if(G.F.ng)await say('（……好像做過一場很長的夢。）\n龍馬：「這一次，那個夜晚——我要改寫它。」\n【二週目：繼承等級・羈絆・敵人圖鑑，夢結局門檻降低】');break}
+  if(o==='繼續冒險'&&has){const s=await pickSlot(1);MW=null;if(s<0||!slotInfo(s))continue;SLOT=s;G=JSON.parse(localStorage.getItem(SVK[s]));const{x,y,dir}=G;goMap(G.loc,x,y,dir);SCN='field';await say(ERA()+'，'+(MAP.k==='world'?'旅途中':MAP.n)+'。冒險繼續——');break}
+  if(o==='結局收集'){const got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');await say(Object.keys(ENDS).map(k=>(got[k]?'◆ '+ENDS[k].n:'◇ ？？？')).join('\n')+'\n（共 '+Object.keys(ENDS).length+' 種結局，已收集 '+Object.keys(got).filter(k=>ENDS[k]).length+' 種）')}}};
+
+// --- PWA ---
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
