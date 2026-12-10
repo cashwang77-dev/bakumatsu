@@ -163,7 +163,8 @@ toTitle=async function(){SCN='title';MW=null;MENUS=[];busy=true;
    if(o!=='從頭開始'){G.F.ng=ng.n||1;G.P[0]=newMem('ryoma',Math.min(30,ng.lv||1));G.bd={ryo:ng.bd.ryo||0,naka:ng.bd.naka||0,tk:{}};G.ZF=Object.assign({},ng.zf);G.gold+=300}
    await opening();if(G.F.ng)await say('（……好像做過一場很長的夢。）\n龍馬：「這一次，那個夜晚——我要改寫它。」\n【二週目：繼承等級・羈絆・敵人圖鑑，夢結局門檻降低】');break}
   if(o==='繼續冒險'&&has){const s=await pickSlot(1);MW=null;if(s<0||!slotInfo(s))continue;SLOT=s;G=JSON.parse(localStorage.getItem(SVK[s]));const{x,y,dir}=G;goMap(G.loc,x,y,dir);SCN='field';await say(ERA()+'，'+(MAP.k==='world'?'旅途中':MAP.n)+'。冒險繼續——');break}
-  if(o==='結局收集'){const got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');await say(Object.keys(ENDS).map(k=>(got[k]?'◆ '+ENDS[k].n:'◇ ？？？')).join('\n')+'\n（共 '+Object.keys(ENDS).length+' 種結局，已收集 '+Object.keys(got).filter(k=>ENDS[k]).length+' 種）')}}};
+  if(o==='結局收集'){const got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');await say(Object.keys(ENDS).map(k=>(got[k]?'◆ '+ENDS[k].n:'◇ ？？？')).join('\n')+'\n（共 '+Object.keys(ENDS).length+' 種結局，已收集 '+Object.keys(got).filter(k=>ENDS[k]).length+' 種）')}}
+ busy=false};
 
 // --- PWA ---
 if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
