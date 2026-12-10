@@ -11,16 +11,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 canvas{background:#000;display:block}
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;height:42vw;max-height:240px;pointer-events:none}
 #pad div{position:absolute;pointer-events:auto;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.4);color:#fff;font:bold 22px "DotGothic16",sans-serif;display:flex;align-items:center;justify-content:center;border-radius:10px}
-#pad #joy{left:0;top:0;bottom:0;width:62%;background:none;border:0;border-radius:0;display:block}#joy i{position:absolute;display:block;transition:opacity .2s;border-radius:50%;pointer-events:none}#jb{width:110px;height:110px;margin:-57px 0 0 -57px;border:2px solid rgba(255,255,255,.6);background:radial-gradient(rgba(0,0,0,.15),rgba(0,0,0,.35))}#jb b{position:absolute;font-size:14px;line-height:1;color:rgba(255,255,255,.7)}#jk{width:50px;height:50px;margin:-27px 0 0 -27px;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.85),rgba(200,200,210,.55));box-shadow:0 2px 6px rgba(0,0,0,.4)}#joy.idle i{opacity:.8}
-#pad .ab{border-radius:50%;width:64px;height:64px}
+#pad #joy{left:12px;bottom:12px;top:auto;width:186px;height:186px;background:none;border:0;border-radius:0;display:block}#joy i{position:absolute;display:flex;align-items:center;justify-content:center;width:62px;height:62px;background:rgba(20,20,30,.55);border:2px solid rgba(255,255,255,.85);color:#fff;font-size:26px;font-style:normal;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:background .08s}#joy i.on{background:rgba(230,170,60,.9);border-color:#fff3c0}#jU{left:62px;top:0;border-radius:12px 12px 4px 4px}#jD{left:62px;bottom:0;border-radius:4px 4px 12px 12px}#jL{left:0;top:62px;border-radius:12px 4px 4px 12px}#jR{right:0;top:62px;border-radius:4px 12px 12px 4px}#jC{left:62px;top:62px;border-radius:4px!important;background:rgba(20,20,30,.4)!important;border-color:rgba(255,255,255,.5)!important}
+#pad .ab{border-radius:50%;width:70px;height:70px;background:rgba(20,20,30,.55);border:2px solid rgba(255,255,255,.85);font-size:26px;box-shadow:0 2px 6px rgba(0,0,0,.45)}#pad .ab small{position:absolute;bottom:-17px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
 @media (pointer:coarse){#pad{display:block}#wrap{justify-content:flex-start;padding-top:8px}}
-@media (pointer:coarse) and (orientation:landscape){#wrap{justify-content:center;padding-top:0}#pad{height:100%;max-height:none}#pad div{opacity:.75}}
+@media (pointer:coarse) and (orientation:landscape){#wrap{justify-content:center;padding-top:0}#pad{height:100%;max-height:none}#pad div{opacity:.82}}
 </style></head><body>
 <div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
 <div id="pad">
-<div id="joy" class="idle"><i id="jb"><b style="left:50%;top:3px;transform:translateX(-50%)">▲</b><b style="left:50%;bottom:3px;transform:translateX(-50%)">▼</b><b style="top:50%;left:5px;transform:translateY(-50%)">◀</b><b style="top:50%;right:5px;transform:translateY(-50%)">▶</b></i><i id="jk"></i></div>
-<div data-k="b" class="ab" style="right:72px;bottom:18px">B</div>
-<div data-k="a" class="ab" style="right:6px;bottom:92px">A</div>
+<div id="joy"><i id="jU">▲</i><i id="jL">◀</i><i id="jC"></i><i id="jR">▶</i><i id="jD">▼</i></div>
+<div data-k="b" class="ab" style="right:98px;bottom:22px">B<small>取消</small></div>
+<div data-k="a" class="ab" style="right:16px;bottom:58px">A<small>決定</small></div>
 </div>
 <script>
 'use strict';
@@ -42,14 +42,12 @@ addEventListener('keyup',e=>{const k=KM[e.key];if(k)held[k]=0});
 document.querySelectorAll('#pad .ab').forEach(d=>{const k=d.dataset.k;
  d.addEventListener('touchstart',e=>{e.preventDefault();held[k]=1;push(k)},{passive:false});
  d.addEventListener('touchend',e=>{e.preventDefault();held[k]=0},{passive:false})});
-{const J=document.getElementById('joy'),jb=document.getElementById('jb'),jk=document.getElementById('jk');let id=null,ox=0,oy=0,dir=null,rt=0;
- const setD=k=>{if(k===dir)return;if(dir)held[dir]=0;dir=k;clearInterval(rt);if(k){held[k]=1;push(k);let n=0;rt=setInterval(()=>{if(++n>2&&handler)push(k)},140)}};
- const pos=(el,x,y)=>{el.style.left=x+'px';el.style.top=y+'px'};const rest=()=>{const r=J.getBoundingClientRect(),x=r.left+100,y=r.bottom-100;pos(jb,x,y);pos(jk,x,y);J.classList.add('idle')};rest();addEventListener('resize',rest);
- J.addEventListener('touchstart',e=>{e.preventDefault();if(id!==null)return;const t=e.changedTouches[0];id=t.identifier;ox=t.clientX;oy=t.clientY;pos(jb,ox,oy);pos(jk,ox,oy);J.classList.remove('idle')},{passive:false});
- J.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier!==id)continue;let dx=t.clientX-ox,dy=t.clientY-oy;const d=Math.hypot(dx,dy);
-  if(d>70){ox+=dx*(1-70/d);oy+=dy*(1-70/d);pos(jb,ox,oy);dx=t.clientX-ox;dy=t.clientY-oy}
-  pos(jk,ox+dx,oy+dy);setD(d<16?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))}},{passive:false});
- const end=e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===id){id=null;setD(null);rest()}};
+{const J=document.getElementById('joy'),AR={u:'jU',d:'jD',l:'jL',r:'jR'};let id=null,dir=null,rt=0;
+ const setD=k=>{if(k===dir)return;if(dir){held[dir]=0;document.getElementById(AR[dir]).classList.remove('on')}dir=k;clearInterval(rt);if(k){document.getElementById(AR[k]).classList.add('on');held[k]=1;push(k);if(navigator.vibrate)navigator.vibrate(8);let n=0;rt=setInterval(()=>{if(++n>2&&handler)push(k)},140)}};
+ const at=t=>{const r=J.getBoundingClientRect(),dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2);setD(Math.hypot(dx,dy)<14?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))};
+ J.addEventListener('touchstart',e=>{e.preventDefault();if(id!==null)return;const t=e.changedTouches[0];id=t.identifier;at(t)},{passive:false});
+ J.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===id)at(t)},{passive:false});
+ const end=e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===id){id=null;setD(null)}};
  J.addEventListener('touchend',end,{passive:false});J.addEventListener('touchcancel',end,{passive:false})}
 cv.addEventListener('mousedown',()=>{if(!matchMedia('(pointer:coarse)').matches)push('a')});
 function waitKey(){if(BOT)return Promise.resolve('a');return new Promise(r=>{handler=k=>{if(k==='a'||k==='b'){handler=null;r(k)}}})}
@@ -82,6 +80,7 @@ function ask(items,o={}){const m={items,i:0,top:0,x:o.x??320,y:o.y??40,w:o.w??17
  if(BOT){const q=window.BOTQ&&window.BOTQ.length?window.BOTQ.shift():0;return Promise.resolve(q<0?(o.cancel?-1:0):Math.min(q,items.length-1))}
  MENUS.push(m);return new Promise(r=>{handler=k=>{const n=items.length;
   SE.sel();if(k==='u')m.i=(m.i+n-1)%n;else if(k==='d')m.i=(m.i+1)%n;
+  else if(k==='b'&&!o.cancel&&/不用|改天|先放著|再想想|不，|取消|算了|離開/.test(items[n-1])){handler=null;MENUS.splice(MENUS.indexOf(m),1);r(n-1);return}
   else if(k==='a'||(k==='b'&&o.cancel)){handler=null;MENUS.splice(MENUS.indexOf(m),1);r(k==='a'?m.i:-1);return}
   if(m.i<m.top)m.top=m.i;if(m.i>=m.top+m.vis)m.top=m.i-m.vis+1}})}
 function drawMenus(){for(const m of MENUS){box(m.x,m.y,m.w,m.h);let y=m.y+16;if(m.title){txt(m.title,m.x+m.w/2,y,'#ffd86a',16,'center');y+=26}
@@ -211,7 +210,7 @@ function wtx(n){if(WT2[n])return WT2[n];const i=ld('wt_'+n+'.png');if(!i)return 
 function wtex(n,x,y,o=0){const k=n+(x&3)+','+(y&3)+','+o;if(WT[k])return WT[k];const t=wtx(n);if(!t)return null;const q=t.height/128;return WT[k]=mkT(g=>g.drawImage(t,((x&3)*32+o)*q,(y&3)*32*q,32*q,32*q,0,0,32,32))}
 function wobj(n,x,y,gate){const k='o'+n+(x&3)+','+(y&3)+(gate?'g':'');if(WT[k])return WT[k];const b=wtex('grass',x,y),i=ld('wo_'+n+'.png');if(!b||!i)return null;
  return WT[k]=mkT(g=>{g.drawImage(b,0,0,32,32);g.drawImage(i,0,0,32,32);if(gate){px(g,'#3a2414',3,14,3,16);px(g,'#3a2414',26,14,3,16);px(g,'#e8d4a0',2,17,28,3);px(g,'#a88850',2,19,28,1);for(const x of[8,15,22]){px(g,'#fff',x,20,2,6);px(g,'#ccc',x+1,23,1,3)}}})}
-function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if((c==='^'||c==='f')&&ld('wo_tree.png'))return wtex('grass',x,y);if(c==='^')return wobj(y<9||hh(x,y)<.15?'snow':'mtn',x,y);if(c==='f')return wobj('tree',x,y);
+function wTile(c,x,y,an){if(c==='~')return wtex('water',x,y,an*16);if((c==='^'||c==='f')&&ld('wo_tree.png'))return wtex('grass',x,y);if(c==='^')return wobj(y<18||hh(x,y)<.15?'snow':'mtn',x,y);if(c==='f')return wobj('tree',x,y);
  if(c==='=')return roadE(wtex('road',x,y),x,y,(a,b)=>{const q=tileAt(a,b);return q&&!'=-~'.includes(q)&&!(q>='A'&&q<='N')&&!DENT[q]},'w'+(x&3)+(y&3));if(c==='-')return wtex('plank',x,y);if(c>='A'&&c<='N')return wtex('grass',x,y);
  if(DENT[c])return c==='1'?wobj(DENT[c].ic,x,y,!G.F.path):wtex('grass',x,y);return wtex('grass',x,y)}
 // 城鎮／室內：Gemini 材質與物件
@@ -252,7 +251,7 @@ function wfi(fr,d,m,p){return m&&m.t<16?(p&&fr[8+d]||fr[d*2+1]):fr[d*2]}
 function npcPos(n){if(!n.mv)return[n.x,n.y];const p=n.mv.t/32;return[n.mv.fx+(n.x-n.mv.fx)*p,n.mv.fy+(n.y-n.mv.fy)*p]}
 // 大地圖城鎮/據點圖示：裁掉透明邊後放大到約 1.6 格，疊在地圖上
 function wIcon(n){return ld('wi_'+n+'.png')}
-const y_snow=(x,y)=>y<9||hh(x,y)<.15;
+const y_snow=(x,y)=>y<18||hh(x,y)<.15;
 function wIconDraw(ox,oy){const ps=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;const tx0=Math.floor(ox/32),ty0=Math.floor(oy/32);
  for(let ty=ty0-1;ty<ty0+16;ty++)for(let tx=tx0-1;tx<tx0+18;tx++){const c=tileAt(tx,ty);let n=null;
   if(c==='f'||c==='^'){const im=ld('wo_'+(c==='f'?'tree':y_snow(tx,ty)?'snow':'mtn')+'.png');if(im){const im2=c==='f'?wtree(im,tx,ty):im,z=c==='f'?42:46,j=(hh(tx,ty,3)-.5)*6;X.drawImage(im2,tx*32-ox+16-z/2+j,ty*32-oy+33-z*126/128,z,z)}continue}
@@ -539,33 +538,36 @@ const RS={inn:{K:[2,4],a:[8,2],b:[4,3],c:[9,6]},shop:{K:[2,4],a:[8,3],b:[9,6],c:
 RS.temple=RS.han;RS.tea={a:[4,2],b:[3,4],c:[8,4],d:[9,6]};RS.bath={K:[2,4],a:[8,3],b:[3,3],c:[9,6]};RS.school={a:[5,1],b:[3,3],c:[7,3],d:[4,5]};RS.smith={K:[2,4],a:[5,2],b:[8,3],c:[9,6]};RS.shop.d=[3,2];RS.inn.d=[6,6];
 // ===== 迷宮 =====
 const DUN={
- nira:{n:'韮之峠',th:'mtn',bg:'forest',enc:['dog','wolf','mamushi','bandit'],ex:{'<':['world',20,24],'>':['world',18,24]},start:[22,4,2],
+ nira:{n:'韮之峠',th:'mtn',bg:'forest',enc:['dog','wolf','mamushi','bandit'],ex:{'<':['world',40,48],'>':['world',36,48]},start:[22,4,2],
   rows:["%%%%%%%%%%%%%%%%%%%%%%%%","%TJ::%%%%%%TT:::::T%%%%%","%T:::%%%%%T::::T::::%%%%","%%::::::::::%%%%%T::::%%","%%%%%%%%::%%%%%%%%%%:::<","%%%TT%%%::%%~~~~~%%%::%%","%%T:::%%:::%~~~~~%::::%%","%%::J:::::::::::::::T:%%","%%%:::::%%%%%%%%%%%%%%%%","%%%%%::%%%%%%%%%%%%%%%%%",">::::::%%%%%%%%%%%%%%%%%","%%%%%%%%%%%%%%%%%%%%%%%%"],
   loot:['漢方藥','$40']},
- kokura:{n:'小倉口',th:'war',bg:'war',enc:['ashigaru','tori','ronin','ashigaru'],ex:{'<':['world',9,19]},start:[11,1,0],
+ kokura:{n:'小倉口',th:'war',bg:'war',enc:['ashigaru','tori','ronin','ashigaru'],ex:{'<':['world',18,38]},start:[11,1,0],
   rows:["TTTTTTTTTTT<<TTTTTTTTTTT","T::::::::::::::::::::vTT","T:yyyy::q::::::q::yyy::T","T::::::::yyyyyy::::::::T","TT:v::::::::::::::::v:TT","T:::yyyyyy::::yyyyyy:::T","T:J:::::::::::::::::::JT","Tyyyyyyyyy::::yyyyyyyyyT","T::v:::::::::::::::::v:T","T::::q:::yyyyyy:::q::::T","T::::::::::::::::::::::T","Tvv::::yyy::::yyy::::vvT","Tvvv::::::::::::::::vvvT","TTTTTTTTTTTTTTTTTTTTTTTT"],
   loot:['萬金丹','焙烙玉']},
- kiri:{n:'霧島山',th:'volc',bg:'mount',enc:['inoshishi','kuma','wolf','inoshishi'],ex:{'<':['world',10,30]},start:[10,12,1],
+ kiri:{n:'霧島山',th:'volc',bg:'mount',enc:['inoshishi','kuma','wolf','inoshishi'],ex:{'<':['world',20,60]},start:[10,12,1],
   rows:["%%%%%%%%%%%%%%%%%%%%%%%%","%%%%%%%%%%%J%%%%%%%%%%%%","%%%%%%%%%%%:%%%%%%%%%%%%","%%%%%::::::::::::T%%%%%%","%%%%::%%%%%%%%%::::%%%%%","%%%::%%%T::::%%%%%::%%%%","%%::%%%:::oo:::%%%::%%%%","%%:::%%::oooo::%%%::T%%%","%%%::%%%:::::%%%%::::%%%","%%%%::%%%%:%%%%%::%%%%%%","%%%%%:::::::::::::%%%%%%","%%%%%%%%%%:%%%%%%%%%%%%%","%%%%%%%%%%:%%%%%%%%%%%%%","%%%%%%%%%%<%%%%%%%%%%%%%"],
   loot:['天逆鉾']},
- toba:{n:'鳥羽・伏見',th:'fire',bg:'fire',enc:['shinsen','mimawari','hohei'],ex:{'<':['world',36,14]},start:[1,2,3],
+ toba:{n:'鳥羽・伏見',th:'fire',bg:'fire',enc:['shinsen','mimawari','hohei'],ex:{'<':['world',72,28]},start:[1,2,3],
   rows:["rrrrrzrrrrrrrrzrrrrrrrrr","wwwwwzwwwwwwwwzwwwwwwwww","<,,,,,,,,y,,,,,,,,,z,,,w","w,,z,,,,,y,,,yyy,,,,,,,w","wrrrrr,,,,,,,,,,,rrrr,,w","wwwwww,,zz,,,y,,,wwww,,w","rrrrrr,,,,,,,y,,,,,,,,,w","wwwwww,yyyy,,,,,rrrrr,,w","w,,,,,,,,,,,,,,,wwwww,,w","w,J,rrrr,,,,z,,,,,,,,,,w","w,,,wwww,,,,,,,,yy,,,,,w","w,,,,,,,,,,,,,,,,,,,,,,w","wwwwwwwwwwwwwwwwwwwwwwww"],
   loot:['萬金丹']}};
 // ===== 世界地圖 =====
-const MWW=60,MWH=40;let WM=[];
+const MWW=120,MWH=80;let WM=[];
 function inPoly(p,x,y){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function line4(a,b,f){let[x,y]=a;f(x,y);while(x!==b[0]||y!==b[1]){if(Math.abs(b[0]-x)>=Math.abs(b[1]-y))x+=Math.sign(b[0]-x);else y+=Math.sign(b[1]-y);f(x,y)}}
 const LAND=[[[9,13],[12,10],[18,8],[24,7],[30,6],[36,5],[42,5],[48,6],[54,7],[58,9],[58,14],[52,16],[46,17],[42,18],[38,20],[35,21],[33,18],[30,18],[26,18],[22,18],[17,18],[12,17],[9,15]],
  [[16,22],[20,21],[26,21],[32,21],[34,23],[32,27],[28,29],[24,27],[20,27],[17,25],[15,23]],[[8,18],[12,18],[14,21],[14,26],[13,31],[10,34],[7,33],[6,29],[3,27],[2,24],[4,21],[6,19]]];
 const ROADS=[[[18,24],[16,23]],[[27,26],[21,24]],[[21,24],[17,22]],[[17,17],[11,14]],[[17,17],[24,16],[30,16],[34,17],[36,13],[37,10],[44,10],[50,11],[55,11]],[[11,14],[11,16]],[[11,18],[8,21],[4,24]],[[8,21],[10,27],[9,32]],[[37,10],[37,8],[39,8]]];
 const DENT={1:{x:19,y:24,ic:'pass',d:'nira'},2:{x:10,y:19,ic:'camp',d:'kokura'},3:{x:11,y:30,ic:'volc',d:'kiri'}};
+// v34：大地圖放大兩倍，城鎮之間距離拉開
+const WS=2;TOWNS.forEach(t=>{t.x*=WS;t.y*=WS});LAND.forEach(p=>p.forEach(q=>{q[0]*=WS;q[1]*=WS}));ROADS.forEach(r=>r.forEach(q=>{q[0]*=WS;q[1]*=WS}));for(const k in DENT){DENT[k].x*=WS;DENT[k].y*=WS}
 function genWorld(){WM=[];for(let y=0;y<MWH;y++){const r=[];for(let x=0;x<MWW;x++){let t='~';if(LAND.some(p=>inPoly(p,x+.5,y+.5))){const n=(hh(x,y)+hh(x>>1,y>>1,1)+hh(x>>2,y>>2,2))/3;t=n>.6?'^':n>.5?'f':'.'}r.push(t)}WM.push(r)}
- for(let y=20;y<=28;y++)if(WM[y][19]!=='~')WM[y][19]='^';
+ for(let y=38;y<=60;y++)if(WM[y][38]!=='~')WM[y][38]='^';
  ROADS.forEach(rd=>{for(let i=0;i<rd.length-1;i++)line4(rd[i],rd[i+1],(x,y)=>{WM[y][x]='='})});
- for(let y=18;y<=21;y++)WM[y][17]='-';WM[17][11]='-';
- const clr=(x0,y0)=>{for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=x0+dx,y=y0+dy;if(x!==19&&WM[y][x]==='^')WM[y][x]='.'}};
+ for(let y=34;y<=44;y++)if(WM[y][34]==='~')WM[y][34]='-';for(let y=28;y<=36;y++)if(WM[y][22]==='~')WM[y][22]='-';
+ const clr=(x0,y0)=>{for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=x0+dx,y=y0+dy;if(x!==38&&WM[y][x]==='^')WM[y][x]='.'}};
  TOWNS.forEach((t,i)=>{clr(t.x,t.y);WM[t.y][t.x]=String.fromCharCode(65+i)});
- for(const k in DENT){const d=DENT[k];if(k!=='1')clr(d.x,d.y);WM[d.y][d.x]=k}}
+ for(const k in DENT){const d=DENT[k];if(k!=='1')clr(d.x,d.y);WM[d.y][d.x]=k}
+ for(const d of Object.values(DUN))for(const e of Object.values(d.ex||{}))if(e[0]==='world'&&WM[e[2]][e[1]]==='^')WM[e[2]][e[1]]='.'}
 // ===== 城鎮／建築／風景多樣化（v30）=====
 // se 季節：spr 櫻 / sum 夏 / aut 楓 / win 雪 / plum 梅；tr 樹種；gt 地面色調；riv 河川；boat 河舟；tor 鳥居參道；kura 倉庫比例；west 洋館比例
 const TSTY={
@@ -647,8 +649,11 @@ function vwall(t,x,y){const base=t1('wall');if(!base)return null;const b=bAt(t,x
   if(x===b.x0){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,2,32)}if(x===b.x1){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(30,0,2,32)}
   if(TS(t).se==='win'){g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,30,32,2)}})}
 // 大地圖樹木：依地區換色（北方雪、各處紅葉／杉林／櫻）
-function wtree(im,tx,ty){if(!im)return im;const v=hh(tx>>3,ty>>3,9)*.7+hh(tx,ty,10)*.3;let k=null;if(ty<9)return vsnow(im,'wn');
- if(v<.2)k=['#d84a18',.55,'wa'];else if(v<.34)k=['#0e2618',.5,'wc'];else if(v<.42)k=['#ffb0cc',.55,'ws'];else if(v<.46)k=['#e8b030',.45,'wg'];return k?vtint(im,k[0],k[1],k[2]):im}
+// v34 天氣內外連動：大地圖每格的季節＝最近城鎮的季節（北方山區下雪），進城後與城內一致
+const WSE={};function wSea(tx,ty){const key=tx+','+ty;if(WSE[key])return WSE[key];let b=null,bd=1e9;for(const t of TOWNS){const d=(t.x-tx)**2+(t.y-ty)**2;if(d<bd){bd=d;b=t}}
+ return WSE[key]=(b&&TS(b).se==='win'&&bd<170)||ty<16?'win':b?TS(b).se:'sum'}
+function wtree(im,tx,ty){if(!im)return im;const v=hh(tx,ty,10),se=wSea(tx,ty);let k=null;if(se==='win')return vsnow(im,'wn');
+ if(se==='aut')k=v<.45?['#d84a18',.55,'wa']:v<.65?['#e8b030',.45,'wg']:null;else if(se==='spr')k=v<.5?['#ffb0cc',.55,'ws']:null;else if(se==='plum')k=v<.45?['#f6d8e2',.55,'wp']:null;else k=v<.3?['#0e2618',.5,'wc']:null;return k?vtint(im,k[0],k[1],k[2]):im}
 // ===== 室內：左右翻轉＋木色／疊蓆／牆色變化＋擺設替換 =====
 function roomVar(t,i){if(!t)return null;const h=hh(t.i,i,77),h2=hh(i,t.i,78),h3=hh(t.i+i,i,79);
  return{mir:h<.5,ft:[null,['#2a1408',.32],['#d09858',.2],['#5a3a2a',.28]][(h2*4)|0],tt:[null,['#7a9a30',.16],['#c8a060',.14]][(h3*3)|0],wt:[null,['#e8d8b0',.35],['#c8b898',.3],['#f8f0e8',.3]][((h+h2)*2)|0],sw:h3<.5}}
@@ -699,7 +704,7 @@ function arrive(){const c=tileAt(G.x,G.y),k=MAP.k;G.steps++;
  if(k==='dun'){const d=MAP.d;if(d.ex[c]){const[l,x,y]=d.ex[c];return run(()=>fade(async()=>{goMap(l,x,y,0);G.cool=3}))}
   if(c==='o'){healAll();SE.splash();SE.heal();return run(()=>say('泡進了山中的溫泉，熱氣讓人通體舒暢。\n（全員回復）'))}
   return encounter(d.enc,d.bg,1/14)}
- if(c>='A'&&c<='N'){const t=TOWNS[c.charCodeAt(0)-65];return run(async()=>{await fade(async()=>enterTown(t.id));await STORY.enter(t.id)})}
+ if(c>='A'&&c<='N'){const t=TOWNS[c.charCodeAt(0)-65];if(!G.vis[t.id]&&goal().to!==t.id){SE.sel();const g=goal(),gt=TID[g.to];toast(t.n+'的關所：「沒有通行手形，不得入內。」'+(gt?'　目標→'+gt.n:''));return}return run(async()=>{await fade(async()=>enterTown(t.id));await STORY.enter(t.id)})}
  if(c==='1'&&!G.F.otte)return run(()=>enterDun('nira'));
  if(c==='2'&&G.F.kgo&&!G.F.kokura)return run(()=>enterDun('kokura'));
  if(c==='3')return run(()=>enterDun('kiri'));
@@ -1051,7 +1056,7 @@ const S={
   await say(G.ch===5?'格拉巴：「長州被幕府禁止買武器……除非，用薩摩的名義？」':'格拉巴：「Business is business！」')},
  async kokura(){await say('幕府軍隊長：「長州的叛賊，休想渡過海峽！」');const r=await battle(['kokura','hohei'],{story:1,bg:'war'});if(r!=='win')return;
   const F=G.F;F.kokura=1;F.gun=1;G.ch=6;refreshNpcs();await say('高杉晉作：「幹得好，坂本！這把史密斯威森短筒送你，防身用。」');SE.lv();await say('得到了 S&W 短筒！\n（龍馬可使用招式「短筒射擊」）');
-  await say('桂小五郎：「我這就去京都。坂本君，薩摩藩邸見！」');await fade(async()=>{goMap('world',9,19,0);G.cool=4});save()},
+  await say('桂小五郎：「我這就去京都。坂本君，薩摩藩邸見！」');await fade(async()=>{goMap('world',18,38,0);G.cool=4});save()},
  async alliance(){await cut('room:alliance',['慶應二年正月二十一日，京・小松帶刀邸「御花畑」。','桂小五郎與西鄉吉之助相對而坐，誰也不肯先開口。','龍馬一拍榻榻米：「都什麼時候了！為了日本，還要計較面子嗎！」','……西鄉深深低下了頭。','薩長同盟，就此締結。']);
   G.F.alli=1;refreshNpcs();await say('小松帶刀：「坂本君，辛苦了。今晚回伏見的寺田屋好好休息吧。」');save()},
  async yama(){await say('霧氣中，一頭火紅的巨大山豬擋在山頂！');const r=await battle(['yamanushi'],{story:1,bg:'mount'});if(r!=='win')return;G.F.yama=1;refreshNpcs();
@@ -1074,7 +1079,7 @@ const S={
   G.F.oumi=1;refreshNpcs();return ending('kaientai')},
  async tobaGo(){await cut('fire:toba',['慶應四年正月三日，鳥羽・伏見。','薩長軍與舊幕府軍激戰，伏見街道陷入火海。','錦之御旗揚起——','「新選組在街道深處！」']);await enterDun('toba')},
  async hijikata(){await say('土方歲三：「坂本龍馬……你就是攪亂天下的元凶嗎！」');const r=await battle(['hijikata','shinsen'],{story:1,bg:'fire'});if(r!=='win')return;G.ch=9;refreshNpcs();
-  await say('舊幕府軍敗走。官軍東進，目標江戶。\n龍馬必須比大軍更早趕到江戶！');await fade(async()=>{goMap('world',36,14,0);G.cool=4});save()}};
+  await say('舊幕府軍敗走。官軍東進，目標江戶。\n龍馬必須比大軍更早趕到江戶！');await fade(async()=>{goMap('world',72,28,0);G.cool=4});save()}};
 const STORY={async enter(id){},async room(loc){}};
 // ===== 結局 =====
 const ENDS={kaientai:{n:'真結局・世界的海援隊',p:'dawn',L:['刺客倒下了。龍馬與中岡，活了下來。','明治元年。新政府依「船中八策」開設議會，萬機決於公論。','西鄉、桂、後藤都進了新政府，龍馬卻婉拒了官位。','「我啊，想當世界的海援隊。」','數年後，一艘掛著海援隊旗的蒸汽船，駛向了太平洋的朝陽。']},
@@ -1364,7 +1369,7 @@ function fxMist(ox,oy,a=.18){X.save();for(let i=0;i<4;i++){const y=((hh(i,21,3)*
  const g=X.createRadialGradient(x,y,0,x,y,260);g.addColorStop(0,'rgba(235,235,240,'+a+')');g.addColorStop(1,'rgba(235,235,240,0)');X.fillStyle=g;X.beginPath();X.ellipse(x,y,320,70,0,0,7);X.fill()}X.restore()}
 // 氣氛層：依場景加光線色調＋粒子＋暗角
 function fxAtmos(m,ox,oy){const k=m.k;
- if(k==='world'){fxClouds(ox,oy);fxVig(.38);return}
+ if(k==='world'){fxClouds(ox,oy);const se=wSea(G.x,G.y);if(se==='win'){X.fillStyle='rgba(200,215,240,.12)';X.fillRect(0,0,W,H);fxParts('snow',50,ox,oy)}else if(se==='spr')fxParts('petal',12,ox,oy);else if(se==='plum')fxParts('plum',10,ox,oy);else if(se==='aut')fxParts('leaf',12,ox,oy);fxGoalArrow(ox,oy);fxVig(.38);return}
  if(k==='town'){const g=X.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(255,230,170,.10)');g.addColorStop(.6,'rgba(255,230,170,0)');g.addColorStop(1,'rgba(30,40,80,.10)');X.fillStyle=g;X.fillRect(0,0,W,H);
   const se=m.t?TS(m.t).se:'sum';if(se==='spr')fxParts('petal',16,ox,oy);else if(se==='plum')fxParts('plum',14,ox,oy);else if(se==='aut')fxParts('leaf',16,ox,oy);else if(se==='win'){X.fillStyle='rgba(200,215,240,.12)';X.fillRect(0,0,W,H);fxParts('snow',60,ox,oy)}else if(m.t&&m.t.id==='satsu')fxParts('ash',22,ox,oy);else fxParts('mote',12,ox,oy);fxVig(.42);return}
  if(k==='room'){const r=X.createRadialGradient(W/2,H/2,40,W/2,H/2,300);r.addColorStop(0,'rgba(255,190,110,.10)');r.addColorStop(1,'rgba(40,20,10,.35)');X.fillStyle=r;X.fillRect(0,0,W,H);fxParts('mote',16,0,0);fxVig(.55);return}
@@ -1380,6 +1385,12 @@ function fxRoomBg(){X.drawImage(fxCv('rbg',W,H,(g,w,h)=>{const r=g.createRadialG
 function fxBust(im){if(!im||!im.width)return im;if(im._fx)return im._fx;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
  g.globalCompositeOperation='destination-out';const gr=g.createLinearGradient(0,c.height*.68,0,c.height);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);return im._fx=c}
 function fxHalo(x,y,r,col='255,210,140'){const g=X.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+col+',.38)');g.addColorStop(.6,'rgba('+col+',.12)');g.addColorStop(1,'rgba('+col+',0)');X.fillStyle=g;X.fillRect(x-r,y-r,r*2,r*2)}
+
+// v34 大地圖目標指引：目標在畫面外時，畫面邊緣顯示箭頭
+function fxGoalArrow(ox,oy){if(SCN!=='field'||typeof goal!=='function')return;const g=goal();let tx,ty;if(TID[g.to]){tx=TID[g.to].x;ty=TID[g.to].y}else if(/^d\d/.test(g.to)&&DENT[g.to[1]]){tx=DENT[g.to[1]].x;ty=DENT[g.to[1]].y}else return;
+ const sx=tx*32-ox+16,sy=ty*32-oy+16;if(sx>20&&sx<W-20&&sy>20&&sy<H-20)return;const px=G.x*32-ox+16,py=G.y*32-oy+16,a=Math.atan2(sy-py,sx-px),r=Math.min(W,H)*.36+Math.sin(T/8)*4;
+ X.save();X.translate(px+Math.cos(a)*r,py+Math.sin(a)*r);X.rotate(a);X.fillStyle='rgba(255,210,90,.95)';X.strokeStyle='#3a2a10';X.lineWidth=2;X.beginPath();X.moveTo(14,0);X.lineTo(-8,-10);X.lineTo(-3,0);X.lineTo(-8,10);X.closePath();X.fill();X.stroke();X.restore();
+ const nm=TID[g.to]?TID[g.to].n:DUN[DENT[g.to[1]].d].n;X.save();X.font='bold 13px "DotGothic16",sans-serif';X.textAlign='center';X.lineWidth=3;X.strokeStyle='#000';const lx=px+Math.cos(a)*(r-26),ly=py+Math.sin(a)*(r-26)+4;X.strokeText(nm,lx,ly);X.fillStyle='#ffe9a0';X.fillText(nm,lx,ly);X.restore()}
 // ===== v33 操作與畫面大進化 =====
 let RUN=+(localStorage.getItem('bmk_run')||0),PATH=[],PGOAL=null,POPS=[],DUST=[],TRANS=null;
 const isRun=()=>RUN^(held.sh?1:0);
@@ -1442,7 +1453,7 @@ const _dm=drawMenus;drawMenus=function(){drawFieldFx();if(SCN==='battle')drawPop
  drawTrans();pollPad()};
 addEventListener('pointerdown',()=>{if(SCN==='field')localStorage.setItem('bmk_tip33',1)});
 // 手機：奔跑鈕
-{const p=document.getElementById('pad');if(p){const d=document.createElement('div');d.className='ab';d.style.cssText='right:6px;bottom:18px;font-size:15px';d.textContent='跑';const up=()=>{d.style.background=RUN?'rgba(230,170,60,.75)':''};up();
+{const p=document.getElementById('pad');if(p){const d=document.createElement('div');d.className='ab';d.style.cssText='right:52px;bottom:150px;width:78px;height:42px;border-radius:21px;font-size:17px';d.textContent='跑 RUN';const up=()=>{d.style.background=RUN?'rgba(230,170,60,.75)':''};up();
  d.addEventListener('touchstart',e=>{e.preventDefault();RUN^=1;localStorage.setItem('bmk_run',RUN);up();toast(RUN?'自動奔跑：開':'自動奔跑：關')},{passive:false});p.appendChild(d)}}
 // ===== 標題・主迴圈 =====
 async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
@@ -1475,7 +1486,7 @@ async function flowTest(route){window.DBGWIN=1;window.FLOW=1;newGame();G.P[0]=ne
  await call('kyo:6','komatsu6');chk(6,'alliance');await call('fushimi:0','K');chk(7,'teradaAtk');await call('naga:5','goto7');await call('tomo:3','kishu',[route==='kougi'?0:1]);chk(8,'kishu');
  if(route==='kougi'){await call('tosa:5','goto');chk(9,'goto');await call('kyo:4','nagai');chk(10,'nagai');await call('kyo:5','oumi')}
  else{await call('fushimi:3','satsu');await call('toba','boss');chk(9,'toba');await call('edo:4','katsu')}
- for(const t of TOWNS){enterTown(t.id);for(let i=0;i<t.doors.length;i++){goMap(t.id+':'+i,5,7,1);drawField()}if(Object.keys(t.ps).length<8)throw Error('ps '+t.id);drawField()}goMap('world',27,26,0);drawField();
+ for(const t of TOWNS){enterTown(t.id);for(let i=0;i<t.doors.length;i++){goMap(t.id+':'+i,5,7,1);drawField()}if(Object.keys(t.ps).length<8)throw Error('ps '+t.id);drawField()}goMap('world',54,52,0);drawField();
  document.title+=' FLOW '+route+' OK ch'+G.ch+' '+log.length}
 async function balTest(){const cases=[['otte,dog',[['ryoma',5]]],['mamushi,mamushi',[['ryoma',2]]],['oyabun',[['ryoma',9]]],['torigashira,tori,tori',[['ryoma',17],['ryo',16],['naka',17]]],['chiba',[['ryoma',12]]],['kokura,hohei',[['ryoma',16],['ryo',15],['naka',16]]],['yamanushi',[['ryoma',18],['ryo',17],['naka',18]]],['hijikata,shinsen',[['ryoma',22],['ryo',21],['naka',22]]],['sasaki,shikaku',[['ryoma',24],['ryo',23],['naka',24]]],['shinsen,mimawari,hohei',[['ryoma',20],['ryo',19],['naka',20]]]],out=[];
  for(const[fs,ps]of cases){let w=0;for(let i=0;i<20;i++){newGame();G.P=ps.map(([id,lv])=>newMem(id,lv));const L=G.P[0].lv;G.P[0].wp=L>=20?'陸奧守吉行':L>=10?'備前長船':'肥前忠廣';G.P[0].ar=L>=20?'陣羽織':L>=10?'鎖帷子':'稽古胴';G.P[0].ac=L>=10?'龍之根付':'守袋';G.F.gun=L>=16;
@@ -1487,7 +1498,7 @@ window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
  if(t==='flow'){try{await flowTest('kougi');const a=document.title;await flowTest('buryoku');document.title=a+' | '+document.title}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
  if(t==='bal'){await balTest();return}
  if(dm){newGame();G.P.push(newMem('ryo',8),newMem('naka',9));G.F.gun=1;G.P[0]=newMem('ryoma',10);G.P[0].ac='懷中時計';G.P[1].poi=1;
-  if(dm==='field'){G.ch=2;G.vis={tosa:1,osaka:1,fushimi:1,yusu:1};goMap('world',30,16,3);G.trail=[[29,16,3],[28,16,3],[27,16,3]];SCN='field'}
+  if(dm==='field'){G.ch=2;G.vis={tosa:1,osaka:1,fushimi:1,yusu:1};goMap('world',60,32,3);G.trail=[[29,16,3],[28,16,3],[27,16,3]];SCN='field'}
   else if(dm==='town'){enterTown(Q.get('id')||'kyo');G.y=+(Q.get('y')||G.y);G.trail=[];SCN='field'}
   else if(dm==='room'){goMap(Q.get('id')||'tosa:3',5,5,1);G.trail=[[5,6,1],[5,7,1]];SCN='field'}
   else if(dm==='dun'){const d=DUN[Q.get('id')||'kiri'];goMap(Q.get('id')||'kiri',d.start[0],d.start[1],d.start[2]);SCN='field'}
