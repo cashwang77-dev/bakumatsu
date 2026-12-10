@@ -6,7 +6,7 @@ const GD={'土佐紙':{o:'tosa',b:20},'鰹節':{o:'tosa',b:32},'樟腦':{o:'yusu
 const GDK=Object.keys(GD),TRT=[[0,'行商人'],[300,'商人'],[1500,'豪商'],[4000,'海援隊算盤役']];
 EQ['社中算盤']={t:'c',d:3,s:3,w:ALL,x:'防+3 速+3'};EQ['海援隊旗']={t:'c',a:6,d:4,s:2,w:ALL,x:'攻+6 防+4 速+2'};
 function TRD(){return G.tr||(G.tr={c:{},p:0,r:0,s:{},pend:'',bon:'',seen:0})}
-const jun=()=>(G.steps/120)|0,cargoN=()=>Object.values(TRD().c).reduce((a,v)=>a+v[0],0),cap=()=>6+(G.F.shachu?10:0)+TRD().r*2;
+const jun=()=>(G.steps/120)|0,cargoN=()=>Object.values(TRD().c).reduce((a,v)=>a+v[0],0),cap=()=>6+(G.F.shachu?10:0)+(G.ship?8:0)+TRD().r*2;
 const tdist=(a,b)=>Math.hypot(TID[a].x-TID[b].x,TID[a].y-TID[b].y);
 function rumor(){const j=jun(),g=GDK[(hh(j,5,9)*GDK.length)|0];let ts=TOWNS.filter(t=>t.id!==GD[g].o);return{g,t:ts[(hh(j,7,3)*ts.length)|0].id}}
 function buyP(g){return Math.max(2,Math.round(GD[g].b*.8*(.9+.2*hh(jun(),GDK.indexOf(g),1))))}

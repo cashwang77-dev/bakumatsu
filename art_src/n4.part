@@ -109,8 +109,8 @@ async function useItem(k,m){const it=IT[k];if(it.bt)return say('這只能在戰�
  if(it.rev){if(m.hp>0)return say(m.n+'並沒有倒下。');m.hp=Math.ceil(m.mhp/2)}else if(m.hp<=0)return say(m.n+'已經倒下了……');
  if(it.cure){if(!m.poi)return say(m.n+'並沒有中毒。');m.poi=0}
  if(it.h)m.hp=Math.min(m.mhp,m.hp+it.h);if(it.m)m.mp=Math.min(m.mmp,m.mp+it.m);addItem(k,-1);await say(m.n+'使用了'+k+'。'+(it.rev?m.n+'醒過來了！':it.cure?'毒解了。':''))}
-async function fieldMenu(){for(;;){const op=['狀態','道具','裝備','招式','大事物','目標','存檔',MUS.muted?'音樂：關':'音樂：開','全螢幕'];if(G.F.shachu)op.push('海路');if(MAP.k==='town')op.splice(4,0,'商い');if(G.P.length>1)op.splice(5,0,'絆');
- const c=await ask(op,{x:352,y:16,w:144,cancel:1});if(c<0)return;const o=op[c];
+async function fieldMenu(){for(;;){const op=['狀態','道具','裝備','招式','大事物','目標','存檔',MUS.muted?'音樂：關':'音樂：開','全螢幕'];if(G.F.shachu)op.push('海路');if(MAP.k==='town')op.splice(4,0,'商い');if(G.P.length>1)op.splice(5,0,'絆');op.splice(op.indexOf('目標')+1,0,'記錄');
+ const c=await ask(op,{x:352,y:16,w:144,cancel:1});if(c<0)return;const o=op[c];if(typeof bigDo==='function'){const r=await bigDo(o);if(r==='ret')return;if(r)continue}
  if(o.startsWith('音樂')){MUS.init();MUS.toggle();continue}if(o==='全螢幕'){fullS();continue}if(o==='狀態'){OVER=statusDraw;await waitKey();OVER=null}
  else if(o==='道具'){const ks=Object.keys(G.inv);if(!ks.length){await say('什麼道具都沒有。');continue}const i=await ask(ks.map(k=>k+' ×'+G.inv[k]),{title:'道具',cancel:1,x:200,w:240});if(i<0)continue;await say(IT[ks[i]].d,{keep:1});if(IT[ks[i]].bt){MW=null;continue}const m=await pickMem('對誰使用？');MW=null;if(m)await useItem(ks[i],m)}
  else if(o==='裝備')await equipMenu();
@@ -125,7 +125,7 @@ async function fieldMenu(){for(;;){const op=['狀態','道具','裝備','招式'
  else if(o==='商い')await tradeMenu();
  else if(o==='絆')await bondMenu();
  else if(o==='海路'){const L=TOWNS.filter(t=>G.vis[t.id]&&t.id!==(MAP.t&&MAP.t.id));const i=await ask(L.map(t=>t.n),{title:'社中之船',cancel:1,x:300,w:180});if(i<0)continue;await fade(async()=>enterTown(L[i].id));await say('搭上社中的船，抵達了'+L[i].n+'。');return}}}
-const skillsOf=m=>Object.keys(SK).filter(k=>{const s=SK[k];return s.w===m.id&&m.lv>=(s.lv||1)&&(!s.f||G.F[s.f])});
+const skillsOf=m=>Object.keys(SK).filter(k=>{const s=SK[k];return s.w===m.id&&m.lv>=(s.lv||1)&&(!s.f||G.F[s.f])&&(!s.cb||(typeof cbOK==='function'&&cbOK(s)))});
 const SLOTK={w:'wp',a:'ar',c:'ac'};
 function equip(m,k){const s=SLOTK[EQ[k].t];G.bag.splice(G.bag.lastIndexOf(k),1);if(m[s])G.bag.push(m[s]);m[s]=k}
 async function equipMenu(){const m=await pickMem('誰要換裝備？');if(!m)return;const L=G.bag.filter(k=>EQ[k].w.includes(m.id)).filter((k,i,a)=>a.indexOf(k)===i);const op=L.map(k=>k+' '+eqv(k));if(m.ac)op.push('卸下 '+m.ac);
