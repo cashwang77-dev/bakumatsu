@@ -72,7 +72,7 @@ async function teraGame(){if(BOT)return'win';const prev=SCN;MW=null;
 let ZBUSY=0;const _battle=battle;battle=async function(keys,o={}){
  if(!BOT&&!ZBUSY&&keys.length===1&&keys[0]==='chiba'){const c=await ask(['竹刀比試（技巧）','真劍對決（戰鬥）'],{title:'千葉道場',x:150,w:220});MW=null;if(c===0){const r=await dojoGame();if(r==='win')zf('chiba');return r}}
  const r=await _battle(keys,o);if(r==='win'){keys.forEach(zf);
-  if(!BOT&&!ZBUSY&&keys[0]==='torigashira'){ZBUSY=1;try{await say('捕方頭倒下了，但樓下還有大批捕吏……\n龍馬：「阿龍，從後門走！」');const e=await teraGame();if(e!=='win')return e;await say(G.F.teraEsc===2?'無聲無息地溜出了寺田屋！（阿龍的機智令人佩服）':'雖然驚險，總算逃出了寺田屋！');const ry=G.P.find(p=>p.id==='ryo');if(ry)await bondAdd(ry,G.F.teraEsc===2?4:2)}finally{ZBUSY=0}}}
+  if(!BOT&&!ZBUSY&&!TW&&G.loc!=='kurama'&&keys[0]==='torigashira'){ZBUSY=1;try{await say('捕方頭倒下了，但樓下還有大批捕吏……\n龍馬：「阿龍，從後門走！」');const e=await teraGame();if(e!=='win')return e;await say(G.F.teraEsc===2?'無聲無息地溜出了寺田屋！（阿龍的機智令人佩服）':'雖然驚險，總算逃出了寺田屋！');const ry=G.P.find(p=>p.id==='ryo');if(ry)await bondAdd(ry,G.F.teraEsc===2?4:2)}finally{ZBUSY=0}}}
  return r};
 function zf(k){(G.ZF=G.ZF||{})[k]=(G.ZF[k]||0)+1}
 const _deb=debate;debate=async function(k){const r=await _deb(k);if(r==='win'&&G)(G.DW=G.DW||{})[k]=1;return r};

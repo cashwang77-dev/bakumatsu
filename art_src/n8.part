@@ -39,13 +39,17 @@ window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
 (async()=>{const t=Q.get('t'),dm=Q.get('demo');
  if(t==='trade'){try{await tradeTest()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
  if(t==='flow'){try{await flowTest('kougi');const a=document.title;await flowTest('buryoku');document.title=a+' | '+document.title}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
+ if(t==='trial'){try{if(Q.get('k'))TWK=+Q.get('k');const o=[];for(const[L,p]of[[12,2],[18,3],[24,3],[30,3]]){let s=0,mx=0;for(let i=0;i<5;i++){newGame();G.P=["ryoma","ryo","naka"].slice(0,p).map(id=>newMem(id,L));G.P[0].wp=L>=20?'陸奧守吉行':G.P[0].wp;enterTown('kyo');SCN='field';window.BOTR=1;await trialRun();window.BOTR=0;s+=TWLAST.n;mx=Math.max(mx,TWLAST.n)}o.push('Lv'+L+' avg'+(s/5*5|0)+' max'+mx*5)}document.title='TRIAL '+o.join(' | ')}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
+ if(t==='izo'){try{const R=[];for(const c of[0,1,2]){newGame();G.ch=3;G.P=[newMem('ryoma',45),newMem('ryo',45),newMem('naka',45)];enterTown('kyo');SCN='field';const go=async()=>{const n=NPCL.find(n=>n.k==='izo');if(!n)throw Error('no izo npc '+G.loc);await n.t(n)};window.BOTR=1;window.BOTQ=[];
+   window.BOTR=0;await S.izo1();sqDone('izo1');enterTown('kyo');window.BOTQ=[0];await go();if(G.loc!=='kurama')throw Error('loc '+G.loc);healAll();window.BOTC=c;await NPCL.find(n=>n.k==='boss').t();window.BOTC=-1;if(!G.SQ.izo2)throw Error('izo2 '+c);G.ch=6;enterTown(c?'tosa':'naga');healAll();window.BOTQ=[];await go();if(!G.SQ.izo3)throw Error('izo3');drawField();if(!c){G.ch=10;G.F.route='kougi';healAll();let e='';const _e=ending;ending=async k=>{e=k};await S.oumi();ending=_e;if(e!=='kage')throw Error('end '+e)}R.push(c+':'+G.bag.join(','))}document.title='IZO OK '+R.join(' / ')}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
  if(t==='bal'){await balTest();return}
  if(dm){newGame();G.P.push(newMem('ryo',8),newMem('naka',9));G.F.gun=1;G.P[0]=newMem('ryoma',10);G.P[0].ac='懷中時計';G.P[1].poi=1;
-  if(dm==='field'){G.ch=2;G.vis={tosa:1,osaka:1,fushimi:1,yusu:1};goMap('world',60,32,3);G.trail=[[29,16,3],[28,16,3],[27,16,3]];SCN='field'}
-  else if(dm==='town'){enterTown(Q.get('id')||'kyo');G.y=+(Q.get('y')||G.y);G.trail=[];SCN='field'}
+  if(dm==='field'){G.ch=2;G.vis={tosa:1,osaka:1,fushimi:1,yusu:1};goMap('world',60,32,3);G.steps=+(Q.get('st')||0);G.trail=[[29,16,3],[28,16,3],[27,16,3]];SCN='field'}
+  else if(dm==='town'){enterTown(Q.get('id')||'kyo');G.y=+(Q.get('y')||G.y);G.steps=+(Q.get('st')||0);G.trail=[];SCN='field'}
   else if(dm==='room'){goMap(Q.get('id')||'tosa:3',5,5,1);G.trail=[[5,6,1],[5,7,1]];SCN='field'}
   else if(dm==='dun'){const d=DUN[Q.get('id')||'kiri'];goMap(Q.get('id')||'kiri',d.start[0],d.start[1],d.start[2]);SCN='field'}
-  else if(dm==='battle'){SCN='field';enterTown('kyo');run(()=>battle(['shinsen','ronin','tori'],{bg:'town'}))}
+  else if(dm==='battle'){SCN='field';enterTown('kyo');const f=Q.get('f');run(()=>battle(f?f.split(','):['shinsen','ronin','tori'],{bg:Q.get('bg')||'town'}))}
+  else if(dm==='trial'){enterTown('kyo');G.P=['ryoma','ryo','naka'].map(i=>newMem(i,20));TW={n:+(Q.get('n')||7),p:3.3,b:{ten:2,rai:1,mizu:1},mv:0,ch:['ten','mizu','oni']};SCN='mini';OVER=drawTrial;ask(['天狗之力','御神水','修羅'],{title:'山神的加護',x:156,y:300,w:200})}
   else if(dm==='debate'){SCN='field';enterTown('kyo');run(()=>debate('kishu'))}
   else if(dm==='cut'){SCN='cut';[CUT,CUTEV]=(Q.get('p')||'room').split(':');if(CUTEV)ld('ev_'+CUTEV+'.jpg')}
   else if(dm==='status'){enterTown('kyo');SCN='field';OVER=statusDraw}

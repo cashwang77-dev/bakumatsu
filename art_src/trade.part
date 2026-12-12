@@ -17,7 +17,7 @@ function cargoLose(g,n){const c=TRD().c[g];if(!c)return 0;n=Math.min(n,c[0]);c[1
 async function rankUp(){const t=TRD();while(t.r<TRT.length-1&&t.p>=TRT[t.r+1][0]){t.r++;SE.lv();await say('商名遠播！\n稱號升為「'+TRT[t.r][1]+'」，行李上限+2。');
  if(t.r===1){addItem('萬金丹',2);await say('問屋仲間送來賀禮：萬金丹×2。')}if(t.r===2){G.bag.push('社中算盤');await say('得到了「社中算盤」！（飾品：'+EQ['社中算盤'].x+'）')}
  if(t.r===3){G.bag.push('海援隊旗');await say('得到了「海援隊旗」！（飾品：'+EQ['海援隊旗'].x+'）\n「日本を今一度せんたくいたし申候」')}}}
-async function roadEv(){const t=TRD(),k=t.pend;t.pend='';if(!k||!cargoN()||Math.random()>.5)return;const ks=Object.keys(t.c),g=rnd(ks),v=ks.reduce((a,x)=>a+t.c[x][0]*GD[x].b,0),r=Math.random();
+async function tradeEv(){const t=TRD(),k=t.pend;t.pend='';if(!k||!cargoN()||Math.random()>.5)return;const ks=Object.keys(t.c),g=rnd(ks),v=ks.reduce((a,x)=>a+t.c[x][0]*GD[x].b,0),r=Math.random();
  if(k==='sea'){if(r<.3){const n=cargoLose(g,R(1,2));return say('【航海日誌】途中遇上大浪，\n'+g+'被打濕了'+n+'件，只好丟進海裡。')}
   if(r<.6&&G.ch>=4){await say('【航海日誌】海賊船靠了過來！「貨留下，人可以走！」');const res=await battle(['pirate'],{bg:'night'});if(res==='win'){G.gold+=40;return say('擊退海賊，還繳獲了 40 兩。')}cargoLose(g,99);return say('……'+g+'全被搶走了。')}
   t.bon=G.loc;return say('【航海日誌】一路順風，提早靠港。\n碼頭上的商人說：今天這裡收貨價格好一點（本地賣出+25%）。')}
@@ -29,7 +29,7 @@ async function ledger(){const t=TRD(),ru=rumor(),here=G.loc,vs=TOWNS.filter(x=>G
  const ks=Object.keys(t.c);if(!ks.length)s+='（目前沒有貨物）';else s+=ks.map(g=>{let b=vs.reduce((a,x)=>{const p=sellP(g,x.id);return p>a[1]?[x.id,p]:a},['',0]);return g+'×'+t.c[g][0]+' 本地'+sellP(g,here)+'／'+TID[b[0]].n+b[1]}).join('\n');
  await say(s)}
 async function tradeMenu(){const t=TRD(),town=MAP.t;if(!t.seen){t.seen=1;await say('問屋掌櫃：「想做買賣嗎？各地特產在當地便宜，運到遠方就能賣高價。」\n「每旬（約走120步）行情會變，記得看帳簿裡的傳聞！」')}
- await roadEv();for(;;){const loc=GDK.filter(g=>GD[g].o===town.id);
+ await tradeEv();for(;;){const loc=GDK.filter(g=>GD[g].o===town.id);
   const c=await ask(['買進特產','賣出貨物','帳簿・行情','離開'],{title:town.n+'問屋 '+G.gold+'兩 行李'+cargoN()+'/'+cap(),cancel:1,x:236,w:262});if(c<0||c===3)return say('掌櫃：「生意興隆！」');
   if(c===0){if(!loc.length){await say('掌櫃：「本地沒有什麼特產……要不要看看別的？」');continue}const i=await ask(loc.map(g=>g+' '+buyP(g)+'兩'),{title:'特產',cancel:1,x:236,w:262});if(i<0)continue;
    const g=loc[i],p=buyP(g),mx=Math.min(cap()-cargoN(),(G.gold/p)|0);if(mx<=0){await say(cargoN()>=cap()?'行李已經裝滿了。':'錢不夠喔。');continue}
