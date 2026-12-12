@@ -1,0 +1,178 @@
+// ===== v37：人斬以藏篇・鞍馬夜行・愛宕山百段試煉・晝夜 =====
+// --- 敵人・裝備 ---
+Object.assign(FO,{
+ izo:{n:'岡田以藏',hp:300,atk:36,def:13,spd:19,exp:320,g:0,boss:1,lk:{h:'#111',s:'#e8b088',b:'#5a3020',k:'#2a2622'},sw:1,sk:[['big',.28,'「……天誅。」'],['all',.14,'身影一沉，刀光橫掃而過！'],['stun',.1,'「別動。動了，就會死。」']]},
+ tengu:{n:'愛宕大天狗',hp:640,atk:55,def:22,spd:22,exp:700,g:300,boss:1,lk:{h:'#eee',s:'#b03020',b:'#e8e0c8',k:'#a03020'},sw:1,sk:[['all',.22,'羽扇一揮，狂風捲上石階！'],['big',.22,'「凡人，抬頭看看山頂！」'],['stun',.12,'「金縛！」']]}});
+Object.assign(WK,{izo:['銃','劍'],tengu:['火','劍']});
+Object.assign(EQ,{
+ '折先肥前':{t:'w',v:30,w:'ryoma',cr:1,x:'攻+30 會心提升。以藏用過的肥前忠廣，刀尖已經折斷'},
+ '火伏護符':{t:'c',d:8,s:4,w:ALL,x:'防+8 速+4（愛宕山）'},
+ '山伏結袈裟':{t:'a',v:26,w:ALL,x:'防+26（愛宕山）'},
+ '天狗羽扇':{t:'c',a:10,s:10,rg:3,w:ALL,x:'攻+10 速+10 每回合MP+3（愛宕山）'},
+ '天狗切':{t:'w',v:46,w:'ryoma naka',cr:1,x:'攻+46 會心提升（愛宕山百段）'},
+ '辭世之句':{t:'c',a:8,d:6,w:ALL,x:'攻+8 防+6（以藏的遺墨）'},
+ '鐵藏的木札':{t:'c',a:5,d:5,s:9,w:ALL,x:'攻+5 防+5 速+9（長崎腳夫的名牌）'}});
+// --- 鞍馬山 ---
+DUN.kurama={n:'鞍馬山・夜',th:'mtn',bg:'night',enc:['ronin','tori','wolf','joi'],ex:{'<':['world',TID.kyo.x,TID.kyo.y+1]},start:[12,16,1],
+ rows:[
+ '%%%%%%%%%%%%%%%%%%%%%%%%',
+ '%%%%%%%%%%:::%%%%%%%%%%%',
+ '%%%TT%%%%%:::%%%%%TJT%%%',
+ '%%T::T%%%%%:%%%%%%T:T%%%',
+ '%%:J:::%%%%:%%%%%%:::%%%',
+ '%%T::T:::::::::%%%%:%%%%',
+ '%%%%%%%%%T:::T:::::::%%%',
+ '%%%%%%%%%%%:%%%%%%%%:%%%',
+ '%%:::::%%%%:%%%~~~%%:%%%',
+ '%%:%%%::::::::==~~%::%%%',
+ '%%:%%%%%%%%:%%%~~~%%%%%%',
+ '%%:T%%%%TT::TT%%%%%%%%%%',
+ '%%::::%%T::::T%%%TT%%%%%',
+ '%%%%T:::::::::::::::T%%%',
+ '%%%%%%%%T::::T%%%T:J:%%%',
+ '%%%%%%%%%%:::%%%%%%%%%%%',
+ '%%%%%%%%%%%%:%%%%%%%%%%%',
+ '%%%%%%%%%%%%<%%%%%%%%%%%'],
+ loot:['萬金丹','氣付藥','$120']};
+DUNNPC.kurama=()=>(G.SQ||{}).izo2?[]:[[[11,1],'sam2',()=>S.izo(),'boss',{boss:1}]];
+const sqDone=k=>(G.SQ=G.SQ||{})[k]=1;
+S.izo1=async()=>{
+ await cut('night',['入夜的寺町通，燈火一盞一盞熄了。','勝海舟悄悄入京，龍馬走在他的前面。','轉角的柳樹下，站著一個披著枯茶色羽織的男子。','龍馬：「……以藏？是以藏嗎！」','岡田以藏。在高知的道場裡，和龍馬一起挨過竹刀的人。\n如今京裡的人，叫他「人斬」。']);
+ await say('以藏：「龍馬。你在替誰走路？」');const a=await ask(['替一個想造船的人','替我自己','這你就別問了'],{title:'怎麼回答？',x:16,w:250});MW=null;
+ await say(a===0?'以藏：「船啊……小時候你就老望著海。」':a===1?'以藏：「真好。我從來沒有替自己走過路。」':'以藏：「也好。我殺的人，也沒有一個是我問過名字的。」');
+ await say('——巷子兩頭，同時亮起了刀光。\n「奸賊勝麟太郎，天誅！」');
+ const r=await battle(['joi','ronin','joi'],{story:1,bg:'night'});if(r!=='win')return 0;
+ await cut('night',['最後一人，是以藏砍倒的。只有一刀，快得連血都來不及落下。','勝海舟：「年輕人，別以殺人為樂。」','以藏：「先生，剛才我若不殺，現在掉在地上的就是先生的頭。」','勝海舟張了張嘴，什麼也沒能說。']);
+ await say('以藏低頭看著自己的手。\n「龍馬，武市先生說，我砍的是天下的病根。」\n「……那為什麼，他從來不看我的手？」');
+ await say('說完，他就走進了黑暗裡。');G.gold+=60;hanAdd('bakufu',5);await say('（勝海舟塞給龍馬 60 兩：「替我買碗熱的，給你那位朋友。」）');return 1};
+S.izo2=async()=>{
+ await say('賣湯豆腐的老闆壓低聲音：\n「那個穿枯茶羽織的人？捕吏懸了賞，他往北，上鞍馬山了。」');
+ await say('龍馬：「……那傢伙，小時候就怕黑。」');await enterDun('kurama');await say('（山道上沒有燈。以藏應該在最深處的奧之院。）');return 0};
+S.izo=async()=>{
+ await say('杉樹底下坐著一個人，懷裡抱著刀，像抱著一個孩子。');
+ await say('以藏：「你來了。我聽腳步聲就知道。」\n「你走路，從小就不看腳下。」');
+ await say('以藏：「武市先生送來了便當。」\n「……我餵給山犬，牠們沒有再站起來。」');
+ await say('以藏慢慢拔出刀。刀尖缺了一角。\n「龍馬，我只會這個。最後一次，陪我練吧。」');
+ const r=await battle(['izo'],{story:1,bg:'night'});if(r!=='win')return;
+ await cut('forest',['刀脫了手，插進潮濕的土裡。','以藏仰面躺著，看著樹縫裡的星星。','以藏：「……原來天上，有這麼多啊。」','以藏：「我走夜路走了三年，一次都沒有抬過頭。」']);
+ await say('山下已經亮起了一串火把。\n以藏：「龍馬。我該怎麼辦？」');
+ const c=await ask(['換個名字，跟我去長崎','去自首，把真話說出來','把刀留下，往前走，別回頭'],{title:'對以藏說——',x:16,w:310});MW=null;
+ if(c===0){await say('龍馬：「岡田以藏今晚死在鞍馬山了。」\n「從明天起，你叫鐵藏。長崎的碼頭，正缺搬得動東西的手。」');
+  await say('以藏看著自己的手，看了很久。\n「……這雙手，還能拿別的東西嗎。」');
+  await say('追兵的火把越來越近了！');const k=await battle(['torigashira','tori'],{story:1,bg:'night'});if(k!=='win')return;
+  G.F.izoE='live';await say('以藏把折了尖的刀塞進龍馬手裡。\n「你拿著。我拿著它，就只會是以藏。」')}
+ else if(c===1){G.F.izoE='dead';hanAdd('tosa',15);await say('以藏：「說真話啊……武市先生會很為難吧。」\n他笑了一下。「那就說吧。這是我第一次，自己決定的事。」');
+  await say('他把刀留在龍馬腳邊，朝著火把的方向，一步一步走了下去。')}
+ else{G.F.izoE='dead';await say('以藏把刀放在苔石上，站了起來。\n「好輕啊。」');await say('他往山的另一邊走去。走到看不見之前，\n他停了一下——沒有回頭。');await say('（數日後，京裡傳來消息：岡田以藏落網，\n　押回土佐。）')}
+ G.bag.push('折先肥前');SE.item();await say('得到了「折先肥前」！\n（'+EQ['折先肥前'].x+'）');sqDone('izo2');SE.lv();
+ enterTown('kyo');save()};
+S.izo3=async()=>{
+ if(G.F.izoE==='live'){
+  await cut('port',['長崎・大浦的碼頭。','一個腳夫扛著比自己還高的茶箱，從跳板上走下來。','「鐵藏！慢一點，箱子又不會跑！」','他抬起頭，曬黑的臉上，有一點不習慣的笑。']);
+  await say('鐵藏：「龍馬，你看。」\n他攤開手掌。握刀的繭不見了，換成了扛繩磨出來的。');
+  await say('鐵藏：「上個月，有個小孩跌進海裡，我把他撈上來。」\n「他娘跪著跟我道謝。……我不知道該怎麼辦，就跑了。」');
+  await say('這時，蒙面人從倉庫後頭閃了出來。\n「坂本龍馬，納命來！」');
+  await say('鐵藏抄起扁擔，站到龍馬前面。\n「我不殺人。——但是，誰也別想過去。」');
+  const r=await battle(['shikaku','shikaku'],{story:1,bg:'inside'});if(r!=='win')return 0;
+  await say('鐵藏的扁擔斷成兩截，刺客都還活著，疼得在地上打滾。\n鐵藏：「……原來，不殺也能贏。」');
+  G.bag.push('鐵藏的木札');G.F.izoG=1;SE.item();await say('得到了「鐵藏的木札」！（'+EQ['鐵藏的木札'].x+'）');
+  await say('鐵藏：「龍馬，要是哪天夜裡，你覺得不對勁——」\n「叫我一聲。我走夜路，比誰都熟。」');return 1}
+ await cut('tosa',['土佐・高知城外。','海風吹過河灘，把告示牌上的字吹得只剩一半。','獄卒：「你認識那個人？……他受刑的時候，哭得很大聲。」','獄卒：「可是最後一天，他安安靜靜地，要了一張紙。」']);
+ await say('紙上是歪歪扭扭的字：');await say('「為君盡此心，此心終如水上沫。\n　一朝消散後，天地澄明無片雲。」');
+ await say('龍馬把紙折好，收進懷裡。\n龍馬：「以藏。我會造出一個，不需要人斬的國家。」');
+ G.bag.push('辭世之句');SE.item();await say('得到了「辭世之句」！（'+EQ['辭世之句'].x+'）');return 1};
+SQ.push({id:'izo1',n:'寺町通的人影',w:'京',town:'kyo',ok:()=>G.ch>=3,run:()=>S.izo1()},
+ {id:'izo2',n:'鞍馬夜行',w:'京',town:'kyo',ok:()=>!!(G.SQ||{}).izo1,run:()=>S.izo2()},
+ {id:'izo3',n:'以藏的去處',get w(){return G.F.izoE==='live'?'長崎':G.F.izoE?'土佐':'？？？'},get town(){return G.F.izoE==='live'?'naga':'tosa'},ok:()=>!!(G.SQ||{}).izo2&&G.ch>=5,run:()=>S.izo3()});
+ZP.push(['岡田以藏',()=>(G.SQ||{}).izo1,'龍馬在土佐的舊友，人稱「人斬以藏」。傳說曾受龍馬之託護衛勝海舟，在京都寺町救了他一命。'],
+ ['愛宕大天狗',()=>(G.ZF||{}).tengu,'相傳棲息在京都愛宕山的大天狗，名為太郎坊。考驗每一個想登頂的人。']);
+// 街上也遇得到
+const sqNow=id=>{const q=SQ.find(s=>s.id===id);return q&&!(G.SQ||{})[id]&&q.ok()};
+async function sqRun(id){const q=SQ.find(s=>s.id===id);if(await q.run()){sqDone(id);SE.lv();save();refreshNpcs()}}
+function npcPlus(t,f){const o=TNPC[t];TNPC[t]=(a,c,F,K)=>{if(o)o(a,c,F,K);f((p,s,fn,k)=>{if(PS[p])a(PS[p],s,fn,k)},c,F)}}
+npcPlus('kyo',(a,c)=>{if(c>=3)a('p7','monk',()=>trialTalk(),'atago');
+ if(sqNow('izo1'))a('p5','sold',async()=>{await say('勝家的用人：「坂本先生！勝先生今晚要悄悄進京，\n　能不能請您陪他走一段夜路？」');if(await ask(['好，我來護衛','晚點再說'],{x:16,w:220})===0){MW=null;await sqRun('izo1')}},'izo');
+ else if(sqNow('izo2'))a('p5','man',async()=>{await say('湯豆腐店老闆：「……您是那位枯茶羽織大哥的朋友嗎？」');if(await ask(['打聽以藏的下落','還沒準備好'],{x:16,w:240})===0){MW=null;await sqRun('izo2')}},'izo')});
+['naga','tosa'].forEach(t=>npcPlus(t,a=>{if(sqNow('izo3')&&SQ.find(s=>s.id==='izo3').town===t)a('p5','man',async()=>{await say(t==='naga'?'碼頭的工頭：「你找鐵藏？他在大浦那邊扛茶箱呢。」':'路邊的老人：「你也是來看那個人的嗎……往河灘走吧。」');if(await ask(['去看看','晚點再去'],{x:16,w:200})===0){MW=null;await sqRun('izo3')}},'izo')}));
+// --- 影結局 ---
+ENDS.kage={n:'影結局・無名之人',p:'port',L:['十一月十五日夜，近江屋的樓梯上，','有一個沒有名字的腳夫，坐在最下面一級。','「這裡，不通。」他說。那一夜，誰也沒能走上樓去。','天亮時，龍馬下樓，看見他靠著牆，像是睡著了。','他的手裡沒有刀，只有一根斷掉的扁擔。','第二年春天，海援隊的船出航。','船頭刻著兩個字，外國人都問那是什麼意思——','龍馬總是笑著說：「是我朋友的名字。鐵藏。」']};
+const _oumi37=S.oumi;S.oumi=async function(){if(G.F.izoG){
+ await say('近江屋的門口，蹲著一個熟悉的人影。\n鐵藏：「龍馬。今晚的風，味道不對。」');
+ const c=await ask(['今晚，樓下就拜託你了','你去陪阿龍吧，我沒事'],{x:16,w:290});MW=null;
+ if(c===0){await cut('night:oumi',['深夜。雨聲裡，混進了不該有的腳步聲。','「十津川鄉士，求見才谷先生——」','樓梯口的人影站了起來。「這裡，不通。」']);
+  await say('鐵藏擋住了半數的刺客！\n龍馬抓起刀，衝下樓去！');const r=await battle(['sasaki'],{story:'end',bg:'night'});return ending(r==='win'?'kage':'oumiya')}
+ await say('鐵藏點點頭，消失在雨裡。')}
+ return _oumi37()};
+
+// --- 愛宕山百段試煉 ---
+let TW=null,TWLAST=null;
+const BLS={ten:{n:'天狗之力',i:'力',c:'#d8584a',d:'我方傷害 +15%'},kon:{n:'金剛不動',i:'剛',c:'#c9a24a',d:'受到傷害 −12%'},rai:{n:'落雷',i:'雷',c:'#f0d040',d:'敵人開戰 HP−12%'},
+ mizu:{n:'御神水',i:'水',c:'#4a90d8',d:'每戰後 HP +18%'},tsuki:{n:'月輪',i:'月',c:'#8a9ae8',d:'每戰後 MP +20%'},oni:{n:'修羅',i:'鬼',c:'#c04060',d:'傷害+32% 受傷+12%'},
+ chi:{n:'吸魂',i:'魂',c:'#b060c0',d:'傷害的8% 回復自身'},kai:{n:'心眼',i:'眼',c:'#60c0a0',d:'18%機率 傷害1.7倍'},mi:{n:'身代札',i:'代',c:'#e8e0c8',d:'致命一擊 留1HP（一次）'},fuku:{n:'福神',i:'福',c:'#e0a030',d:'下山賞金 +40%'}};
+const BLMAX={rai:3,kon:4,mi:2,chi:3,kai:4,oni:3,tsuki:3,mizu:3,ten:6}; // 疊加上限（落雷無上限會把敵人HP壓到0）
+const bn=k=>TW?TW.b[k]||0:0;
+const _hf37=hitFoe;hitFoe=async function(f,v,m){if(TW&&m&&G.P.includes(m)){v*=Math.pow(1.15,bn('ten'))*Math.pow(1.32,bn('oni'));if(bn('kai')&&Math.random()<1-Math.pow(.82,bn('kai'))){v*=1.7;await bs('心眼！看見了破綻！')}v=Math.round(v);
+ if(bn('chi')&&m.hp>0)m.hp=Math.min(m.mhp,m.hp+Math.round(Math.min(v,f.hp)*.08*bn('chi')))}return _hf37(f,v,m)};
+const _hm37=hitMem;hitMem=async function(m,v){if(TW){v=Math.max(1,Math.round(v*Math.pow(.88,bn('kon'))*Math.pow(1.12,bn('oni'))));const real=m.guard?v>>1:v;if(real>=m.hp&&bn('mi')){TW.b.mi--;m.hp=1;B.shake=12;return bs('身代札碎裂了！'+m.n+'撐住了最後一口氣！')}}return _hm37(m,v)};
+const TWT=[['wolf','bandit','mamushi','hanri'],['ronin','tori','hanri','bandit'],['joi','pirate','ronin','tori'],['shinsen','mimawari','pirate','joi'],['mimawari','shikaku','hohei','shinsen']],TWB=['oyabun','torigashira','yamanushi','hijikata','tengu'];
+const kan=n=>{const d='〇一二三四五六七八九';if(n<10)return d[n];if(n<100)return(n>=20?d[n/10|0]:'')+'十'+(n%10?d[n%10]:'');return(n>=200?d[n/100|0]:'')+'百'+(n%100?(n%100<10?'〇':n%100<20?'一':'')+kan(n%100):'')};
+function twFoes(n){const bo=n%4===0,ti=Math.min(4,((n-1)/4)|0);if(bo){const k=TWB[((n/4)-1)%5];return k==='torigashira'?[k,'tori']:k==='oyabun'?[k,'ronin']:k==='hijikata'?[k,'shinsen']:[k]}
+ const c=Math.min(3,1+((n%4)>>1)+(G.P.length>1?1:0)),L=[];for(let i=0;i<c;i++)L.push(rnd(TWT[ti]));return L}
+let TWK=.055;
+async function twBattle(n){const ks=twFoes(n),mu=1+TWK*n+TWK*.07*n*n,hm=mu*Math.pow(.88,bn('rai')),sv={};
+ for(const k of new Set(ks)){sv[k]=FO[k];FO[k]=Object.assign({},FO[k],{hp:Math.max(1,Math.round(FO[k].hp*hm)),atk:Math.round(FO[k].atk*mu),def:Math.round(FO[k].def*(1+(mu-1)*.5)),exp:Math.round(FO[k].exp*.25)})}
+ try{return await battle(ks,{story:'end',bg:n%4===0?'night':['forest','mount','mount','night','night'][Math.min(4,((n-1)/4)|0)]})}finally{for(const k in sv)FO[k]=sv[k]}}
+// 石階場景
+function drawTrial(){const s=TW,n=s.n,bg=ld('cut_mount.jpg');X.fillStyle='#070812';X.fillRect(-OX,0,W,H);if(bg&&bg.width){X.globalAlpha=.34;X.drawImage(bg,-OX,-30,W,W*bg.height/bg.width);X.globalAlpha=1}
+ const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(10,14,44,.75)');g.addColorStop(1,'rgba(6,6,14,.5)');X.fillStyle=g;X.fillRect(-OX,0,W,H);
+ X.fillStyle='rgba(240,236,210,.9)';X.beginPath();X.arc(392,62,24,0,7);X.fill();X.save();X.globalCompositeOperation='lighter';fxHalo(392,62,90,'210,215,255');X.restore();
+ const hz=118,q=s.p%1,fl=Math.floor(s.p);for(let i=22;i>=0;i--){const z=(i+1-q)/22;if(z>1)continue;const y=hz+(H-hz)*Math.pow(1-z,1.7),y2=hz+(H-hz)*Math.pow(1-Math.max(0,z-1/22),1.7),w=26+(1-z)*(1-z)*250,l=26+z*8+(1-z)*70;
+  X.fillStyle='rgb('+[l*1.05|0,l|0,l*1.08|0]+')';X.fillRect(256-w,y,w*2,Math.max(2,y2-y+1));X.fillStyle='rgba(255,240,210,'+(.1+.2*(1-z))+')';X.fillRect(256-w,y,w*2,Math.max(1,(1-z)*3));
+  if((i+fl)%5===0){const h=(1-z)*(1-z)*330+26,pw=Math.max(2,h*.07);X.fillStyle='rgb('+[(60+(1-z)*140)|0,(22+(1-z)*28)|0,(18+(1-z)*18)|0]+')';X.fillRect(256-w-pw,y-h,pw,h);X.fillRect(256+w,y-h,pw,h);X.fillRect(256-w-pw*3,y-h,w*2+pw*6,pw*1.3);X.fillRect(256-w-pw,y-h*.82,w*2+pw*2,pw*.8)}
+  else if((i+fl)%5===2){const r=2+(1-z)*(1-z)*9;for(const d of[-1,1]){const x=256+d*(w+r*2.4);X.fillStyle='#3a3a44';X.fillRect(x-r*.4,y-r*3,r*.8,r*3);X.fillStyle='rgba(255,214,130,'+(.75+.2*Math.sin(T/7+i))+')';X.fillRect(x-r*.8,y-r*4.4,r*1.6,r*1.6);X.save();X.globalCompositeOperation='lighter';fxHalo(x,y-r*3.6,r*6+8,'255,170,80');X.restore()}}}
+ G.P.forEach((m,i)=>{const off=[[0,0],[-34,20],[34,20]][i]||[0,40];const x=240+off[0],y=300+off[1]+(s.mv?Math.sin(T/5+i)*2:0);fxShadow(x+16,y+31,13,4);X.drawImage(wfi(spr(m.id),1,s.mv,(T>>3)&1),x-8,y-16,48,48)});
+ fxMist(T*.4,0,.12);fxParts('leaf',12,0,T*.4);fxParts('firefly',10,0,0);X.save();X.translate(-OX,0);fxVig(.6);X.restore();
+ txt('愛宕山',28,22,'#f4e4b0',15);txt(n?'第'+kan(n*5)+'段':'登山口',28,42,'#ffd86a',26);txt('最高　'+(((G.TW||{}).best||0)*5||'—')+' 段',28,76,'#bbb',12);
+ let bx=28;Object.keys(BLS).forEach(k=>{const c=s.b[k];if(!c)return;X.fillStyle=BLS[k].c;rr(bx,96,22,22,4);X.fill();txt(BLS[k].i,bx+11,99,'#181008',14,'center');if(c>1)txt(''+c,bx+21,108,'#fff',11,'center');bx+=27});
+ if(s.ch){const mi=MENUS.length?MENUS[MENUS.length-1].i:0;s.ch.forEach((k,i)=>{const b=BLS[k],x=34+i*152,on=i===mi,y=on?128:136;X.fillStyle=on?'rgba(60,34,14,.96)':'rgba(22,16,14,.9)';rr(x,y,140,154,8);X.fill();X.strokeStyle=on?'#ffd86a':'#6a5a40';X.lineWidth=on?3:1.5;rr(x,y,140,154,8);X.stroke();
+   X.save();X.globalCompositeOperation='lighter';fxHalo(x+70,y+50,on?54:34,'255,200,110');X.restore();X.fillStyle=b.c;X.beginPath();X.arc(x+70,y+50,30,0,7);X.fill();X.strokeStyle='rgba(0,0,0,.5)';X.lineWidth=2;X.stroke();txt(b.i,x+70,y+33,'#181008',30,'center');
+   txt(b.n,x+70,y+90,'#ffe9a8',16,'center');const sp=b.d.indexOf(' ');[b.d.slice(0,sp),b.d.slice(sp+1)].forEach((l,j)=>txt(l,x+70,y+114+j*17,'#ddd',12,'center'))})}}
+async function twWalk(){if(BOT)return;TW.mv=1;for(let i=0;i<70;i++){await frame();TW.p+=.07}TW.mv=0}
+const TWR={5:'火伏護符',10:'山伏結袈裟',15:'天狗羽扇',20:'天狗切'};
+async function trialRun(){const rec=G.TW=Object.assign({best:0,got:{}},G.TW),prev=SCN;healAll();TW={n:0,p:0,b:{},mv:0,ch:null};let res='lose',gold=0;
+ try{SCN='mini';OVER=drawTrial;await twWalk();
+  for(let n=1;;n++){TW.n=n;OVER=drawTrial;SCN='mini';await twWalk();
+   if(n%4===0)await say(n%20===0?'山頂颳起一陣黑風——\n「能走到這裡的凡人，已經三百年沒見過了！」':'石階上，有人擋住了去路……');MW=null;OVER=null;
+   const r=await twBattle(n);MW=null;if(r!=='win')break;if(n===20)await say('大天狗收起羽扇，大笑起來。\n「第一百段！凡人，再往上，就是雲了。」');
+   G.P.forEach(m=>{m.poi=0;if(m.hp<=0)m.hp=Math.ceil(m.mhp*.25);m.hp=Math.min(m.mhp,m.hp+Math.round(m.mhp*(.07+.18*bn('mizu'))));m.mp=Math.min(m.mmp,m.mp+Math.round(m.mmp*(.06+.2*bn('tsuki'))))});
+   gold+=5+n*2;if(n>rec.best)rec.best=n;SCN='mini';OVER=drawTrial;
+   if(TWR[n]&&!rec.got[n]){rec.got[n]=1;G.bag.push(TWR[n]);SE.item();await say('第'+kan(n*5)+'段的小祠裡，供著「'+TWR[n]+'」！\n（'+EQ[TWR[n]].x+'）');MW=null}
+   if(n%4===0){G.P.forEach(m=>{m.hp=Math.min(m.mhp,m.hp+Math.round(m.mhp*.5));m.mp=Math.min(m.mmp,m.mp+Math.round(m.mmp*.5))});const c=await ask(['繼續往上爬','帶著賞金下山'],{title:'茶屋小憩（回復一半）',x:146,y:300,w:220});MW=null;if(c===1){res='down';break}}
+   const ks=Object.keys(BLS).filter(k=>bn(k)<(BLMAX[k]||99)),pk=[];while(pk.length<3){const k=rnd(ks);if(!pk.includes(k))pk.push(k)}TW.ch=pk;
+   const i=await ask(pk.map(k=>BLS[k].n),{title:'山神的加護',x:156,y:300,w:200});MW=null;TW.b[pk[i]]=(TW.b[pk[i]]||0)+1;TW.ch=null;SE.heal()}
+ }finally{const f=TW;OVER=null;SCN=prev;TW=null;G.P.forEach(m=>m.poi=0);healAll();
+  const v=Math.round(gold*(1+.4*(f.b.fuku||0))*(res==='lose'?.5:1));G.gold+=v;if(v)SE.coin();TWLAST={n:f.n,res};save();
+  await say(res==='lose'?'眼前一黑……醒來時，已經躺在山腳的月輪寺。\n僧人：「走到第'+kan(f.n*5)+'段了啊。山不會跑，下次再來。」':'一行人踩著晨光走下了山。');
+  await say('（賞金 '+v+' 兩'+(res==='lose'?'，途中掉了一半':'')+'。最高紀錄：'+(rec.best?'第'+kan(rec.best*5)+'段':'無')+'）')}
+ if(rec.best>=20&&!rec.t){rec.t=1;await say('僧人：「聽說，山頂的大天狗把你的名字，\n　刻在了千年杉上。」');save()}}
+async function trialTalk(){const g=G.TW=Object.assign({best:0,got:{}},G.TW);if(!g.seen){g.seen=1;await say('月輪寺的僧人：「施主，可曾登過愛宕山？」');await say('「石階一百段，每五段就有一場試煉。」\n「每過一關，山神會給你一道加護——選哪一道，全憑你自己。」');await say('「倒下也不要緊，山神不取人性命。\n　敢嗎？」')}
+ else await say('月輪寺的僧人：「'+(g.best?'施主的足跡，留在第'+kan(g.best*5)+'段。':'石階還在那裡等著。')+'」');
+ const c=await ask(['登上愛宕山','看看供品','下次再來'],{title:'百段試煉',x:16,w:200,cancel:1});MW=null;
+ if(c===0){save();return trialRun()}
+ if(c===1)return say(Object.entries(TWR).map(([n,k])=>'第'+kan(n*5)+'段　'+(g.got[n]?'✔ ':'')+k).join('\n'))}
+
+// --- 晝夜 ---
+const dayP=()=>((G.steps||0)%640)/640; // 0 朝　.48 夕　.56~.88 夜　.95 曉
+function nightA(){const p=dayP();return p<.42?0:p<.56?(p-.42)/.14:p<.88?1:p<.98?1-(p-.88)/.1:0}
+function duskA(){const p=dayP();return Math.max(0,1-Math.abs(p-.48)/.08,(1-Math.abs(p-.95)/.05)*.8)}
+let NCV=null;
+function drawNight(a,L){if(!NCV)NCV=document.createElement('canvas');const c=NCV,w=Math.ceil(W/2),h=H/2;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.fillStyle='rgba(10,14,52,'+(.62*a)+')';g.fillRect(0,0,w,h);
+ g.globalCompositeOperation='destination-out';for(const[x,y,r,k]of L){const q=g.createRadialGradient(x/2,y/2,0,x/2,y/2,r/2);q.addColorStop(0,'rgba(0,0,0,'+k+')');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect((x-r)/2,(y-r)/2,r,r)}
+ X.drawImage(c,0,0,w*2,h*2);X.save();X.globalCompositeOperation='lighter';X.globalAlpha=a*.75;for(const[x,y,r]of L)fxHalo(x,y,r*.8,'255,176,84');X.restore()}
+const _atm37=fxAtmos;fxAtmos=function(m,ox,oy){const ku=m.id==='kurama',out=m.k==='world'||m.k==='town';
+ if(out||ku){const a=ku?1:nightA(),d=ku?0:duskA();if(d>0){X.fillStyle='rgba(255,120,50,'+(.17*d)+')';X.fillRect(0,0,W,H)}
+  if(a>0){const L=[[G.x*32-ox+16,G.y*32-oy+12,(ku?120:92)*(1+.04*Math.sin(T/6)),.85]];if(out){const x0=Math.floor(ox/32)-1,y0=Math.floor(oy/32)-1,x1=x0+Math.ceil(W/32)+3;
+    for(let y=y0;y<y0+17&&L.length<34;y++)for(let x=x0;x<x1;x++){const t=tileAt(x,y);if(m.k==='town'&&(t==='d'||t==='l'))L.push([x*32-ox+16,y*32-oy+18,t==='l'?64:54,.8]);else if(m.k==='world'&&t>='A'&&t<='N')L.push([x*32-ox+16,y*32-oy+16,70,.85])}}
+   drawNight(a,L);if(a>.6&&m.k==='town')fxParts('firefly',6,ox,oy)}}
+ return _atm37(m,ox,oy)};
+['foe_izo.png','foe_tengu.png'].forEach(f=>ld(f));
