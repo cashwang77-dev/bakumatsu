@@ -874,13 +874,13 @@ function drawBattle(){X.save();if(B.shake>0){X.translate((B.shake--%4<2?5:-5),0)
  const L=B.foes.filter(f=>f.a>0),sz=f=>f.boss?190:140;let tot=L.reduce((a,f)=>a+sz(f)+6,0);const k=Math.min(1,(W-24)/tot);let x=256-tot*k/2;hd(1);
  for(const f of L){const s=sz(f)*k;f.sx=x+3*k+s/2;f.sy=302-s*.62;if(f.die)f.a-=.05;if(f.fl>0)f.fl--;
   X.fillStyle='rgba(0,0,0,.35)';X.beginPath();X.ellipse(x+s/2+3*k,300,s*.36,s*.07,0,0,7);X.fill();
-  if(!(f.fl%4>=2)){X.globalAlpha=Math.max(0,f.a);const br=1+.018*Math.sin(T/14+x*.05),bh=s*br,bw=s*(2-br);X.drawImage(fimg(f.k),x+3*k+(s-bw)/2,302-bh,bw,bh);if(f.fl>0){X.globalCompositeOperation='lighter';X.globalAlpha=.5;X.drawImage(fimg(f.k),x+3*k+(s-bw)/2,302-bh,bw,bh);X.globalCompositeOperation='source-over'}X.globalAlpha=1}x+=(sz(f)+6)*k}
- hd(0);X.restore();G.P.forEach((m,i)=>{const x=8+i*168,dead=m.hp<=0;box(x,4,160,96);const c=dead?'#888':m.hp<m.mhp/4?'#ff8060':'#fff',fc=ld('face_'+m.id+'.png');
+  if(!(f.fl%4>=2)){const A=foeAnim(f);X.save();X.translate(x+3*k+s/2+A.dx,302+A.dy);X.scale(A.sx,A.sy);X.globalAlpha=Math.max(0,Math.min(1,f.a))*A.al;const br=1+.018*Math.sin(T/14+x*.05),bh=s*br,bw=s*(2-br);X.drawImage(fimg(f.k),-bw/2,-bh,bw,bh);if(f.fl>0||A.wh){X.globalCompositeOperation='lighter';X.globalAlpha=A.wh||.5;X.drawImage(fimg(f.k),-bw/2,-bh,bw,bh);X.globalCompositeOperation='source-over'}X.restore();X.globalAlpha=1}x+=(sz(f)+6)*k}
+ hd(0);X.restore();G.P.forEach((m,i)=>{const x=8+i*168,dead=m.hp<=0;X.save();X.translate(memDX(m),memDY(m,i));box(x,4,160,96);const c=dead?'#888':m.hp<m.mhp/4?'#ff8060':'#fff',fc=ld('face_'+m.id+'.png');
   X.save();rr(x+11,13,46,46,6);X.clip();X.fillStyle='#223';X.fillRect(x+11,13,46,46);if(fc){hd(1);X.drawImage(fc,x+11,13,46,46);hd(0)}else X.drawImage(spr(m.id)[0],x+11,13,46,46);if(dead){X.fillStyle='rgba(60,0,0,.55)';X.fillRect(x+11,13,46,46)}X.restore();
   X.strokeStyle='#c9a24a';X.lineWidth=1.5;rr(x+11,13,46,46,6);X.stroke();
   txt(m.n+(m.stun?' 縛':'')+(m.poi?' 毒':''),x+64,14,m.poi&&!dead?'#a0e070':c,15);txt('Lv '+m.lv,x+64,36,'#d8c8a0',12);
   txt('HP',x+14,63,'#ffd86a',11);bar(x+36,68,72,6,m.hp/m.mhp,dead?'#555':m.hp<m.mhp/4?'#d04030':'#48b050');txt(''+m.hp,x+148,62,c,13,'right');
-  txt('MP',x+14,79,'#9ad0ff',11);bar(x+36,84,72,6,m.mp/Math.max(1,m.mmp),'#3a78d0');txt(''+m.mp,x+148,78,c,13,'right')});
+  txt('MP',x+14,79,'#9ad0ff',11);bar(x+36,84,72,6,m.mp/Math.max(1,m.mmp),'#3a78d0');txt(''+m.mp,x+148,78,c,13,'right');memFx(m,x);X.restore()});
  if(B.cmd){box(170,300,326,136);const c={};B.foes.filter(f=>f.hp>0).forEach(f=>{const n=FO[f.k].n;c[n]=(c[n]||0)+1});Object.entries(c).forEach(([n,k],i)=>txt(n+'　— '+k,196,322+i*30))}}
 // ===== 論戰 =====
 const ST=['理','情','勢'],CMDS=['以理服人','以情動人','以勢壓人','沉思片刻'];
@@ -1824,6 +1824,28 @@ const _atm37=fxAtmos;fxAtmos=function(m,ox,oy){const ku=m.id==='kurama',out=m.k=
    drawNight(a,L);if(a>.6&&m.k==='town')fxParts('firefly',6,ox,oy)}}
  return _atm37(m,ox,oy)};
 ['foe_izo.png','foe_tengu.png'].forEach(f=>ld(f));
+// v38 戰鬥動畫：敵人登場/受擊後仰/攻擊前衝/倒下化灰、我方出手跳起/受傷閃紅/勝利歡呼、招式閃光與火花
+let BP=[],BFL=null;
+function foeAnim(f){if(f.in===undefined)f.in=0;if(f.in<24)f.in++;const e=f.in/24,o={dx:0,dy:0,sx:1,sy:1,al:1,wh:0};
+ o.dy-=(1-e)*(1-e)*60;o.al=e;
+ if(f.kb>0){f.kb--;const q=f.kb/14;o.dx+=Math.sin(f.kb*1.9)*9*q;o.dy-=q*6;o.sx*=1+q*.06;o.sy*=1-q*.08}
+ if(f.lu>0){f.lu--;const q=Math.sin((1-f.lu/22)*Math.PI);o.dy+=q*26;o.sx*=1+q*.16;o.sy*=1+q*.16;if(f.lu===10&&BFL==null)BFL={c:'255,60,40',t:0,n:8,a:.18}}
+ if(f.die){const d=1-Math.max(0,f.a);o.sy*=1-d*.55;o.sx*=1+d*.25;o.wh=Math.max(0,.8-d*1.2);if(!f.dp){f.dp=1;for(let i=0;i<26;i++)BP.push({x:f.sx||256,y:(f.sy||200)+R(-30,30),vx:(Math.random()-.5)*5,vy:-Math.random()*4-1,t:0,n:40+R(0,20),c:Math.random()<.5?'#3a3038':'#c8a070',r:2+Math.random()*3,g:.06})}}
+ return o}
+function memDX(m){return m.hf>0?Math.sin(m.hf*2.2)*4:0}
+function memDY(m,i){let y=0;if(m.jp>0){m.jp--;y-=Math.sin(m.jp/16*Math.PI)*14}
+ if(B&&B.res==='win'&&m.hp>0)y-=Math.abs(Math.sin(T/7+i*1.3))*8;if(m.hp<=0)y+=6;return y}
+function memFx(m,x){if(m.hf>0){m.hf--;X.fillStyle='rgba(255,50,30,'+(m.hf/14*.35)+')';rr(x,4,160,96,8);X.fill()}
+ if(m.jp>0){X.strokeStyle='rgba(255,220,120,'+(m.jp/16)+')';X.lineWidth=3;rr(x-1,3,162,98,9);X.stroke()}}
+function sparks(x,y,n,c){for(let i=0;i<n;i++){const a=Math.random()*7,v=2+Math.random()*5;BP.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,t:0,n:14+R(0,10),c:c||'#ffe0a0',r:1.5+Math.random()*2,g:.25})}}
+function drawBP(){if(BFL){BFL.t++;X.save();X.translate(-OX,0);X.fillStyle='rgba('+BFL.c+','+(BFL.a*(1-BFL.t/BFL.n))+')';X.fillRect(0,0,W+OX*2,448);X.restore();if(BFL.t>=BFL.n)BFL=null}
+ for(const p of BP){p.t++;p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.96;X.globalAlpha=Math.max(0,1-p.t/p.n);X.fillStyle=p.c;X.beginPath();X.arc(p.x,p.y,p.r,0,7);X.fill()}
+ X.globalAlpha=1;BP=BP.filter(p=>p.t<p.n);if(BP.length>300)BP.splice(0,BP.length-300)}
+{const h1=hitFoe;hitFoe=async function(f,v,m){f.kb=14;sparks(f.sx||256,f.sy||200,v>=40?22:12,v>=40?'#fff0a0':'#ffd8a0');return h1(f,v,m)};
+ const h2=hitMem;hitMem=async function(m,v){m.hf=14;return h2(m,v)};
+ const h3=foeAct;foeAct=async function(f){if(f.hp>0)f.lu=22;return h3(f)};
+ const h4=doAct;doAct=async function(a){const m=a&&a.m;if(m&&m.hp>0){m.jp=16;if(a.t==='sk'){const s=SK[a.s]||{};BFL={c:s.gun?'255,200,120':s.t==='heal'||s.heal?'120,255,160':'160,200,255',t:0,n:14,a:.28}}}return h4(a)};
+ const h5=drawMenus;drawMenus=function(){if(SCN==='battle')drawBP();else if(BP.length){BP=[];BFL=null}h5()}}
 // ===== 標題・主迴圈 =====
 async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
  enterTown('tosa');SCN='field';await say('【操作】方向鍵／WASD：移動　Shift：奔跑\nZ・Enter：決定／調查／進門　X・Esc：取消／選單\n手機：左下十字鍵移動，右下「A 決定」「B 取消」，上方「跑」切換奔跑。');await say('房子都可以進去，衣櫃、壺、木桶裡也許藏著東西。\n先回坂本家，向乙女姊姊道別吧。\n（選單的「目標」與地圖上的▼會指引方向）')}
