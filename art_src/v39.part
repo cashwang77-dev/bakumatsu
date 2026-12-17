@@ -1,0 +1,328 @@
+// ===== v39 大進化：固定步長・地圖快取・天氣・演出・旅日記・新支線 =====
+// ---------- 流暢度：60Hz 固定時間步長 ----------
+const V9RAF=window.requestAnimationFrame.bind(window),V9Q=[];
+window.requestAnimationFrame=cb=>{V9Q.push(cb);return V9Q.length};
+const V9={acc:0,last:0,drv:0,lowq:0,ft:0,fn:0,scCap:3,ffc:0,auc:0,auto:0,svi:0,wx:{k:'clear',a:0,tgt:'clear'},kb:{},emo:[],trs:null,next:null,jg:null,ckv:-1};
+loop=function(){if(V9.drv)return;V9.drv=1;V9RAF(v9Drive)};loop();
+function v9Drive(ts){V9RAF(v9Drive);let dt=V9.last?ts-V9.last:16.7;V9.last=ts;if(dt>100)dt=100;V9.acc+=dt;if(V9.acc<15.5)return;
+ let n=Math.floor(V9.acc/16.667);if(n<1)n=1;V9.acc=Math.max(0,V9.acc-n*16.667);if(n>4){n=4;V9.acc=0}
+ try{for(let i=0;i<n;i++)v9Step()}catch(e){console.error(e)}
+ const q=V9Q.splice(0);for(const cb of q){try{cb(ts)}catch(e){console.error(e)}}
+ try{v9Render()}catch(e){console.error(e);document.title='ERR '+e.message}
+ v9Perf(dt)}
+function v9Step(){T++;fieldUpdate();npcTick();v9NpcIdle();v9Wx();v9Input();if(T%30===0)v9JPoll()
+ for(const e of V9.emo)e.t++;for(let i=V9.emo.length-1;i>=0;i--)if(V9.emo[i].t>V9.emo[i].d)V9.emo.splice(i,1)}
+// 低效能自動降級：田野場景平均每幀 >23ms 持續約 3 秒 → 減粒子；仍慢 → 降解析度
+function v9Perf(dt){if(BOT||SCN!=='field'||document.hidden||Q.has('hq')||dt>=99)return;V9.ft+=dt;V9.fn++;if(V9.fn<180)return;const avg=V9.ft/V9.fn;V9.ft=0;V9.fn=0;
+ if(avg>26&&V9.lowq<2&&T-(V9.lqT||0)>600){V9.lowq++;V9.lqT=T;if(V9.lowq===2&&SC>1){V9.scCap=SC-1;v9Fit()}toast(V9.lowq===1?'畫面較吃力，已自動減少特效':'已自動切換省電畫質')}}
+function v9Fit(){if(SC>V9.scCap){SC=V9.scCap;cv.width=W*SC;cv.height=H*SC;v9CkFlush()}}
+addEventListener('resize',()=>setTimeout(v9Fit,0));
+// ---------- 主繪製（取代 n8 loop 的繪圖段） ----------
+function v9Render(){X.setTransform(SC,0,0,SC,0,0);hd(0);
+ if(SCN==='field'&&G&&MAP)drawField();else{X.fillStyle='#000';X.fillRect(0,0,W,H);
+  if(SCN==='title')v9Pic(pic('title'),'title',.25);else if(SCN==='battle'&&B)drawBattleBg();else if(SCN==='debate'&&D)v9Pic(pic('room'),'deb'+(D.key||''),.45);
+  else if(SCN==='cut'||SCN==='end'){const im=(SCN==='cut'&&CUTEV&&ld('ev_'+CUTEV+'.jpg'))||pic(CUT||(END&&END.e.p)||'title');v9Pic(im,(SCN==='cut'?(CUTEV||CUT):'end:'+(END&&END.e.p)),0)}}
+ X.save();X.translate(OX,0);if(SCN==='title')drawTitle();else if(SCN==='battle'&&B)drawBattle();else if(SCN==='debate'&&D)drawDebate();else if(SCN==='end'&&END)drawEnd();
+ if(OVER)OVER();drawMW();drawMenus();v9Badges();X.restore();v9DrawTrans();if(FADE>0){X.fillStyle='rgba(0,0,0,'+FADE+')';X.fillRect(0,0,W,H)}}
+// Ken Burns：插圖緩慢推移＋切換時交叉淡入
+const V9BL=new Map();function v9Blur(im){let c=V9BL.get(im);if(c)return c;c=mk(64,56,g=>{g.imageSmoothingEnabled=true;const r=Math.max(64/im.width,56/im.height),sw=64/r,sh=56/r;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,64,56);g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,64,56)});if(V9BL.size>24)V9BL.clear();V9BL.set(im,c);return c}
+function v9Cover(im,x,y,w,h,z,fx,fy){const r=Math.max(w/im.width,h/im.height)*z,sw=w/r,sh=h/r;X.drawImage(im,(im.width-sw)*fx,(im.height-sh)*fy,sw,sh,x,y,w,h)}
+function v9KbAt(k,t){const h=hh(String(k).length*31+String(k).charCodeAt(0)|0,String(k).charCodeAt(String(k).length-1)|0,9),e=Math.min(1,t/1500),s=e*e*(3-2*e),
+ a=[[.5,.5,.5,.42],[.38,.5,.62,.5],[.62,.45,.4,.55],[.5,.62,.5,.4]][(h*4)|0];return{z:1.03+.1*s,fx:a[0]+(a[2]-a[0])*s,fy:a[1]+(a[3]-a[1])*s}}
+function v9Pic(im,key,dim){if(!im)return;const K=V9.kb;if(K.k!==key){K.pk=K.k;K.pim=K.im;K.pt=T-(K.t0||T);K.k=key;K.t0=T}K.im=im;const t=T-K.t0;hd(1);
+ const one=(im,k,t,al)=>{const v=v9KbAt(k,t);X.globalAlpha=al;if(OX>0){X.drawImage(v9Blur(im),0,0,W,H);v9Cover(im,OX,0,512,448,v.z,v.fx,v.fy)}else v9Cover(im,0,0,W,H,v.z,v.fx,v.fy);X.globalAlpha=1};
+ const cf=Math.min(1,t/22);if(cf<1&&K.pim&&K.pim!==im)one(K.pim,K.pk,K.pt+t,1);one(im,key,t,cf<1&&K.pim&&K.pim!==im?cf:1);hd(0);
+ if(dim){X.fillStyle='rgba(0,0,0,'+dim+')';X.fillRect(0,0,W,H)}}
+// ---------- UI 視窗質感：和紙紋理＋快取 ----------
+const V9BX=new Map();let V9NZ=null;
+function v9Noise(){if(V9NZ)return V9NZ;return V9NZ=mk(96,96,g=>{for(let i=0;i<1400;i++){const x=hh(i,1,41)*96,y=hh(i,2,41)*96,l=hh(i,3,41);g.fillStyle=l<.5?'rgba(255,240,200,.10)':'rgba(0,0,0,.16)';g.fillRect(x,y,1+(l*2|0),1)}
+ g.strokeStyle='rgba(255,235,190,.05)';for(let i=0;i<14;i++){g.beginPath();const y=hh(i,5,41)*96;g.moveTo(0,y);g.bezierCurveTo(30,y+hh(i,6,41)*10-5,60,y-hh(i,7,41)*10+5,96,y);g.stroke()}})}
+box=function(x,y,w,h){w=Math.round(w);h=Math.round(h);const s=SC,k=w+'x'+h+'@'+s;let c=V9BX.get(k);
+ if(!c){if(V9BX.size>160)V9BX.clear();c=mk((w+6)*s,(h+6)*s,g=>{g.imageSmoothingEnabled=true;g.scale(s,s);const R=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  g.fillStyle='rgba(0,0,0,.35)';R(4,6,w-4,h-4,9);g.fill();
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(40,48,92,.95)');gr.addColorStop(.5,'rgba(22,28,60,.95)');gr.addColorStop(1,'rgba(10,13,32,.96)');R(2,2,w-4,h-4,9);g.fillStyle=gr;g.fill();
+  g.save();R(2,2,w-4,h-4,9);g.clip();g.fillStyle=g.createPattern(v9Noise(),'repeat');g.fillRect(0,0,w,h);const hl=g.createLinearGradient(0,0,0,Math.min(40,h*.5));hl.addColorStop(0,'rgba(255,255,255,.13)');hl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hl;g.fillRect(0,0,w,Math.min(40,h*.5));g.restore();
+  g.lineWidth=2.5;const sg=g.createLinearGradient(0,0,w,h);sg.addColorStop(0,'#f0d488');sg.addColorStop(.5,'#b88a34');sg.addColorStop(1,'#e8c870');g.strokeStyle=sg;R(2,2,w-4,h-4,9);g.stroke();
+  R(6.5,6.5,w-13,h-13,6);g.lineWidth=1;g.strokeStyle='rgba(240,220,160,.45)';g.stroke();
+  g.fillStyle='#e8c870';for(const[cx,cy]of[[7,7],[w-7,7],[7,h-7],[w-7,h-7]]){g.beginPath();g.moveTo(cx,cy-4);g.lineTo(cx+4,cy);g.lineTo(cx,cy+4);g.lineTo(cx-4,cy);g.fill();g.fillStyle='#fff6d0';g.fillRect(cx-.5,cy-2,1,1);g.fillStyle='#e8c870'}});V9BX.set(k,c)}
+ const p=X.imageSmoothingEnabled;X.imageSmoothingEnabled=true;X.drawImage(c,x,y,w+6,h+6);X.imageSmoothingEnabled=p};
+// ---------- 減少每幀 GC：漸層改快取貼圖 ----------
+const v9Rad=(k,stops)=>fxCv('rad'+k,128,128,g=>{const r=g.createRadialGradient(64,64,0,64,64,64);stops.forEach(([o,c])=>r.addColorStop(o,c));g.fillStyle=r;g.fillRect(0,0,128,128)});
+fxHalo=function(x,y,r,col='255,210,140'){X.drawImage(v9Rad('h'+col,[[0,'rgba('+col+',.38)'],[.6,'rgba('+col+',.12)'],[1,'rgba('+col+',0)']]),x-r,y-r,r*2,r*2)};
+fxEdge=function(tx,ty,sx,sy,L){const a=.42+.18*Math.sin(T/18+tx*.9+ty*1.3),st=[[0,'rgba(240,248,255,1)'],[.45,'rgba(220,240,255,.35)'],[1,'rgba(220,240,255,0)']];const pa=X.globalAlpha;X.globalAlpha=a;
+ if(L(tx,ty-1))X.drawImage(fxG('eT',32,6,0,1,st),sx,sy);if(L(tx,ty+1))X.drawImage(fxG('eB',32,6,0,1,st.map(([o,c])=>[1-o,c])),sx,sy+26);
+ if(L(tx-1,ty))X.drawImage(fxG('eL',6,32,1,0,st),sx,sy);if(L(tx+1,ty))X.drawImage(fxG('eR',6,32,1,0,st.map(([o,c])=>[1-o,c])),sx+26,sy);X.globalAlpha=pa};
+fxClouds=function(ox,oy,al=1){const c=v9Rad('cl',[[0,'rgba(10,20,30,.16)'],[.08,'rgba(10,20,30,.16)'],[1,'rgba(10,20,30,0)']]),pa=X.globalAlpha;X.globalAlpha=al;
+ for(let i=0;i<5;i++){const sp=.12+hh(i,1,3)*.1,px=((hh(i,2,3)*2400+T*sp-ox)%(W+520)+W+520)%(W+520)-260,py=((hh(i,4,3)*1800+T*sp*.35-oy)%(H+300)+H+300)%(H+300)-150,r=140+hh(i,5,3)*80;X.drawImage(c,px-Math.min(230,r*1.6),py-Math.min(110,r*.75),Math.min(230,r*1.6)*2,Math.min(110,r*.75)*2)}X.globalAlpha=pa};
+fxMist=function(ox,oy,a=.18){const c=v9Rad('mi',[[0,'rgba(235,235,240,1)'],[1,'rgba(235,235,240,0)']]),pa=X.globalAlpha;X.globalAlpha=Math.min(1,a);
+ for(let i=0;i<4;i++){const y=((hh(i,21,3)*H+Math.sin(T/200+i)*30-oy*.3)%(H+120)+H+120)%(H+120)-60,x=((T*(.2+i*.07)-ox*.5+hh(i,23,3)*W)%(W*2)+W*2)%(W*2)-W/2;X.drawImage(c,x-320,y-70,640,140)}X.globalAlpha=pa};
+const _fxP39=fxParts;fxParts=function(kind,n,ox,oy){n=V9.lowq?Math.ceil(n*.5):n;if(kind!=='firefly')return _fxP39(kind,n,ox,oy);const c=v9Rad('ff',[[0,'rgba(220,255,140,.8)'],[1,'rgba(220,255,140,0)']]);
+ for(let i=0;i<n;i++){const a=hh(i,11,7),b=hh(i,13,7),x=((a*W+Math.sin(T/60+i)*40-ox*.2)%W+W)%W,y=((b*H+Math.cos(T/70+i*1.3)*30-oy*.2)%H+H)%H,al=Math.max(0,Math.sin(T/25+i*2.3));if(al<.02)continue;X.globalAlpha=al;X.drawImage(c,x-7,y-7,14,14)}X.globalAlpha=1};
+drawNight=function(a,L){if(!NCV)NCV=document.createElement('canvas');const c=NCV,w=Math.ceil(W/2),h=H/2;if(c.width!==w||c.height!==h){c.width=w;c.height=h}const g=c.getContext('2d');
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,h);g.fillStyle='rgba(10,14,52,'+(.62*a)+')';g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';
+ const sp=v9Rad('nl',[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]);if(V9.lowq)L=L.slice(0,14);for(const[x,y,r,k]of L){g.globalAlpha=k;g.drawImage(sp,(x-r)/2,(y-r)/2,r,r)}g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ X.drawImage(c,0,0,w*2,h*2);X.save();X.globalCompositeOperation='lighter';X.globalAlpha=a*.75;for(const[x,y,r]of L)fxHalo(x,y,r*.8*(1+.05*Math.sin(T/7+x)),'255,176,84');X.restore()};
+// ---------- 地圖分塊快取（離屏 canvas） ----------
+const CK={m:new Map(),pass:0,first:0,bytes:0,CH:8,dyn:{world:'~1',town:'~N',room:'o',dun:'~ozJ'}};
+function v9CkFlush(){for(const v of CK.m.values())v.c.width=0;CK.m.clear();CK.bytes=0}
+let CKD=0;const _ld39=ld;ld=function(n){if(!IM[n]){const r=_ld39(n);IM[n].addEventListener('load',()=>{CKD=1});return r}return _ld39(n)};for(const k in IM)if(!IM[k].complete)IM[k].addEventListener('load',()=>{CKD=1});
+const v9Dyn=(k,c)=>(CK.dyn[k]||'').includes(c);
+function v9ShadeTile(g,k,tx,ty,sx,sy){const c=tileAt(tx,ty),S=(a,b)=>fxSolid(k,tileAt(a,b));
+ if(S(tx,ty)){if(k==='dun'&&!S(tx,ty+1)&&tileAt(tx,ty+1)!=='X'){g.drawImage(fxG('cf',32,14,0,1,[[0,'rgba(20,14,10,.25)'],[1,'rgba(10,6,4,.75)']]),sx,sy+18);g.fillStyle='rgba(255,240,210,.16)';g.fillRect(sx,sy+17,32,2)}
+  if(k==='dun'){g.fillStyle='rgba(0,0,0,.28)';if(!S(tx,ty-1))g.fillRect(sx,sy,32,2);if(!S(tx-1,ty))g.fillRect(sx,sy,2,32);if(!S(tx+1,ty))g.fillRect(sx+30,sy,2,32)}return}
+ if(c==='X')return;if(k==='dun'&&c==='z'){X.save();X.globalCompositeOperation='lighter';fxHalo(sx+16,sy+14,44+4*Math.sin(T/5+tx),'255,140,50');X.restore()}
+ if(S(tx,ty-1)){const d=k==='dun'?12:k==='room'?14:10,a=k==='town'?.32:.45;g.drawImage(fxG('t'+d+a,32,d,0,1,[[0,'rgba(0,0,0,'+a+')'],[1,'rgba(0,0,0,0)']]),sx,sy)}
+ if(S(tx-1,ty))g.drawImage(fxG('l',9,32,1,0,[[0,'rgba(0,0,0,.3)'],[1,'rgba(0,0,0,0)']]),sx,sy);if(k!=='town'&&S(tx+1,ty))g.drawImage(fxG('r',6,32,1,0,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.18)']]),sx+26,sy);
+ if(g!==X||!fxWater(k,c))return;const U=(a,b)=>!fxWater(k,tileAt(a,b));if(U(tx,ty-1))X.drawImage(fxG('w',32,12,0,1,[[0,'rgba(10,30,40,.45)'],[1,'rgba(10,30,40,0)']]),sx,sy);
+ X.strokeStyle='rgba(255,255,255,.22)';X.lineWidth=1;X.beginPath();for(let r=0;r<2;r++){const yy=sy+9+r*13+Math.sin(T/22+tx+r)*2,xx=sx+((T*.25+tx*11+r*16)%32);X.moveTo(xx-6,yy);X.quadraticCurveTo(xx,yy-2,xx+6,yy)}X.stroke();
+ fxEdge(tx,ty,sx,sy,(a,b)=>!fxWater(k,tileAt(a,b))&&tileAt(a,b)!=='X');fxGlint(tx,ty,sx,sy);
+ if(c==='o'){X.fillStyle='rgba(70,66,60,.9)';if(U(tx,ty-1))X.fillRect(sx,sy,32,3);if(U(tx,ty+1))X.fillRect(sx,sy+29,32,3);if(U(tx-1,ty))X.fillRect(sx,sy,3,32);if(U(tx+1,ty))X.fillRect(sx+29,sy,3,32);
+  const st=v9Rad('st',[[0,'rgba(255,255,255,1)'],[1,'rgba(255,255,255,0)']]);for(let i=0;i<2;i++){const p=((T*.012+hh(tx,ty,30+i))%1),y=sy+20-p*44,x=sx+10+i*12+Math.sin(T/30+i+tx)*5,r=8+p*12;X.globalAlpha=.32*Math.sin(p*Math.PI);X.drawImage(st,x-r,y-r,r*2,r*2)}X.globalAlpha=1}}
+function v9WIcons(g,x0,y0,x1,y1,ox,oy){for(let ty=y0;ty<y1;ty++)for(let tx=x0;tx<x1;tx++){const c=tileAt(tx,ty);let n=null;
+  if(c==='f'||c==='^'){const im=ld('wo_'+(c==='f'?'tree':y_snow(tx,ty)?'snow':'mtn')+'.png');if(im){const im2=c==='f'?wtree(im,tx,ty):im,z=c==='f'?42:46,j=(hh(tx,ty,3)-.5)*6;g.drawImage(im2,tx*32-ox+16-z/2+j,ty*32-oy+33-z*126/128,z,z)}continue}
+  if(c>='A'&&c<='N')n=TOWNS[c.charCodeAt(0)-65].ic;else if(DENT[c]&&c!=='1')n=DENT[c].ic;if(!n)continue;const im=wIcon(n);if(!im)continue;const S=n==='castle'?54:48,s=S/Math.max(im.width,im.height),w=im.width*s,h=im.height*s;g.drawImage(im,tx*32-ox+16-w/2,ty*32-oy+30-h,w,h)}}
+function v9Chunk(cx,cy){const key=v9Key()+cx+','+cy;let e=CK.m.get(key);if(e){CK.m.delete(key);CK.m.set(key,e);return e}
+ const m=MAP,k=m.k,N=CK.CH,sz=N*32,s=SC,dyn=[],X0=cx*N,Y0=cy*N;
+ const c=mk(sz*s,sz*s,g=>{g.setTransform(s,0,0,s,0,0);g.imageSmoothingEnabled=false;
+  for(let ty=Y0;ty<Y0+N;ty++)for(let tx=X0;tx<X0+N;tx++){const ch=tileAt(tx,ty);if(v9Dyn(k,ch)){dyn.push([tx,ty,ch]);continue}const im=_timg39(ch,tx,ty);if(im)g.drawImage(im,(tx-X0)*32,(ty-Y0)*32,32,32)}
+  if(k!=='world')for(let ty=Y0;ty<Y0+N;ty++)for(let tx=X0;tx<X0+N;tx++){if(!v9Dyn(k,tileAt(tx,ty)))v9ShadeTile(g,k,tx,ty,(tx-X0)*32,(ty-Y0)*32)}
+  else{g.imageSmoothingEnabled=true;v9WIcons(g,X0-2,Y0-1,X0+N+2,Y0+N+3,X0*32,Y0*32)}});
+ e={c,dyn};CK.m.set(key,e);CK.bytes+=sz*sz*s*s*4;
+ while(CK.bytes>72e6&&CK.m.size>4){const[k0,v]=CK.m.entries().next().value;CK.m.delete(k0);CK.bytes-=v.c.width*v.c.height*4;v.c.width=0}return e}
+let CKR=null,CKN=0;function v9Key(){const m=MAP;if(!m.__v9)m.__v9=++CKN;return m.__v9+'|'+(m.rv||'')+'|'+(m.t&&typeof TS==='function'?TS(m.t).se:'')+'|'+(G.F.path?1:0)+'|'}
+function v9Chunks(){const[ox,oy]=CKR,N=CK.CH,sz=N*32,tx0=Math.floor(ox/32),ty0=Math.floor(oy/32),tx1=tx0+Math.ceil(W/32)+1,ty1=ty0+15;let bud=BOT?99:6;const vis=[];
+ for(let cy=Math.floor(ty0/N);cy<=Math.floor((ty1-1)/N);cy++)for(let cx=Math.floor(tx0/N);cx<=Math.floor((tx1-1)/N);cx++){const key=v9Key()+cx+','+cy;
+  if(!CK.m.has(key)&&bud--<=0){vis.push({miss:1,cx,cy});continue}vis.push({e:v9Chunk(cx,cy),cx,cy})}
+ for(const v of vis){if(v.miss)continue;for(const[tx,ty,c]of v.e.dyn){const im=_timg39(c,tx,ty);if(im)X.drawImage(im,tx*32-ox,ty*32-oy,32,32)}}
+ for(const v of vis){if(v.miss){for(let ty=v.cy*N;ty<v.cy*N+N;ty++)for(let tx=v.cx*N;tx<v.cx*N+N;tx++){const im=_timg39(tileAt(tx,ty),tx,ty);if(im)X.drawImage(im,tx*32-ox,ty*32-oy,32,32)}continue}X.drawImage(v.e.c,v.cx*sz-ox,v.cy*sz-oy,sz,sz)}
+ CKR.vis=vis}
+const _timg39=timg;timg=function(c,x,y){if(CK.pass){if(CK.first){CK.first=0;v9Chunks()}return null}return _timg39(c,x,y)};
+const _wic39=wIconDraw;wIconDraw=function(ox,oy){if(CK.pass&&CKR&&CKR.vis&&!CKR.vis.some(v=>v.miss))return;return _wic39(ox,oy)};
+const _sh39=fxShade;fxShade=function(m,ox,oy,tx0,ty0){if(CK.pass&&CKR&&CKR.vis&&m.k!=='world'){for(const v of CKR.vis){if(v.miss)continue;for(const[tx,ty]of v.e.dyn)v9ShadeTile(X,m.k,tx,ty,tx*32-ox,ty*32-oy)}}else _sh39(m,ox,oy,tx0,ty0);v9Reflect(m,ox,oy)};
+const _df39=drawField;drawField=function(){if(window.V9NOCK)return _df39();if(CKD){CKD=0;v9CkFlush()}const[ox,oy]=camO();let o=[ox,oy];if(MV){const p=MV.t-32;const m=MAP;if(m.k==='world'||!(m.k==='room')){o=v9Cam()}}CKR=o;CK.pass=1;CK.first=1;try{_df39()}finally{CK.pass=0;CK.first=0}};
+function v9Cam(){const m=MAP,room=m.k==='room';let cx=G.x*32,cy=G.y*32;if(MV){const p=MV.t-32;cx+=DX[MV.d]*p;cy+=DY[MV.d]*p}let ox=cx-W/2+16,oy=cy-208;const mw=m.rows&&m.rows[0]?m.rows[0].length*32:0,mh=m.rows?m.rows.length*32:0;
+ if(room){ox=(mw-W)/2;oy=(mh-448)/2}else if(m.k!=='world'){ox=mw<W?(mw-W)/2:clamp(ox,0,mw-W);oy=mh<448?(mh-448)/2:clamp(oy,0,mh-448)}return[ox,oy]}
+// ---------- 水面倒影 ----------
+function v9Chars(ox,oy){const L=[],CS=MAP.k==='world'?44:48;let cx=G.x*32,cy=G.y*32;if(MV){const p=MV.t-32;cx+=DX[MV.d]*p;cy+=DY[MV.d]*p}
+ L.push({x:cx-ox,y:cy-oy,im:wfi(spr('ryoma'),G.dir,MV,G.stp),who:'p'});
+ for(let i=1;i<G.P.length;i++){const to=G.trail[i-1];if(!to)continue;const fr=G.trail[i];let x=to[0],y=to[1];if(MV&&fr){const p=MV.t/32;x=fr[0]+(to[0]-fr[0])*p;y=fr[1]+(to[1]-fr[1])*p}L.push({x:x*32-ox,y:y*32-oy,im:wfi(spr(G.P[i].id),fr?fr[2]:to[2],MV,G.stp)})}
+ for(const n of NPCL){if(n.foe)continue;const q=npcPos(n);L.push({x:q[0]*32-ox,y:q[1]*32-oy,im:wfi(spr(n.s),n.dir||0,n.mv,n.stp),n})}return{L,CS}}
+function v9Reflect(m,ox,oy){if(m.k==='room'||V9.lowq>1)return;const{L,CS}=v9Chars(ox,oy);hd(1);
+ for(const c of L){if(c.x<-40||c.x>W+40||c.y<-60||c.y>H+40)continue;const tx=Math.round((c.x+ox)/32),ty=Math.round((c.y+oy)/32);if(!fxWater(m.k,tileAt(tx,ty+1)))continue;
+  const by=c.y+32;X.save();X.beginPath();X.rect(c.x-12,by,56,32);X.clip();X.globalAlpha=.3;for(let s=0;s<4;s++){const dx=Math.sin(T/14+s*1.3+tx)*1.5;X.save();X.beginPath();X.rect(c.x-12,by+s*8,56,8);X.clip();X.translate(c.x+16+dx,by);X.scale(1,-.85);X.drawImage(c.im,-CS/2,-CS+4,CS,CS);X.restore()}X.restore()}hd(0)}
+// ---------- NPC 自然動作：轉頭、看玩家、工作（掃地・叫賣・釣魚・嬉戲） ----------
+const _bn39=buildNpcs;buildNpcs=function(loc){const L=_bn39(loc);if(MAP&&MAP.k==='town'){for(const n of L){if(n.boss||n.foe||n.k==='K')continue;const b=String(n.s).replace(/\d+$/,''),h=hh(n.x,n.y,77),near=s=>[[0,1],[1,0],[0,-1],[-1,0]].find(([a,c])=>s.includes(tileAt(n.x+a,n.y+c)));
+  const amb=typeof n.t!=='function';let w=null;let wt=near('~');
+  if(amb&&!wt&&(b==='man'||b==='old')&&h<.5&&!L.some(o=>o.job==='fish')){let best=null;for(let r=1;r<=4&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r&&!best;dx++){const x=n.x+dx,y=n.y+dy;if(tileAt(x,y)!==','&&tileAt(x,y)!=='.'&&tileAt(x,y)!=='g')continue;if(L.some(o=>o!==n&&o.x===x&&o.y===y))continue;if([[0,1],[1,0],[0,-1],[-1,0]].some(([a,c])=>tileAt(x+a,y+c)==='~'))best=[x,y]}
+   if(best){n.x=n.hx=best[0];n.y=n.hy=best[1];wt=near('~')}}
+  if(amb&&wt&&(b==='man'||b==='old'))w='fish';else if(amb&&near('VU')&&(b==='man'||b==='wom'))w='sell';else if(amb&&b==='wom'&&h<.45)w='sweep';else if(amb&&b==='girl'&&h<.6)w='play';
+  if(w){n.job=w;n.still=1;if(w==='fish')n.dir=wt[1]>0?0:wt[1]<0?3:wt[0]>0?2:1}}}return L};
+function v9NpcIdle(){if(!MAP||MAP.k==='world'||!NPCL||BOT||SCN!=='field')return;for(const n of NPCL){if(n.mv||n.foe)continue;
+ const dx=G.x-n.x,dy=G.y-n.y,d=Math.abs(dx)+Math.abs(dy);if(n.job==='fish')continue;
+ if(d<=2&&!busy){const want=Math.abs(dx)>=Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);if(n.dir!==want&&((T+n.x*7)%24===0))n.dir=want;continue}
+ if(!n.boss&&(T+n.x*37+n.y*11)%260===0&&hh(n.x,T,5)<.5)n.dir=[0,1,2,3][(hh(n.y,T,6)*4)|0]}}
+const _np39=npcPos;npcPos=function(n){const p=_np39(n);if(!n.job||n.mv)return p;const t=T+n.x*13;
+ if(n.job==='play'){const c=t%90;return[p[0],p[1]-(c<20?Math.sin(c/20*Math.PI)*.22:0)]}if(n.job==='sweep')return[p[0]+Math.sin(t/12)*.04,p[1]];return p};
+function v9Props(m,ox,oy){if(m.k!=='town')return;const rain=V9.wx.k==='rain'&&V9.wx.a>.3;for(const n of NPCL){if(n.foe)continue;const q=npcPos(n),x=q[0]*32-ox,y=q[1]*32-oy;if(x<-40||x>W+40||y<-60||y>H+40)continue;const t=T+n.x*13;
+ if(n.job==='sweep'){const a=Math.sin(t/12)*.5;X.save();X.translate(x+24,y+10);X.rotate(a);X.fillStyle='#7a5a30';X.fillRect(-1,0,2,22);X.fillStyle='#c8a860';X.beginPath();X.moveTo(-6,20);X.lineTo(6,20);X.lineTo(4,28);X.lineTo(-4,28);X.fill();X.restore();
+  if(t%24<10){X.fillStyle='rgba(200,180,140,.5)';X.fillRect(x+26+(t%24),y+30-(t%24)/3,2,2);X.fillRect(x+30+(t%24)*.6,y+29,2,2)}}
+ else if(n.job==='fish'){const dd=n.dir,ex=x+16+(dd===2?44:dd===1?-44:0),ey=y+(dd===0?50:dd===3?-20:20),bob=Math.sin(t/18)*2+(t%300<20?5:0);
+  const hx=x+16+(dd===2?8:dd===1?-8:0),hy=y+(dd===3?6:22),rx=hx+(ex-hx)*.75,ry=hy+(ey-hy)*.75-16;X.strokeStyle='#5a3a1a';X.lineWidth=2;X.beginPath();X.moveTo(hx,hy);X.lineTo(rx,ry);X.stroke();X.strokeStyle='rgba(255,255,255,.6)';X.lineWidth=1;X.beginPath();X.moveTo(rx,ry);X.quadraticCurveTo(ex,ry+4,ex,ey+bob);X.stroke();
+  X.fillStyle='#e03020';X.fillRect(ex-2,ey+bob-2,4,4);X.fillStyle='#fff';X.fillRect(ex-2,ey+bob-3,4,1);if(t%300<40){X.strokeStyle='rgba(255,255,255,'+(.5-(t%300)/80)+')';X.beginPath();X.ellipse(ex,ey+3,4+(t%300)/4,2+(t%300)/10,0,0,7);X.stroke()}}
+ else if(n.job==='sell'&&t%300<90){const s=['來喔～','便宜賣！','剛出爐的！','好東西喔'][(n.x+n.y)%4];v9Bub(x+16,y-30,s,Math.min(1,(t%300)/8))}
+ if(rain&&!n.job&&hh(n.x,n.y,9)<.55){const c=['#c8341e','#2a4a8a','#d8a040'][(n.x+n.y)%3];X.fillStyle=c;X.beginPath();X.ellipse(x+16,y-22,19,8,0,Math.PI,0);X.fill();X.fillStyle='rgba(0,0,0,.25)';X.fillRect(x-3,y-22,38,2);X.fillStyle='rgba(255,255,255,.25)';for(let i=-2;i<=2;i++){X.fillRect(x+16+i*7,y-29+Math.abs(i)*2,1,7-Math.abs(i))}X.fillStyle='#5a3a1a';X.fillRect(x+15,y-28,2,30)}}}
+function v9Bub(x,y,s,al=1){X.save();X.globalAlpha=al;X.font='600 11px '+FONT;const w=X.measureText(s).width+10;X.fillStyle='rgba(255,250,236,.95)';rr(x-w/2,y-9,w,18,6);X.fill();X.beginPath();X.moveTo(x-3,y+9);X.lineTo(x+3,y+9);X.lineTo(x,y+14);X.fill();
+ X.fillStyle='#3a2410';X.textAlign='center';X.textBaseline='middle';X.fillText(s,x,y+1);X.restore()}
+// ---------- 表情泡泡＋劇情走位 API ----------
+function emote(who,k,d=70){if(BOT)return;V9.emo.push({who,k,t:0,d})}
+async function emoteW(who,k,d=60){if(BOT)return;emote(who,k,d);for(let i=0;i<d;i++)await frame()}
+async function actorWalk(n,dirs){for(const d of[].concat(dirs)){n.dir=d;const nx=n.x+DX[d],ny=n.y+DY[d];if(BOT||!walk(nx,ny)||(nx===G.x&&ny===G.y)){if(!BOT)await wait(8);continue}
+  n.mv={fx:n.x,fy:n.y,t:0};n.x=nx;n.y=ny;n.stp=!n.stp;for(let i=0;i<40&&n.mv;i++)await frame();n.mv=null}}
+async function actorApproach(n,max=3){if(BOT||!n)return;for(let i=0;i<max;i++){const dx=G.x-n.x,dy=G.y-n.y;if(Math.abs(dx)+Math.abs(dy)<=1)break;const d=Math.abs(dx)>=Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);await actorWalk(n,d)}
+ const dx=G.x-n.x,dy=G.y-n.y;n.dir=Math.abs(dx)>=Math.abs(dy)?(dx>0?2:1):(dy>0?0:3);G.dir=[1,0,3,2][n.dir]}
+const npcK=k=>NPCL&&NPCL.find(n=>n.k===k);
+function v9Emotes(ox,oy){if(!V9.emo.length)return;const CS=MAP.k==='world'?44:48;for(const e of V9.emo){let x,y;if(e.who==='p'){let cx=G.x*32,cy=G.y*32;if(MV){const p=MV.t-32;cx+=DX[MV.d]*p;cy+=DY[MV.d]*p}x=cx-ox;y=cy-oy}
+  else if(e.who&&e.who.s){const q=npcPos(e.who);x=q[0]*32-ox;y=q[1]*32-oy}else continue;const s=e.t<8?e.t/8*1.25:e.t<12?1.25-(e.t-8)/4*.25:1,al=e.t>e.d-10?(e.d-e.t)/10:1;
+  X.save();X.globalAlpha=Math.max(0,al);X.translate(x+16,y-CS+18-(e.t<12?4*Math.sin(e.t/12*Math.PI):0));X.scale(s,s);X.fillStyle='#fffaf0';X.strokeStyle='#3a2410';X.lineWidth=2;rr(-14,-26,28,24,8);X.fill();X.stroke();X.beginPath();X.moveTo(-4,-3);X.lineTo(4,-3);X.lineTo(0,5);X.closePath();X.fill();
+  const c={'!':'#d02818','?':'#2a5ab8','…':'#3a2410','♪':'#c03080','汗':'#3a8ad8','怒':'#d02818','♥':'#e04070'}[e.k]||'#3a2410';
+  if(e.k==='汗'){X.fillStyle=c;X.beginPath();X.moveTo(0,-22);X.quadraticCurveTo(7,-12,0,-7);X.quadraticCurveTo(-7,-12,0,-22);X.fill()}
+  else if(e.k==='怒'){X.strokeStyle=c;X.lineWidth=2.5;for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){X.beginPath();X.moveTo(a*2,-14+b*2);X.quadraticCurveTo(a*7,-14+b*2,a*7,-14+b*7);X.stroke()}}
+  else if(e.k==='♥'){X.fillStyle=c;X.beginPath();X.moveTo(0,-8);X.bezierCurveTo(-12,-16,-6,-26,0,-19);X.bezierCurveTo(6,-26,12,-16,0,-8);X.fill()}
+  else{X.font='bold 17px '+FONT;X.textAlign='center';X.textBaseline='middle';X.fillStyle=c;X.fillText(e.k==='…'?'…':e.k,0,-13)}X.restore()}}
+// ---------- 天氣（雨・雪・霧，依季節與日子決定）＋雲影 ----------
+function v9WxTarget(){const m=MAP;if(!m||!G)return'clear';const f=Q.get('wx');if(f)return f;if(m.k==='room')return V9.wx.tgt;
+ let se='sum',seed=7;if(m.k==='world'){se=wSea(G.x,G.y);seed=1}else if(m.k==='town'){se=TS(m.t).se;seed=(m.t.i||0)+3}else if(m.k==='dun'){const th=m.d.th;if(m.id==='kurama'||th==='mtn')return hh((G.steps/640)|0,5,61)<.45?'fog':'clear';return'clear'}
+ const h=hh((G.steps/640)|0,seed,61);if(se==='win')return h<.35?'snow':h<.5?'fog':'clear';if(m.k==='town'&&m.t.id==='satsu')return h<.15?'rain':'clear';return h<.24?'rain':h<.34?'fog':'clear'}
+function v9Wx(){const w=V9.wx;if(T%30===0&&SCN==='field'){const t=v9WxTarget();if(t!==w.tgt){const old=w.tgt;w.tgt=t;if(!BOT&&MAP&&MAP.k!=='room'&&w.a>.2===false&&t!=='clear'&&old==='clear')toast({rain:'淅淅瀝瀝地下起雨來了……',snow:'細雪紛飛。',fog:'起霧了，四周白茫茫一片。'}[t]||'',90)}}
+ if(w.k!==w.tgt){w.a-=.01;if(w.a<=0){w.a=0;w.k=w.tgt}}else if(w.k!=='clear')w.a=Math.min(1,w.a+.006)}
+function v9WxDraw(m,ox,oy){const w=V9.wx;if(m.k==='room'||!w.a)return;const a=w.a,lq=V9.lowq;
+ if(w.k==='rain'){X.fillStyle='rgba(20,30,52,'+(.2*a)+')';X.fillRect(0,0,W,H);const n=Math.round((lq?60:130)*a);X.strokeStyle='rgba(200,215,240,'+(.42*a)+')';X.lineWidth=1;X.beginPath();
+  for(let i=0;i<n;i++){const sp=9+hh(i,3,88)*5,y=((hh(i,1,88)*H*1.3+T*sp)%(H+40))-20,x=((hh(i,2,88)*W*1.2-T*sp*.22-ox*.9)%(W+40)+W+40)%(W+40)-20;X.moveTo(x,y);X.lineTo(x-3,y+13)}X.stroke();
+  X.strokeStyle='rgba(220,230,250,'+(.4*a)+')';X.beginPath();for(let i=0;i<(lq?14:30);i++){const p=((T+i*17)%24)/24,x=(hh(i,5,88)*W+((T/24|0)*97+i*31)%W)%W,y=(hh(i,6,88)*H+((T/24|0)*53+i*47)%H)%H;X.moveTo(x+3+p*6,y);X.ellipse(x,y,3+p*6,1+p*2,0,0,7)}X.stroke();
+  if(nightA()>.5&&(T%900)<8&&hh(T/900|0,1,3)<.5){X.fillStyle='rgba(230,235,255,'+(.35*(1-(T%900)/8))+')';X.fillRect(0,0,W,H)}}
+ else if(w.k==='snow'){X.fillStyle='rgba(210,222,245,'+(.12*a)+')';X.fillRect(0,0,W,H);const pa=X.globalAlpha;X.globalAlpha=a;fxParts('snow',lq?40:90,ox*1.4,oy*1.4);X.globalAlpha=pa}
+ else if(w.k==='fog'){X.fillStyle='rgba(225,228,235,'+(.16*a)+')';X.fillRect(0,0,W,H);if(!lq)fxMist(ox,oy,.32*a);fxMist(ox*.6+300,oy*.6,.22*a)}}
+const _atm39=fxAtmos;fxAtmos=function(m,ox,oy){if(m.k==='town'&&V9.wx.k==='clear'&&nightA()<.3&&!V9.lowq)fxClouds(ox,oy,.55);v9Props(m,ox,oy);_atm39(m,ox,oy);v9WxDraw(m,ox,oy);v9Emotes(ox,oy)};
+// ---------- 對話快轉（按住 X）・自動播放（Q 或點「自動」） ----------
+function v9Input(){if(BOT||!MW){V9.ffc=0;V9.auc=0;return}const free=!MENUS.length;
+ if(held.b&&free){V9.ffc++;if(MW.n<MW.max)MW.n=Math.min(MW.max,MW.n+6);else if(MW.arrow&&handler&&V9.ffc>10&&V9.ffc%5===0)push('a')}else V9.ffc=0;
+ if(V9.auto&&free&&MW.arrow&&handler&&MW.n>=MW.max){if(++V9.auc>50+MW.max*2.2){V9.auc=0;push('a')}}else V9.auc=0}
+addEventListener('keydown',e=>{if((e.key==='q'||e.key==='Q')&&!e.repeat){V9.auto^=1;toast(V9.auto?'自動播放：開':'自動播放：關',60)}});
+cv.addEventListener('pointerdown',e=>{if(!MW||typeof toLogic!=='function')return;const[lx,ly]=toLogic(e),x=lx-OX-v9BX();if(x>=410&&x<=494&&ly>=280&&ly<=306){V9.auto^=1;toast(V9.auto?'自動播放：開':'自動播放：關',60);e.stopImmediatePropagation();e.preventDefault()}},true);
+// 論戰時右側有相剋表，按鈕往左讓開
+function v9BX(){return SCN==='debate'?-142:0}
+function v9Badges(){if(MW&&!BOT){const on=V9.auto,ff=V9.ffc>0;X.save();X.translate(v9BX(),0);X.globalAlpha=.9;X.fillStyle=on?'rgba(200,150,40,.95)':'rgba(20,24,48,.85)';rr(414,284,78,20,6);X.fill();X.strokeStyle='#c9a24a';X.lineWidth=1;X.stroke();
+  txt((ff?'▶▶快轉':on?'▶自動':'▷自動')+'(Q)',453,287,on||ff?'#fff':'#bbb',11,'center');X.restore()}
+ if(V9.svi>0){V9.svi--;X.save();X.globalAlpha=Math.min(1,V9.svi/15);X.translate(480,24);X.rotate(T/8);X.strokeStyle='#ffd86a';X.lineWidth=2;X.beginPath();X.arc(0,0,7,0,4.5);X.stroke();X.restore();txt('已記錄',466,17,'rgba(255,216,106,'+Math.min(1,V9.svi/15)+')',11,'right')}}
+const _sv39=save;save=function(){_sv39.apply(this,arguments);if(!BOT)V9.svi=70};
+// ---------- 轉場：紙拉門（開門）・圓形（進出城鎮）・浪濤（上下船） ----------
+const _fade39=fade;fade=async function(fn){const k=V9.next;V9.next=null;if(!k||BOT)return _fade39(fn);for(let i=0;i<=12;i++){V9.trs={k,p:i/12};await frame()}await fn();for(let i=12;i>=0;i--){V9.trs={k,p:i/12};await frame()}V9.trs=null};
+async function v9Curtain(k,on){if(BOT)return;for(let i=0;i<=14;i++){V9.trs={k,p:on?i/14:1-i/14};await frame()}if(!on)V9.trs=null}
+const _arr39=arrive;arrive=function(){const k=MAP.k,c=tileAt(G.x,G.y);V9.next=k==='town'?(c==='d'?'door':'iris'):k==='room'?'door':'iris';try{return _arr39()}finally{V9.next=null}};
+const _sail39=sail;sail=async function(to){if(BOT)return _sail39(to);await v9Curtain('wave',1);const p=_sail39(to);await v9Curtain('wave',0);return p};
+function v9Shoji(){return fxCv('shoji',256,448,(g,w,h)=>{g.fillStyle='#efe6cc';g.fillRect(0,0,w,h);g.fillStyle=g.createPattern(v9Noise(),'repeat');g.globalAlpha=.6;g.fillRect(0,0,w,h);g.globalAlpha=1;
+ g.fillStyle='#5a3a1c';g.fillRect(0,0,w,10);g.fillRect(0,h-14,w,14);g.fillRect(0,0,10,h);g.fillRect(w-10,0,10,h);for(let i=1;i<4;i++)g.fillRect(i*w/4-2,0,4,h);for(let j=1;j<7;j++)g.fillRect(0,j*h/7-2,w,4);
+ g.fillStyle='#3a2410';g.fillRect(w-26,h/2-30,8,60)})}
+function v9DrawTrans(){const t=V9.trs;if(!t)return;const p=t.p,e=p*p*(3-2*p);X.save();
+ if(t.k==='door'){const sh=v9Shoji(),hw=W/2+4;hd(1);X.drawImage(sh,-hw+hw*e,0,hw,H);X.save();X.translate(W+hw-hw*e,0);X.scale(-1,1);X.drawImage(sh,0,0,hw,H);X.restore();hd(0);X.fillStyle='rgba(0,0,0,'+(e*.25)+')';X.fillRect(0,0,W,H)}
+ else if(t.k==='iris'){const r=Math.hypot(W,H)*.6*(1-e);X.fillStyle='#000';X.beginPath();X.rect(0,0,W,H);X.arc(W/2,H/2,Math.max(0,r),0,Math.PI*2,true);X.fill('evenodd');X.strokeStyle='rgba(232,200,112,'+(.6*(1-Math.abs(e-.5)*2))+')';X.lineWidth=3;X.beginPath();X.arc(W/2,H/2,Math.max(1,r),0,7);X.stroke()}
+ else if(t.k==='wave'){const x0=-W*.3+e*W*1.6;X.fillStyle='#0c2a4a';X.beginPath();X.moveTo(-20,-20);for(let y=-20;y<=H+20;y+=16)X.lineTo(x0+Math.sin(y/30+T/6)*24-y*.25,y);X.lineTo(-20,H+20);X.fill();
+  X.strokeStyle='rgba(240,248,255,.85)';X.lineWidth=3;for(let k=0;k<3;k++){X.beginPath();for(let y=-20;y<=H+20;y+=16){const xx=x0-k*14+Math.sin(y/30+T/6+k)*24-y*.25;y<0?X.moveTo(xx,y):X.lineTo(xx,y)}X.stroke()}}
+ X.restore()}
+// ---------- 戰鬥背景視差 ----------
+let V9B=null,V9BT=0;
+drawBattleBg=function(){if(V9B!==B){V9B=B;V9BT=T}const t=T-V9BT,e=Math.min(1,t/45),z=1.28-.18*(1-(1-e)*(1-e)),im=bbg(B.bg),sh=B.shake>0?(B.shake%4<2?-2:2):0;
+ if(im){hd(1);v9Cover(im,sh,0,W,H,z+.015*Math.sin(T/200),.5+.035*Math.sin(T/260),.5+.025*Math.sin(T/330));hd(0)}
+ X.drawImage(fxG('bbv'+H,4,H,0,1,[[0,'rgba(0,0,0,.45)'],[.28,'rgba(0,0,0,0)'],[.62,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.55)']]),0,0,W,H);
+ X.save();X.globalCompositeOperation='lighter';X.drawImage(v9Rad('bl',[[0,'rgba(255,225,170,.14)'],[1,'rgba(255,225,170,0)']]),W/2-W*.5,300-W*.5,W,W);X.restore();
+ const k=B.bg,kind={night:'firefly',fire:'ember',war:'ember',forest:'leaf',mount:'leaf',plain:'leaf',inside:'mote',town:'mote'}[k]||'mote';fxParts(kind,kind==='leaf'?10:kind==='ember'?24:14,T*.8,0);
+ if(!V9.lowq){const fog=v9Rad('mi',[[0,'rgba(235,235,240,1)'],[1,'rgba(235,235,240,0)']]);X.globalAlpha=k==='night'||k==='inside'?.06:.12;for(let i=0;i<3;i++){const x=((T*(.9+i*.4)+i*W/3)%(W+600))-300;X.drawImage(fog,x-300,H-120+i*20,600,120)}X.globalAlpha=1}
+ if(t<45){X.fillStyle='rgba(0,0,0,'+(1-e)*.6+')';X.fillRect(0,0,W,H)}fxVig(.5)};
+// ---------- 論戰演出強化 ----------
+const V9D={hp:0,st:[],lastC:-1};
+const _ask39=ask;ask=function(items,o={}){
+ if(o&&o.title==='記錄'&&items.length===5&&items[0]==='天下情勢')return(async()=>{for(;;){const c=await _ask39(items.concat(['旅日記']),o);if(c===5){MW=null;await v9Journal();continue}return c}})();
+ if(D&&(items===CMDS||(items.length===3&&items[0]===CMDS[0])))return _ask39(items,o).then(c=>{V9D.lastC=c;return c});return _ask39(items,o)};
+const _pon39=SE.pon,_boo39=SE.boo;SE.pon=function(){if(D)V9D.st.push({k:ST[V9D.lastC]||'理',t:T,ok:1});return _pon39.apply(this,arguments)};SE.boo=function(){if(D)V9D.st.push({k:'✕',t:T,ok:0});return _boo39.apply(this,arguments)};
+const _dd39=drawDebate;drawDebate=function(){if(!D)return;
+ X.save();X.globalAlpha=.16;X.strokeStyle='#e8d8b0';X.lineWidth=18;X.lineCap='round';for(let i=0;i<3;i++){X.beginPath();const r=120+i*48+Math.sin(T/60+i)*6;X.arc(256,180,r,T/240+i*2,T/240+i*2+2.2);X.stroke()}X.restore();
+ const hpF=Math.max(0,D.hp)/D.mhp;V9D.hp+=(hpF-V9D.hp)*.12;_dd39();
+ if(hpF<.4&&T%50<30){X.fillStyle='rgba(120,200,255,.9)';const y=110+(T%50)*.6;X.beginPath();X.moveTo(330,y);X.quadraticCurveTo(337,y+10,330,y+14);X.quadraticCurveTo(323,y+10,330,y);X.fill()}
+ const fc=ld('face_ryoma.png');box(8,212,120,82);if(fc){X.save();rr(16,222,62,62,8);X.clip();hd(1);X.drawImage(fc,16,222,62,62);hd(0);X.restore()}txt('龍馬',84,232,'#ffd86a',13);txt(V9D.lastC<0?'？':(['理','情','勢','思'][V9D.lastC]||'？'),96,256,'#fff',20,'center');
+ X.fillStyle='rgba(255,255,255,.55)';X.fillRect(24+220*(1-V9D.hp),38,2,12);
+ for(let i=V9D.st.length-1;i>=0;i--){const s=V9D.st[i],a=T-s.t;if(a>70){V9D.st.splice(i,1);continue}const sc=a<8?2.2-a/8*1.2:1,al=a>50?(70-a)/20:1;
+  X.save();X.globalAlpha=al;X.translate(256+(s.ok?60:-60),150);X.rotate(s.ok?-.18:.12);X.scale(sc,sc);X.fillStyle=s.ok?'rgba(200,30,20,.88)':'rgba(40,60,120,.85)';rr(-34,-34,68,68,10);X.fill();X.strokeStyle='#fff3d0';X.lineWidth=3;rr(-29,-29,58,58,8);X.stroke();
+  X.font='bold 40px '+FONT;X.textAlign='center';X.textBaseline='middle';X.fillStyle='#fff6e0';X.fillText(s.k,0,2);X.restore()}};
+const _deb39=debate;debate=async function(k){V9D.hp=1;V9D.st=[];V9D.lastC=-1;const r=await _deb39(k);if(r==='win'&&G){v9Stat('db');jlog('論戰中說服了'+OP[k].n+'。')}return r};
+const _bat39=battle;battle=async function(keys,o={}){const r=await _bat39(keys,o);if(G&&r==='win'){v9Stat('bw');const f=FO[keys[0]];if(f&&f.boss)jlog('擊敗了'+f.n+'。')}return r};
+// ---------- 旅日記（自動記錄） ----------
+const v9Stat=k=>{const s=G.ST9=G.ST9||{};s[k]=(s[k]||0)+1};
+function jlog(t){if(!G)return;const L=G.LOG=G.LOG||[];if(L.length&&L[L.length-1].t===t)return;L.push({e:typeof ERA==='function'?ERA():'',t});if(L.length>300)L.splice(0,L.length-300)}
+function v9JPoll(){if(!G||!G.P)return;const J=V9.jg;const vis=Object.keys(G.vis||{}).filter(k=>TID[k]),sq=Object.keys(G.SQ||{}),ps=G.P.map(p=>p.id).join();
+ if(!J||J.g!==G){V9.jg={g:G,ch:G.ch,vis:new Set(vis),sq:new Set(sq),ps};if(!(G.LOG&&G.LOG.length))jlog(G.ch?'（旅日記從這一天開始記錄）':'在土佐・高知城下，立志走出去看看天下。');return}
+ if(G.ch>J.ch){for(let c=J.ch+1;c<=G.ch;c++)jlog('━ '+(YRS[c-1]||'')+' ━');J.ch=G.ch}
+ for(const v of vis)if(!J.vis.has(v)){J.vis.add(v);jlog('初次來到'+TID[v].n+'。')}
+ for(const s of sq)if(!J.sq.has(s)){J.sq.add(s);const q=SQ.find(x=>x.id===s);if(q)jlog('了結了一樁心事：「'+q.n+'」。')}
+ if(ps!==J.ps){const old=J.ps.split(',');for(const p of G.P)if(!old.includes(p.id))jlog(p.n+'成為了旅伴。');J.ps=ps}}
+let V9J=null;
+function v9JDraw(){if(!V9J)return;const L=G.LOG||[],per=8,pg=V9J.pg,np=Math.max(1,Math.ceil(L.length/per));X.fillStyle='rgba(0,0,0,.55)';X.fillRect(-OX,0,W,H);
+ const px_=36,py=12,pw=440,ph=404;X.fillStyle='#efe3c4';X.fillRect(px_,py,pw,ph);X.fillStyle=X.createPattern(v9Noise(),'repeat');X.globalAlpha=.7;X.fillRect(px_,py,pw,ph);X.globalAlpha=1;
+ X.fillStyle='#6a2a1a';X.fillRect(px_-8,py-6,pw+16,10);X.fillRect(px_-8,py+ph-4,pw+16,10);txt('旅 日 記',256,py+16,'#3a2410',22,'center');X.fillStyle='rgba(120,60,30,.4)';X.fillRect(px_+20,py+48,pw-40,1);
+ const s=L.slice(pg*per,pg*per+per);s.forEach((e,i)=>{const y=py+60+i*40;txt(e.e,px_+20,y,'#8a3020',12);const w=wrapT(e.t,330);w.slice(0,2).forEach((l,j)=>{X.font='600 14px '+FONT;X.textAlign='left';X.textBaseline='top';X.fillStyle='#2a1a0a';X.fillText(l,px_+94,y+j*17-1)})});
+ if(!L.length)txt('（還沒有記錄）',256,200,'#6a4a2a',14,'center');const st=G.ST9||{};
+ txt('第 '+(pg+1)+' / '+np+' 頁　　步數 '+(G.steps||0)+'　戰勝 '+(st.bw||0)+'　論破 '+(st.db||0),256,py+ph-30,'#5a3a1a',12,'center');txt('◀ ▶ 翻頁　Z/X 關閉',256,py+ph+12,'#ddd',11,'center')}
+async function v9Journal(){const L=G.LOG||[];V9J={pg:Math.max(0,Math.ceil(L.length/8)-1)};const po=OVER;OVER=v9JDraw;if(!BOT)await new Promise(r=>{handler=k=>{const np=Math.max(1,Math.ceil((G.LOG||[]).length/8));
+  if(k==='l'||k==='u'){V9J.pg=Math.max(0,V9J.pg-1);SE.sel()}else if(k==='r'||k==='d'){V9J.pg=Math.min(np-1,V9J.pg+1);SE.sel()}else if(k==='a'||k==='b'){handler=null;r()}}});OVER=po;V9J=null}
+// ---------- 情感戲補強 ----------
+const _kK39=S.katsuK;S.katsuK=async function(){const was=G.ch;await _kK39.apply(this,arguments);if(was===2&&G.ch===3&&!G.F.v9katsu){G.F.v9katsu=1;
+ await cut('port:kobe',['那天夜裡，操練所的甲板上只剩下兩個人。','勝海舟：「龍馬，你第一次來赤坂找我，懷裡揣著刀吧。」','龍馬：「……老師早就看出來了？」','勝：「看出來了。所以我才想，這小子要是能把那股殺氣，用在對的地方——」','勝：「日本就多了一個能開船的人。」','勝把酒倒進兩只茶碗：「我這人沒什麼好教的。只有一句——」','勝：「別讓藩、讓幕府、讓仇恨，替你決定要看多遠。」','龍馬望著黑漆漆的海，第一次覺得，那片黑暗的盡頭有光。']);jlog('在神戶的甲板上，與勝老師喝了一碗酒。');save()}};
+const _naka39=S.naka;S.naka=async function(){const n=npcK('naka')||NPCL.find(x=>x.s==='naka');if(n){await emoteW(n,'!',40);await actorApproach(n,2)}await _naka39.apply(this,arguments);if(!G.F.v9naka){G.F.v9naka=1;
+ await cut('night',['那晚，兩人在太宰府的松樹下生了一堆火。','中岡：「龍馬，還記得土佐的鄉士是怎麼被上士踩在腳下的嗎？」','龍馬：「記得。下雨天，我們連木屐都不准穿。」','中岡：「所以我想——要是能讓這個國家，不再用出身決定一個人……」','中岡把一根柴丟進火裡：「那就算死在半路上，也值得了。」','龍馬：「別說死。要一起活著看見那一天。」','中岡笑了：「好。說定了。」——火光裡，兩個土佐人碰了碰拳頭。']);jlog('與中岡慎太郎在篝火旁立下約定。');save()}};
+const _yama39=S.yama;S.yama=async function(){const had=G.F.yama;await _yama39.apply(this,arguments);if(!had&&G.F.yama&&!G.F.v9letter){G.F.v9letter=1;
+ await cut('mount:honeymoon',['下山後，兩人泡在鹽浸溫泉裡，看了一整晚的星星。','阿龍：「龍馬，你在寫什麼？」','龍馬：「給乙女姊的信。我要把霧島山畫給她看——這裡是天逆鉾，這裡是我們，這裡是那頭山豬。」','阿龍湊過來看，笑得直不起腰：「這是山豬？看起來像隻胖狗！」','龍馬：「姊姊看得懂的。小時候我畫什麼，她都看得懂。」','信的最後，龍馬寫道：「此行甚是愉快，阿龍也是個好女子，請姊姊放心。」']);jlog('在霧島寫信給乙女姊，附上了一張很醜的山豬圖。');save()}};
+const _ta39=S.teradaAtk;S.teradaAtk=async function(){await _ta39.apply(this,arguments);if(G.F.tatk&&!G.F.v9wound){G.F.v9wound=1;
+ await cut('room',['薩摩藩邸的一間小屋裡，阿龍替龍馬換藥。','阿龍：「……手指都快斷了，還說不痛。」','龍馬：「阿龍，那晚要不是妳光著腳跑上樓——」','阿龍：「別說了。」她低著頭，一圈一圈地纏著繃帶。','阿龍：「我只是……不想再失去家人了。」','龍馬沉默了很久，用沒受傷的那隻手，輕輕握住她的手。','龍馬：「等傷好了，我們成親吧。」']);
+ const r=G.P.find(p=>p.id==='ryo');if(r&&typeof bondAdd==='function')await bondAdd(r,3);jlog('在薩摩藩邸養傷，向阿龍求親。');save()}};
+const _ougi39=S.ougi;S.ougi=async function(){const n=npcK('ougi');if(n){await emoteW(n,'汗',45);await emoteW('p','…',35)}return _ougi39.apply(this,arguments)};
+const _katsu39=S.katsu;S.katsu=async function(){const n=npcK('katsu');if(n&&G.ch===1&&G.F.chiba&&!(G.DW||{}).katsu1)await emoteW(n,'…',45);return _katsu39.apply(this,arguments)};
+const _oumi39=S.oumi;S.oumi=async function(){if(G.ch===10&&G.F.route==='kougi'&&!G.F.v9shamo){G.F.v9shamo=1;
+ await cut('night',['十一月十五日。京都的夜，冷得刺骨。','近江屋二樓，龍馬裹著棉襖，咳了兩聲。','中岡：「感冒了還不肯換到土佐藩邸去？」','龍馬：「藩邸太悶了。……峰吉，去買軍雞回來，今晚吃鍋。」','中岡：「你啊……大政奉還都辦成了，接下來打算做什麼？」','龍馬：「做生意。開一艘大船，載著日本的東西去世界各地賣。」','龍馬：「中岡，你也來吧。到時候，我們都不用再拿刀了。」']);jlog('在近江屋與中岡約好，一起去看世界。')}return _oumi39.apply(this,arguments)};
+// 乙女姊的家書（擴寫既有支線）
+{const q=SQ.find(s=>s.id==='otome');if(q)q.run=async function(){await say('飛腳：「坂本先生！土佐來的信，寫信的人說，一定要親手交給你。」');
+ await cut('room:otome',['龍馬，你這個不寫信的弟弟：','權平哥哥每天念你，說你又不知道在哪裡惹麻煩了。春猪長高了，會背《論語》了，還說將來要嫁給像叔叔一樣的人，姊姊可不准。','今年的鏡川，水還是那麼冷。我每次走過那個把你丟下去學游泳的地方，都會笑出聲來——那時候你哭得好大聲啊。','外頭的人都說你是不要命的浪人。姊姊不管他們怎麼說。','姊姊只知道，坂本家的龍馬，是個看見別人受苦就睡不著的人。','所以，放手去做吧。只是別忘了，桂濱的月亮，每年都在等你回來看。','——乙女']);
+ healAll();G.gold+=100;hanAdd('tosa',10);await say('龍馬把信摺好，收進懷裡，貼著那個姊姊縫的守袋。\n（全員回復，得到100兩。土佐的藩論稍稍動搖了）');jlog('收到乙女姊的信。桂濱的月亮在等。');return 1}}
+// ---------- 新支線 ----------
+EQ['舶來懷鏡']={t:'c',d:3,s:6,w:ALL,x:'防+3 速+6'};EQ['潮之守']={t:'c',a:2,d:7,w:ALL,x:'攻+2 防+7'};EQ['乙女的護身符']={t:'c',a:5,d:5,s:2,w:ALL,x:'攻+5 防+5 速+2'};
+const v9Sq=[
+ {id:'photo',n:'長崎的寫真師',w:'長崎',town:'naga',ok:()=>G.ch>=5&&!!G.vis.naga,run:()=>v9Photo()},
+ {id:'shio',n:'鞆之浦的常夜燈',w:'鞆之浦',town:'tomo',ok:()=>G.ch>=7&&!!G.vis.tomo,run:()=>v9Shio()},
+ {id:'otome2',n:'乙女姊的回信',w:'土佐',town:'tosa',ok:()=>!!G.F.v9letter&&G.ch>=7,run:()=>v9Otome2()}];
+SQ.push(...v9Sq);
+ZP.push(['上野彥馬',()=>G.F.ph1,'長崎的寫真師，日本最早的職業攝影家之一。據說龍馬那張倚著台子的照片，就出自他的寫真館。'],['阿潮',()=>(G.SQ||{}).shio,'鞆之浦漁家的女兒。父親出海未歸的那一夜，她守著熄滅的常夜燈不肯離開。'],['荷蘭商人范德堡',()=>G.F.ph2,'出島的商人，嘴上只談生意，卻偷偷收留過好幾隻流浪貓。']);
+async function v9Photo(){const F=G.F,h=npcK('hiko');
+ if(!F.ph1){if(h)await emoteW(h,'♪',40);await say('寫真師・上野彥馬：「哦？你這張臉……有意思！要不要拍一張寫真？」',{keep:1});await say('彥馬：「可惜啊，顯影用的硝酸銀用完了。出島的荷蘭商人那裡有貨，可他最近被浪人糾纏，誰都不見。」');
+  F.ph1=1;jlog('在長崎遇見寫真師上野彥馬，答應替他去出島取藥。');save();return 0}
+ if(!F.ph2){await say('彥馬：「硝酸銀拿到了嗎？出島的荷蘭商人，就在碼頭那邊。」');return 0}
+ if(h)await emoteW(h,'!',30);await say('彥馬：「來來來，站這裡！……姿勢要自然。拍一張要站著不動好一會兒喔。」',{keep:1});
+ const c=await ask(['倚著台子，一手揣進懷裡','拔刀擺個架勢','叫同伴一起入鏡'],{x:16,w:300,title:'擺什麼姿勢？'});MW=null;
+ if(!BOT)for(let i=0;i<24;i++){FADE=i<4?-1:0;V9.flash=24-i;await frame()}V9.flash=0;SE.pon&&_pon39();
+ await cut('port',c===0?['——喀嚓。','照片裡的龍馬，倚著台子，右手揣在懷裡，腳上一雙沾滿泥的長靴。','彥馬：「好！這張會流傳一百年！」','龍馬：「一百年後的人看到這張臉，會怎麼想呢。」']:c===1?['——喀嚓。','龍馬拔刀的瞬間太快，照片糊成了一團。','彥馬：「……再拍一張吧。這次，請別動。」','第二張，龍馬倚著台子笑了。']:['——喀嚓。','鏡頭前擠了一群人，有人眨眼，有人在笑。','彥馬：「哈哈，這張最熱鬧！」','後來，這張照片一直被龍馬帶在身上。']);
+ giveK('龍馬的寫真');G.bag.push('舶來懷鏡');G.gold+=120;const r=G.P.find(p=>p.id==='ryo');if(r&&typeof bondAdd==='function')await bondAdd(r,c===0?4:2);
+ await say('得到了「龍馬的寫真」與飾品「舶來懷鏡」（防+3 速+6），以及120兩！'+(r?'\n阿龍：「這張……可以給我嗎？」':''));return 1}
+async function v9Dejima(){const F=G.F;if(!F.ph1)return say('荷蘭商人：「Goedendag. 今天不做生意。」');if(F.ph2)return say('范德堡：「硝酸銀的事，替我向彥馬問好。」');
+ const n=npcK('dejima');if(n)await emoteW(n,'?',40);await say('荷蘭商人・范德堡：「彥馬要的藥？……我很想幫，但倉庫外那幫浪人說，誰跟西洋人做生意就砍誰。」');
+ if(await ask(['我去把他們趕走','改天再來'],{x:16,w:220})!==0){MW=null;return}MW=null;const r=await battle(['ronin','ronin','bandit'],{story:1,bg:'town'});if(r!=='win')return;
+ F.ph2=1;giveK('硝酸銀');if(n)emote(n,'♥',60);await say('范德堡：「Dank je wel! 這是硝酸銀，小心，沾到手會黑一個月。」\n（得到硝酸銀，回去找寫真師吧）');jlog('在出島趕走了浪人，拿到了硝酸銀。');save()}
+async function v9Shio(){const n=npcK('shio');if(n){await emoteW(n,'!',30);await actorApproach(n,2)}
+ await say('漁家的女兒・阿潮：「海援隊的大哥哥！求求你……常夜燈熄了！」',{keep:1});await say('阿潮：「爹爹今天傍晚出海，到現在還沒回來。可是燈台的油，被一群海賊搶走了，他們還在仙醉島的岩洞那邊喝酒……」\n阿潮：「沒有燈，爹爹找不到港口的！」');
+ if(await ask(['我去把油搶回來','……先等一下'],{x:16,w:240})!==0){MW=null;return 0}MW=null;
+ await cut('sea',['夜。鞆之浦外海，浪聲很大。','岩洞裡，海賊們圍著火堆，旁邊堆著幾桶燈油。']);const r=await battle(['pirate','pirate','bandit'],{story:1,bg:'night'});if(r!=='win')return 0;
+ await cut('port',['油桶搬回燈台時，阿潮已經在石階上等了很久。','龍馬親手把火點上。常夜燈的光，一點一點地鋪到了海上。','……過了不知多久，黑暗的海面上，亮起了一盞小小的漁火。','阿潮：「是爹爹的船！爹爹——！」','阿潮的父親：「看見燈了。這輩子沒有那麼高興看見這盞燈過。」','龍馬望著燈火想：海援隊要做的，不也就是這樣的事嗎。']);
+ G.gold+=300;G.bag.push('潮之守');hanAdd('tosa',5);await say('阿潮的父親送上了漁家世代相傳的「潮之守」！（防+7 攻+2）\n還有鞆之浦眾人湊出來的300兩。');return 1}
+async function v9Otome2(){await say('土佐來的飛腳：「坂本先生！乙女小姐的回信，還有一個包袱！」');
+ await cut('tosa',['龍馬：……','你那張山豬畫得像條狗，全家都笑翻了。權平哥哥笑到岔了氣。','不過啊，看到你寫「阿龍是個好女子」，姊姊就放心了。替我好好待她。','包袱裡是姊姊去神社求來的護身符。一個給你，一個給阿龍。','你總是說要去看世界。好啊，去吧。','只是答應姊姊——不管走得多遠，都要記得回家的路。','——乙女']);
+ healAll();G.bag.push('乙女的護身符');const r=G.P.find(p=>p.id==='ryo');if(r&&typeof bondAdd==='function')await bondAdd(r,3);
+ await say('得到了「乙女的護身符」！（攻+5 防+5 速+2）\n龍馬把信讀了三遍，才小心地收起來。');return 1}
+npcPlus('naga',a=>{if(sqNow('photo'))a('p6','man2',async()=>{if(await v9Photo()){sqDone('photo');SE.lv();save();refreshNpcs()}},'hiko');if(G.F.ph1)a('p7','west',()=>v9Dejima(),'dejima')});
+npcPlus('tomo',a=>{if(sqNow('shio'))a('p5','girl2',async()=>{if(await v9Shio()){sqDone('shio');SE.lv();save();refreshNpcs()}},'shio')});
+npcPlus('tosa',a=>{if(sqNow('otome2'))a('p7','man',async()=>{await sqRun('otome2')},'hikyaku2')});
+// ---------- 結局尾聲與餘韻 ----------
+const V9E={kaientai:['tosa',['──尾聲──','高知城下，坂本家。','乙女拆開一封從舊金山寄來的信，信紙上畫著一艘歪歪扭扭的船。','「姊姊，世界比我想的還大。下次回來，帶阿龍一起去看桂濱的月亮。」','乙女把信貼在胸口，望著窗外的海，笑了。']],
+ muketsu:['port',['──尾聲──','幾年後，赤坂冰川的勝家。','勝海舟替兩只茶碗倒滿了酒，一只放在空著的座位前。','「龍馬，江戶的百姓都還活著。你看見了嗎。」','窗外，品川的海上，蒸汽船的汽笛長長地響了一聲。']],
+ oumiya:['tosa',['──尾聲──','消息傳到土佐時，正是桂濱月最圓的夜晚。','乙女一個人坐在海邊，手裡握著龍馬最後一封信。','「姊姊，日本就要天亮了。」','海浪一遍又一遍地拍上沙灘，像是有人在遠方，輕輕地回答。']],
+ taika:['dawn',['──尾聲──','江戶重建的那年春天，焦土上長出了新草。','龍馬在隅田川邊，教一群孤兒用木頭做小船。','「龍馬叔叔，船會開到哪裡？」','「開到一個，再也不用燒房子的地方。」']],
+ tosa:['sea',['──尾聲──','許多年後，一個少年在桂濱問一位老人：「爺爺，外面的世界是什麼樣子？」','老人沉默了很久，指著海的另一邊。','「去看看吧。」他說，「替爺爺看看。」','少年跑向渡船的背影，和很久以前的某個人，一模一樣。']],
+ kage:['dawn',['──尾聲──','長崎的山坡上，多了一座沒有刻名字的墓。','每年的十一月十五日，墓前都會擺著一根新的扁擔，和一壺土佐的酒。','沒有人知道是誰放的。','只有海援隊的船經過港口時，會長長地鳴一聲汽笛。']]};
+let V9EK=null;const _end39=ending;ending=async function(k){V9EK=k;try{return await _end39(k)}finally{V9EK=null}};
+const _cut39=cut;cut=async function(p,lines){await _cut39(p,lines);const k=V9EK;if(k&&ENDS[k]&&lines===ENDS[k].L){V9EK=null;const e=V9E[k]||['dawn',['──尾聲──','風起了。新的時代，正在某處悄悄展開。']];await _cut39(e[0],e[1]);
+ const st=G.ST9||{},sq=Object.keys(G.SQ||{}).length,ppl=ZP.filter(z=>{try{return z[1]()}catch(e){return 0}}).length;jlog('旅程的終點：'+ENDS[k].n+'。');
+ await _cut39(e[0],['【旅程回顧】\n走過的路：'+(G.steps||0)+' 步　戰勝：'+(st.bw||0)+' 場　論破：'+(st.db||0)+' 次\n結識的人：'+ppl+' 位　了結的心事：'+sq+' 件\n旅日記：'+((G.LOG||[]).length)+' 則'])}};
+const _de39=drawEnd;drawEnd=function(){const t=T%600;X.save();for(let i=0;i<16;i++){const x=(hh(i,3,91)*W+Math.sin(T/80+i)*20)%W-OX,y=H-((T*(.3+hh(i,4,91)*.4)+hh(i,5,91)*H)%(H+40));X.globalAlpha=.5*Math.min(1,y/H*2);X.drawImage(v9Rad('h255,180,90',[[0,'rgba(255,180,90,.38)'],[.6,'rgba(255,180,90,.12)'],[1,'rgba(255,180,90,0)']]),x-10,y-10,20,20);X.fillStyle='rgba(255,210,140,.9)';X.fillRect(x-1,y-1,2,2)}X.restore();_de39()};
+// ---------- 測試 ----------
+async function v9SideTest(){window.FLOW=1;newGame();G.P=[newMem('ryoma',40),newMem('ryo',38),newMem('naka',39)];G.F.ryo=1;G.F.naka=1;G.ch=7;G.vis.naga=1;G.vis.tomo=1;const out=[];
+ const talk=async(t,k,q)=>{window.BOTQ=(q||[]).slice();enterTown(t);SCN='field';const n=NPCL.find(n=>n.k===k);if(!n)throw Error('no npc '+t+'/'+k);healAll();await n.t(n)};
+ await talk('naga','hiko');if(!G.F.ph1)throw Error('ph1');await talk('naga','dejima',[0]);if(!G.F.ph2)throw Error('ph2');await talk('naga','hiko',[0]);if(!(G.SQ||{}).photo)throw Error('photo');if(!G.bag.includes('舶來懷鏡')||!G.key['龍馬的寫真'])throw Error('photo reward');out.push('photo');
+ if(NPCL.find(n=>n.k==='hiko'))throw Error('hiko remains');
+ const g0=G.gold;await talk('tomo','shio',[0]);if(!(G.SQ||{}).shio||G.gold<g0+300||!G.bag.includes('潮之守'))throw Error('shio');out.push('shio');
+ G.F.yama=0;await S.yama();if(!G.F.v9letter)throw Error('letter');await talk('tosa','hikyaku2',[0]);if(!(G.SQ||{}).otome2||!G.bag.includes('乙女的護身符'))throw Error('otome2');out.push('otome2');
+ G.F.tatk=0;G.ch=6;G.loc='fushimi';await S.teradaAtk();if(!G.F.v9wound)throw Error('wound');
+ // 旅日記與記錄選單
+ V9.jg=null;v9JPoll();G.ch=8;G.vis.kyo=1;v9JPoll();if(!(G.LOG||[]).some(e=>e.t.includes('初次來到京')))throw Error('journal '+JSON.stringify(G.LOG));window.BOTQ=[5,-1];enterTown('tosa');await recMenu();
+ // 結局尾聲
+ window.FLOW=1;await ending('kaientai');if(document.title!=='END:kaientai')throw Error('end title '+document.title);if(!G.LOG.some(e=>e.t.includes('旅程的終點')))throw Error('epilogue');
+ // 支線 NPC 不可與既有 NPC 重疊
+ for(const t of['naga','tomo','tosa']){G.F.ph1=1;G.SQ={};G.F.v9letter=1;enterTown(t);const seen={};for(const n of NPCL){const k=n.x+','+n.y;if(seen[k])throw Error('overlap '+t+' '+k+' '+seen[k]+'/'+n.k);seen[k]=n.k||n.s}}
+ document.title='SIDE OK '+out.join(',')+' log'+G.LOG.length}
+async function v9FxTest(){const R=[];const t0=performance.now();newGame();G.P.push(newMem('ryo',8),newMem('naka',9));G.trail=[[29,16,3],[28,16,3],[27,16,3]];SCN='field';
+ const tm=(f,n=30)=>{const a=performance.now();for(let i=0;i<n;i++){T++;f()}return((performance.now()-a)/n).toFixed(2)};
+ for(const[kind,setup]of[['world',()=>goMap('world',60,32,3)],['town',()=>enterTown('kyo')],['room',()=>goMap('tosa:3',5,5,1)],['dun',()=>{const d=DUN.kiri;goMap('kiri',d.start[0],d.start[1],d.start[2])}]]){setup();
+  for(const wx of['clear','rain','snow','fog']){V9.wx={k:wx,a:1,tgt:wx};G.steps=wx==='rain'?400:100;drawField()}V9.wx={k:'clear',a:0,tgt:'clear'};
+  window.V9NOCK=1;const a=tm(()=>drawField());window.V9NOCK=0;v9CkFlush();drawField();const b=tm(()=>drawField());R.push(kind+' '+a+'→'+b+'ms')}
+ enterTown('kyo');const n=NPCL.find(n=>n.job)||NPCL[0];V9.emo=[];V9.emo.push({who:n,k:'!',t:5,d:60},{who:'p',k:'汗',t:20,d:60});drawField();
+ for(const k of['door','iris','wave']){V9.trs={k,p:.5};v9DrawTrans()}V9.trs=null;
+ B={foes:[],bg:'night',shake:3};drawBattleBg();B=null;SCN='cut';CUT='tosa';v9Render();T+=40;CUT='sea';v9Render();SCN='field';
+ D={o:OP.kishu,hp:50,mhp:130,z:40,mz:80,img:dBust(OP.kishu.lk),shake:0};V9D.st=[{k:'理',t:T,ok:1}];SCN='debate';v9Render();D=null;SCN='field';
+ G.LOG=[{e:'x',t:'測試'}];V9J={pg:0};v9JDraw();V9J=null;MW={L:['測試'],n:9,max:2,arrow:true};v9Render();MW=null;box(10,10,123,77);
+ const jobs=NPCL.filter(n=>n.job).map(n=>n.job);document.title='FX OK '+R.join(' | ')+' | jobs '+[...new Set(jobs)].join(',')+' | chunks '+CK.m.size+' | '+((performance.now()-t0)|0)+'ms'}
+// 拍照閃光
+const _dmw39=drawMW;drawMW=function(){_dmw39();if(V9.flash>0){X.fillStyle='rgba(255,255,255,'+Math.min(1,V9.flash/12)+')';X.fillRect(-OX,0,W,H)}};

@@ -37,6 +37,7 @@ async function balTest(){const cases=[['otte,dog',[['ryoma',5]]],['mamushi,mamus
 genWorld();requestAnimationFrame(loop);
 window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
 (async()=>{const t=Q.get('t'),dm=Q.get('demo');
+ if(t==='side'||t==='fx'){try{await (t==='side'?v9SideTest:v9FxTest)()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
  if(t==='trade'){try{await tradeTest()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
  if(t==='flow'){try{await flowTest('kougi');const a=document.title;await flowTest('buryoku');document.title=a+' | '+document.title}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
  if(t==='trial'){try{if(Q.get('k'))TWK=+Q.get('k');const o=[];for(const[L,p]of[[12,2],[18,3],[24,3],[30,3]]){let s=0,mx=0;for(let i=0;i<5;i++){newGame();G.P=["ryoma","ryo","naka"].slice(0,p).map(id=>newMem(id,L));G.P[0].wp=L>=20?'陸奧守吉行':G.P[0].wp;enterTown('kyo');SCN='field';window.BOTR=1;await trialRun();window.BOTR=0;s+=TWLAST.n;mx=Math.max(mx,TWLAST.n)}o.push('Lv'+L+' avg'+(s/5*5|0)+' max'+mx*5)}document.title='TRIAL '+o.join(' | ')}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
