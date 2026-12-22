@@ -2250,6 +2250,70 @@ function gxPrep(f) {
     return _fa(f);
   };
 }
+// ===== GX2：屬性弱點・居合架勢・頭目覺醒・呼叫增援・我方出招演出 =====
+// 屬性：斬（攻擊/劍技）、銃（短筒）、火（焙烙玉）
+const GXT = {
+  beast: { n: '獸', 斬: 1, 銃: 1.3, 火: 1.6, ks: 'dog wolf mamushi inoshishi kuma yamanushi' },
+  armor: { n: '鎧', 斬: .8, 銃: 1.5, 火: 1.2, ks: 'ashigaru hohei kokura hanri' },
+  sword: { n: '劍客', 斬: 1, 銃: 1.3, 火: 1, ks: 'ronin shinsen mimawari shikaku hijikata sasaki izo joi otte' },
+  call:  { n: '捕方', 斬: 1, 銃: 1, 火: 1, ks: 'tori torigashira' },
+};
+const gxTrait = k => { for (const t in GXT) if (GXT[t].ks.split(' ').includes(k)) return t; return null; };
+const gxEl = () => GX.kind === 'gun' ? '銃' : GX.kind === 'bomb' ? '火' : GX.kind === 'slash' || GX.kind === 'skill' ? '斬' : null;
+function gxMkFoe(k) { const f = FO[k]; const o = { k, n: f.n, hp: f.hp, mhp: f.hp, atk: f.atk, def: f.def, spd: f.spd, exp: f.exp, g: f.g, boss: f.boss, sk: f.sk || [], img: fimg(k), fl: 0, a: 1 }; gxPrep(o); return o; }
+{
+  const _hf2 = hitFoe;
+  hitFoe = async function (f, v, m) {
+    const tr = f.tr !== undefined ? f.tr : (f.tr = gxTrait(f.k)), el = gxEl();
+    if (tr && el && m && G.P.includes(m)) {
+      const r = GXT[tr][el];
+      if (r !== 1) { v = Math.max(1, Math.round(v * r)); gxFx(r > 1 ? 'weak' : 'resist', { f }); }
+    }
+    if (f.stance && m && G.P.includes(m)) {
+      f.stance = 0;
+      if (el === '斬') {
+        v = Math.max(1, Math.round(v * .5));
+        await _hf2(f, v, m);
+        if (f.hp > 0 && m.hp > 0) { gxFx('counter', { f, m }); await bs(f.n + '的居合反擊！'); await hitMem(m, dmg(f.atk * .8, defOf(m))); }
+        return;
+      }
+      if (el) { v = Math.round(v * 1.3); gxFx('break', { f }); await bs(f.n + '的居合架勢被打亂了！'); }
+    }
+    await _hf2(f, v, m);
+    // 頭目覺醒
+    if (f.boss && !f.awk && f.hp > 0 && f.hp <= f.mhp / 2) {
+      f.awk = 1; f.atk = Math.round(f.atk * 1.2); f.brm = Math.round(f.brm * 1.2); if (!f.brk) f.br = f.brm;
+      gxFx('awaken', { f }); SE.crit();
+      await bs(f.n + '的眼神變了——！（攻擊上升，蓄力更加頻繁）');
+    }
+  };
+  const _fa2 = foeAct;
+  foeAct = async function (f) {
+    if (f.hp <= 0) return;
+    if (f.tr === undefined) f.tr = gxTrait(f.k);
+    if (f.stance) { f.stance = 0; }
+    if (f.awk && !f.chg && !f.brk && f.tn % 4 === 1) f.tn++; // 覺醒後蓄力週期縮短
+    if (f.tr === 'sword' && !f.brk && !f.chg && Math.random() < (f.boss ? .18 : .15)) {
+      f.stance = 1; gxFx('stance', { f });
+      return bs(f.n + '擺出居合架勢……（近身攻擊會被反擊，短筒或焙烙玉可破）');
+    }
+    if (f.tr === 'call' && !f.brk && B.foes.filter(x => x.hp > 0).length < 3 && B.foes.length < 5 && Math.random() < .22) {
+      const n = gxMkFoe('tori'); n.n += '援'; B.foes.push(n); gxFx('reinforce', { f: n });
+      return bs(f.n + '吹響呼子——捕吏趕來增援了！');
+    }
+    return _fa2(f);
+  };
+  // 我方出招演出
+  const _da2 = doAct;
+  doAct = async function (a) {
+    const m = a && a.m;
+    if (m && m.hp > 0 && !m.stun) {
+      const s = a.t === 'sk' ? SK[a.s] : null, tg = a.t === 'atk' ? a.f : a.tg;
+      gxFx('act', { m, a: a.t, s: a.t === 'sk' ? a.s : null, f: tg && B.foes.includes(tg) ? tg : null, all: !!(s && s.t === 'all'), gun: !!(s && s.gun), heal: !!(s && (s.heal || ['ally', 'party', 'dead'].includes(s.t))), bomb: a.t === 'it' && IT[a.k] && IT[a.k].bomb, guard: a.t === 'def' });
+    }
+    return _da2(a);
+  };
+}
 // ===== Phaser 移植層（階段一：戰鬥畫面）=====
 // 架構：原版遊戲邏輯（劇情/數值/存檔/選單）照舊；Phaser 畫布放在原版畫布「下方」，
 // 已移植的場景由 Phaser 繪製，原版畫布在該場景只畫透明底上的文字窗與選單。
@@ -2450,8 +2514,98 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
           break;
         }
         case 'elite': if (o) stamp('猛者', fx, fy - 90, '#ffd84a', 28); break;
+        case 'act': this.actor(e); return;
+        case 'weak': this.time.delayedCall(60, () => stamp('弱點！', fx + 40, fy - 40, '#ffe040', 24)); this.sparkEm.explode(16, fx, fy); break;
+        case 'resist': this.time.delayedCall(60, () => stamp('抵抗', fx + 40, fy - 40, '#a0a8b0', 20)); break;
+        case 'stance': {
+          if (o) { stamp('居合', fx, fy - 90, '#80c8ff', 30); ring(fx, fy, 0x60b0ff, 1.8, 600); }
+          break;
+        }
+        case 'counter': {
+          const p = this.panels.find(p => p.m === e.m), px2 = p ? p.c.x + 80 : OX + 256;
+          const gl = this.add.graphics({ x: px2, y: 60 }).setBlendMode('ADD').setRotation(.5); this.fxLayer.add(gl);
+          gl.lineStyle(12, 0x60b0ff, .5).lineBetween(-100, 0, 100, 0).lineStyle(3, 0xffffff, 1).lineBetween(-100, 0, 100, 0); gl.scaleX = 0;
+          this.tweens.add({ targets: gl, scaleX: 1, duration: 90, ease: 'Expo.out' });
+          this.tweens.add({ targets: gl, alpha: 0, delay: 200, duration: 250, onComplete: () => gl.destroy() });
+          stamp('反擊', fx, fy - 90, '#80c8ff', 30); this.flash(0x80c0ff, .4, 250); cam.shake(200, .012);
+          break;
+        }
+        case 'awaken': {
+          ring(fx, fy, 0xff2010, 4.5, 800); this.fireEm.explode(50, fx, fy); this.flash(0xff2010, .55, 600); cam.shake(500, .02);
+          stamp('覺醒', fx, fy - 100, '#ff4030', 44);
+          break;
+        }
+        case 'reinforce': if (o === undefined) this.time.delayedCall(30, () => { this.smokeEm.explode(20, OX + (f.sx || 400), 290); stamp('增援', OX + (f.sx || 400), 160, '#ffb060', 26); }); break;
       }
       if (e.ch >= 2) this.showCombo(e.ch);
+    }
+    sprKey(id) {
+      const k = 'px_spr_' + id;
+      if (!this.textures.exists(k)) { const im = ld('spr_' + id + '.png'); if (!im || !im.naturalWidth) return null; this.textures.addSpriteSheet(k, im, { frameWidth: im.height, frameHeight: im.height }); }
+      return k;
+    }
+    // 我方出招：背影衝刺斬／招式切入／丟擲／防禦
+    actor(e) {
+      const m = e.m, key = this.sprKey(m.id), cam = this.cameras.main, f = e.f;
+      const pi = G.P.indexOf(m), home = OX + 90 + pi * 166;
+      if (e.guard) {
+        const p = this.panels[pi]; if (!p) return;
+        const r = this.add.image(p.c.x + 80, 50, 'px_ring').setTint(0x70b8ff).setBlendMode('ADD').setScale(.3).setAlpha(.9); this.fxLayer.add(r);
+        this.tweens.add({ targets: r, scale: 1.6, alpha: 0, duration: 500, onComplete: () => r.destroy() });
+        return;
+      }
+      // 招式切入帶
+      if (e.s) {
+        const y = 150, c = this.add.container(0, y); this.fxLayer.add(c);
+        const col = e.heal ? 0x206040 : e.gun ? 0x604010 : 0x1a2a60;
+        const band = this.add.graphics().fillStyle(col, .88).fillRect(0, -30, W + 2 * OX, 60).fillStyle(0xffd070, 1).fillRect(0, -31, W + 2 * OX, 2).fillRect(0, 29, W + 2 * OX, 2);
+        band.setRotation(-.06);
+        const fk = 'px_face_' + m.id, face = this.textures.exists(fk) ? this.add.image(OX + 90, 0, fk).setDisplaySize(84, 84) : null;
+        const t = this.resText(this.add.text(OX + 150, -2, e.s, { fontFamily: FONT, fontStyle: '900', fontSize: 30, color: '#fff6dc', stroke: '#100808', strokeThickness: 6 }).setOrigin(0, .5));
+        c.add(face ? [band, face, t] : [band, t]);
+        c.x = -W; this.tweens.add({ targets: c, x: 0, duration: 200, ease: 'Cubic.out' });
+        this.tweens.add({ targets: c, x: W, alpha: 0, delay: 650, duration: 220, ease: 'Cubic.in', onComplete: () => c.destroy() });
+        this.flash(e.heal ? 0x60ff90 : 0xffffff, .2, 200);
+      }
+      if (!key) return;
+      const sp = this.add.sprite(home, 480, key, 2).setOrigin(.5, 1).setScale(1.7); this.fxLayer.add(sp);
+      const sh = this.add.ellipse(home, 470, 90, 18, 0x000000, .35); this.fxLayer.addAt(sh, this.fxLayer.getIndex(sp));
+      let step = 0; const walk = this.time.addEvent({ delay: 90, loop: true, callback: () => sp.setFrame(++step % 2 ? 3 : 2) });
+      const end = (d) => this.tweens.add({ targets: [sp, sh], y: '+=200', alpha: 0, delay: d, duration: 260, ease: 'Cubic.in', onComplete: () => { walk.remove(); sp.destroy(); sh.destroy(); } });
+      if (e.heal) { // 原地祈禱，綠光
+        this.tweens.add({ targets: sp, y: 400, duration: 240, ease: 'Cubic.out', onComplete: () => { walk.paused = true; sp.setTint(0xb0ffc0); this.healEm.explode(20, sp.x, 330); } });
+        end(700); return;
+      }
+      if (e.bomb) { // 丟焙烙玉：拋物線
+        this.tweens.add({ targets: sp, y: 410, duration: 200, ease: 'Cubic.out', onComplete: () => {
+          walk.paused = true; sp.setFlipX(true);
+          const b = this.add.image(sp.x, 330, 'px_glow').setTint(0x302020).setScale(.7); this.fxLayer.add(b);
+          const x0 = b.x;
+          this.tweens.addCounter({ from: 0, to: 1, duration: 380, onUpdate: tw => { const q = tw.getValue(); b.setPosition(x0 + (OX + 256 - x0) * q, 330 - 80 * q - 150 * Math.sin(q * Math.PI)); b.angle = q * 720; }, onComplete: () => b.destroy() });
+        } });
+        end(600); return;
+      }
+      if (e.gun || !f) { // 射擊／全體技：前進到下方中央
+        const tx = f ? OX + (f.sx || 256) : OX + 256;
+        this.tweens.add({ targets: [sp], x: (home + tx) / 2, y: 400, duration: 220, ease: 'Cubic.out', onComplete: () => {
+          walk.paused = true;
+          if (e.gun) { this.tweens.add({ targets: sp, y: 412, duration: 60, yoyo: true, repeat: e.all ? 4 : 0 }); this.fireEm.explode(8, sp.x + 10, 300); }
+          else { this.tweens.add({ targets: sp, angle: { from: -14, to: 18 }, duration: 140, yoyo: true }); }
+        } });
+        this.tweens.add({ targets: sh, x: (home + tx) / 2, y: 392, duration: 220, ease: 'Cubic.out' });
+        end(e.all ? 760 : 520); return;
+      }
+      // 單體斬擊：衝刺到敵人面前、揮刀
+      const tx = OX + (f.sx || 256);
+      this.tweens.add({ targets: sp, x: tx - 30, y: 360, scale: 1.35, duration: 230, ease: 'Cubic.in', onComplete: () => {
+        walk.paused = true; sp.setFrame(2);
+        this.tweens.add({ targets: sp, angle: { from: -22, to: 26 }, duration: 110, ease: 'Expo.out' });
+        const tr = this.add.graphics({ x: tx - 30, y: 260 }).setBlendMode('ADD'); this.fxLayer.add(tr);
+        tr.lineStyle(10, 0xfff0c0, .4).beginPath().arc(0, 0, 70, -2.4, -.4).strokePath().lineStyle(3, 0xffffff, 1).beginPath().arc(0, 0, 70, -2.4, -.4).strokePath();
+        this.tweens.add({ targets: tr, alpha: 0, duration: 260, onComplete: () => tr.destroy() });
+      } });
+      this.tweens.add({ targets: sh, x: tx - 30, y: 356, scaleX: .8, duration: 230, ease: 'Cubic.in' });
+      end(560);
     }
     showCombo(n) {
       const t = this.combo; t.setText(n + ' 連擊').setX(OX + 500).setAlpha(1).setScale(1.5);
@@ -2653,7 +2807,7 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
     X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, cv.width, cv.height);
     X.setTransform(SC, 0, 0, SC, 0, 0); hd(0);
     X.save(); X.translate(OX, 0);
-    if (B.cmd) { box(170, 300, 326, 136); const c = {}; B.foes.filter(f => f.hp > 0).forEach(f => { const n = FO[f.k].n; c[n] = (c[n] || 0) + 1 }); Object.entries(c).forEach(([n, k], i) => txt(n + '　— ' + k, 196, 322 + i * 30)) }
+    if (B.cmd) { box(170, 300, 326, 136); const c = {}; B.foes.filter(f => f.hp > 0).forEach(f => { const n = FO[f.k].n; c[n] = (c[n] || 0) + 1 }); const tg = {}; B.foes.forEach(f => { const t = typeof gxTrait === 'function' && gxTrait(f.k); if (t) tg[FO[f.k].n] = GXT[t].n }); Object.entries(c).forEach(([n, k], i) => { txt(n + '　— ' + k, 196, 322 + i * 30); if (tg[n]) txt('〔' + tg[n] + '〕', 470, 324 + i * 30, '#d8b070', 13, 'right') }) }
     if (OVER) OVER(); drawMW(); drawMenus(); v9Badges(); X.restore(); v9DrawTrans();
     if (FADE > 0) { X.fillStyle = 'rgba(0,0,0,' + FADE + ')'; X.fillRect(0, 0, W, H) }
   };

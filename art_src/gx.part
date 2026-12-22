@@ -74,3 +74,67 @@ function gxPrep(f) {
     return _fa(f);
   };
 }
+// ===== GX2：屬性弱點・居合架勢・頭目覺醒・呼叫增援・我方出招演出 =====
+// 屬性：斬（攻擊/劍技）、銃（短筒）、火（焙烙玉）
+const GXT = {
+  beast: { n: '獸', 斬: 1, 銃: 1.3, 火: 1.6, ks: 'dog wolf mamushi inoshishi kuma yamanushi' },
+  armor: { n: '鎧', 斬: .8, 銃: 1.5, 火: 1.2, ks: 'ashigaru hohei kokura hanri' },
+  sword: { n: '劍客', 斬: 1, 銃: 1.3, 火: 1, ks: 'ronin shinsen mimawari shikaku hijikata sasaki izo joi otte' },
+  call:  { n: '捕方', 斬: 1, 銃: 1, 火: 1, ks: 'tori torigashira' },
+};
+const gxTrait = k => { for (const t in GXT) if (GXT[t].ks.split(' ').includes(k)) return t; return null; };
+const gxEl = () => GX.kind === 'gun' ? '銃' : GX.kind === 'bomb' ? '火' : GX.kind === 'slash' || GX.kind === 'skill' ? '斬' : null;
+function gxMkFoe(k) { const f = FO[k]; const o = { k, n: f.n, hp: f.hp, mhp: f.hp, atk: f.atk, def: f.def, spd: f.spd, exp: f.exp, g: f.g, boss: f.boss, sk: f.sk || [], img: fimg(k), fl: 0, a: 1 }; gxPrep(o); return o; }
+{
+  const _hf2 = hitFoe;
+  hitFoe = async function (f, v, m) {
+    const tr = f.tr !== undefined ? f.tr : (f.tr = gxTrait(f.k)), el = gxEl();
+    if (tr && el && m && G.P.includes(m)) {
+      const r = GXT[tr][el];
+      if (r !== 1) { v = Math.max(1, Math.round(v * r)); gxFx(r > 1 ? 'weak' : 'resist', { f }); }
+    }
+    if (f.stance && m && G.P.includes(m)) {
+      f.stance = 0;
+      if (el === '斬') {
+        v = Math.max(1, Math.round(v * .5));
+        await _hf2(f, v, m);
+        if (f.hp > 0 && m.hp > 0) { gxFx('counter', { f, m }); await bs(f.n + '的居合反擊！'); await hitMem(m, dmg(f.atk * .8, defOf(m))); }
+        return;
+      }
+      if (el) { v = Math.round(v * 1.3); gxFx('break', { f }); await bs(f.n + '的居合架勢被打亂了！'); }
+    }
+    await _hf2(f, v, m);
+    // 頭目覺醒
+    if (f.boss && !f.awk && f.hp > 0 && f.hp <= f.mhp / 2) {
+      f.awk = 1; f.atk = Math.round(f.atk * 1.2); f.brm = Math.round(f.brm * 1.2); if (!f.brk) f.br = f.brm;
+      gxFx('awaken', { f }); SE.crit();
+      await bs(f.n + '的眼神變了——！（攻擊上升，蓄力更加頻繁）');
+    }
+  };
+  const _fa2 = foeAct;
+  foeAct = async function (f) {
+    if (f.hp <= 0) return;
+    if (f.tr === undefined) f.tr = gxTrait(f.k);
+    if (f.stance) { f.stance = 0; }
+    if (f.awk && !f.chg && !f.brk && f.tn % 4 === 1) f.tn++; // 覺醒後蓄力週期縮短
+    if (f.tr === 'sword' && !f.brk && !f.chg && Math.random() < (f.boss ? .18 : .15)) {
+      f.stance = 1; gxFx('stance', { f });
+      return bs(f.n + '擺出居合架勢……（近身攻擊會被反擊，短筒或焙烙玉可破）');
+    }
+    if (f.tr === 'call' && !f.brk && B.foes.filter(x => x.hp > 0).length < 3 && B.foes.length < 5 && Math.random() < .22) {
+      const n = gxMkFoe('tori'); n.n += '援'; B.foes.push(n); gxFx('reinforce', { f: n });
+      return bs(f.n + '吹響呼子——捕吏趕來增援了！');
+    }
+    return _fa2(f);
+  };
+  // 我方出招演出
+  const _da2 = doAct;
+  doAct = async function (a) {
+    const m = a && a.m;
+    if (m && m.hp > 0 && !m.stun) {
+      const s = a.t === 'sk' ? SK[a.s] : null, tg = a.t === 'atk' ? a.f : a.tg;
+      gxFx('act', { m, a: a.t, s: a.t === 'sk' ? a.s : null, f: tg && B.foes.includes(tg) ? tg : null, all: !!(s && s.t === 'all'), gun: !!(s && s.gun), heal: !!(s && (s.heal || ['ally', 'party', 'dead'].includes(s.t))), bomb: a.t === 'it' && IT[a.k] && IT[a.k].bomb, guard: a.t === 'def' });
+    }
+    return _da2(a);
+  };
+}
