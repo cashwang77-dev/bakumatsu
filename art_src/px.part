@@ -20,7 +20,11 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
     create() {
       const g = this.make.graphics({ add: false });
       g.fillStyle(0xffffff).fillCircle(8, 8, 8).generateTexture('px_dot', 16, 16).clear();
-      g.fillStyle(0xffffff).fillRect(0, 0, 4, 18).generateTexture('px_spark', 4, 18).destroy();
+      g.fillStyle(0xffffff).fillRect(0, 0, 4, 18).generateTexture('px_spark', 4, 18).clear();
+      g.fillStyle(0xffffff).fillEllipse(8, 4, 16, 8).generateTexture('px_leaf', 16, 8).clear();
+      g.fillStyle(0xffffff).fillTriangle(0, 0, 14, 4, 3, 16).generateTexture('px_shard', 14, 16).clear();
+      g.lineStyle(6, 0xffffff).strokeCircle(64, 64, 60).generateTexture('px_ring', 128, 128).clear();
+      g.fillStyle(0xffffff, .5).fillCircle(16, 16, 16).fillStyle(0xffffff, 1).fillCircle(16, 16, 7).generateTexture('px_glow', 32, 32).destroy();
       // 戰鬥底圖上的明暗：上下壓暗、中央暖光、暗角（與原版 drawBattleBg 相同配方）
       const sh = this.textures.createCanvas('px_shade', 512, 448), c = sh.getContext();
       let gr = c.createLinearGradient(0, 0, 0, 448);
@@ -51,6 +55,28 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
         speedY: { min: -140, max: -40 }, speedX: { min: -40, max: 40 }, lifespan: 700,
         scale: { start: .5, end: 0 }, tint: 0x90ffb0, blendMode: 'ADD', emitting: false,
       });
+      this.shardEm = this.add.particles(0, 0, 'px_shard', {
+        speed: { min: 160, max: 420 }, angle: { min: 0, max: 360 }, rotate: { min: 0, max: 360 }, gravityY: 500,
+        lifespan: { min: 500, max: 900 }, scale: { start: 1, end: .3 }, alpha: { start: 1, end: 0 }, tint: [0xffffff, 0xaad8ff, 0xffe080], emitting: false,
+      });
+      this.fireEm = this.add.particles(0, 0, 'px_glow', {
+        speed: { min: 80, max: 340 }, angle: { min: 0, max: 360 }, lifespan: { min: 400, max: 900 },
+        scale: { start: 1.6, end: 0 }, tint: [0xffd060, 0xff7020, 0xd03010], blendMode: 'ADD', emitting: false,
+      });
+      this.smokeEm = this.add.particles(0, 0, 'px_dot', {
+        speed: { min: 10, max: 60 }, angle: { min: 230, max: 310 }, lifespan: { min: 700, max: 1200 },
+        scale: { start: 1.2, end: 3 }, alpha: { start: .45, end: 0 }, tint: 0x8a8070, emitting: false,
+      });
+      this.auraEm = this.add.particles(0, 0, 'px_glow', {
+        speedY: { min: -90, max: -30 }, speedX: { min: -20, max: 20 }, lifespan: { min: 500, max: 900 },
+        scale: { start: .9, end: 0 }, alpha: { start: .8, end: 0 }, blendMode: 'ADD', emitting: false,
+      });
+      // 環境粒子（依戰鬥背景）
+      this.ambEm = this.add.particles(0, 0, 'px_leaf', { emitting: false });
+      this.ambEm.setDepth(-1); this.root.add(this.ambEm); this.root.moveTo(this.ambEm, 2);
+      this.warn = this.add.rectangle(0, 0, 10, 10, 0xff0000, 0).setOrigin(0).setBlendMode('MULTIPLY');
+      const st = { fontFamily: FONT, fontStyle: '900', stroke: '#200808', strokeThickness: 8 };
+      this.combo = this.resText(this.add.text(0, 130, '', { ...st, fontSize: 30, color: '#ffe070' }).setOrigin(1, .5).setAlpha(0));
       this.B = null; this.foeS = new Map(); this.panels = [];
       this.cameras.main.setOrigin(0, 0);
       PX.ready = true; PX.scene = this;
@@ -66,6 +92,121 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
       if (im && (im.naturalWidth || im.width) && !this.textures.exists(key)) im.naturalWidth ? this.textures.addImage(key, im) : this.textures.addCanvas(key, im);
       if (this.textures.exists(key)) this.bg.setTexture(key).setVisible(true); else this.bg.setVisible(false);
       G.P.forEach((m, i) => this.panels.push(this.makePanel(m, i)));
+      this.setAmbient(b.bg);
+      const boss = b.foes.find(f => f.boss);
+      this.pendBanner = boss ? FO[boss.k].n : null; this.bannerT = T + 30;
+    }
+    setAmbient(bg) {
+      const E = this.ambEm, w = () => W;
+      const cfg = {
+        town: { key: 'px_dot', x: { min: 0, max: 1120 }, y: { min: 120, max: 400 }, speedX: { min: -8, max: 8 }, speedY: { min: -6, max: 6 }, scale: { start: .18, end: .05 }, alpha: { start: .5, end: 0 }, tint: 0xfff0c0, lifespan: 4000, frequency: 160, blendMode: 'ADD' },
+        plain: { key: 'px_leaf', x: { min: 0, max: 1120 }, y: -10, speedX: { min: 20, max: 70 }, speedY: { min: 40, max: 90 }, rotate: { min: 0, max: 360 }, scale: { min: .5, max: .9 }, tint: [0xffc0d0, 0xffe0e8, 0xf090b0], lifespan: 7000, frequency: 220 },
+        forest: { key: 'px_leaf', x: { min: 0, max: 1120 }, y: -10, speedX: { min: -30, max: 40 }, speedY: { min: 35, max: 80 }, rotate: { min: 0, max: 360 }, scale: { min: .6, max: 1 }, tint: [0x8aa040, 0xc8a030, 0x6a8a30], lifespan: 7000, frequency: 200 },
+        night: { key: 'px_glow', x: { min: 0, max: 1120 }, y: { min: 140, max: 420 }, speedX: { min: -15, max: 15 }, speedY: { min: -15, max: 10 }, scale: { start: .35, end: .05 }, alpha: { start: .9, end: 0 }, tint: [0xd8ff80, 0xa0ffb0], lifespan: 3200, frequency: 180, blendMode: 'ADD' },
+        fire: { key: 'px_glow', x: { min: 0, max: 1120 }, y: 460, speedX: { min: -20, max: 30 }, speedY: { min: -160, max: -60 }, scale: { start: .35, end: 0 }, tint: [0xffb040, 0xff6020], lifespan: 3000, frequency: 60, blendMode: 'ADD' },
+        war: { key: 'px_glow', x: { min: 0, max: 1120 }, y: 460, speedX: { min: 10, max: 50 }, speedY: { min: -120, max: -40 }, scale: { start: .25, end: 0 }, tint: [0xffa040, 0xff5020], lifespan: 3500, frequency: 110, blendMode: 'ADD' },
+        mount: { key: 'px_dot', x: { min: 0, max: 1120 }, y: -10, speedX: { min: -20, max: 10 }, speedY: { min: 30, max: 70 }, scale: { min: .15, max: .35 }, alpha: { start: .9, end: .2 }, tint: 0xffffff, lifespan: 8000, frequency: 90 },
+        inside: { key: 'px_dot', x: { min: 100, max: 1000 }, y: { min: 60, max: 360 }, speedX: { min: -5, max: 8 }, speedY: { min: 2, max: 10 }, scale: { start: .14, end: .04 }, alpha: { start: .6, end: 0 }, tint: 0xffe0a0, lifespan: 5000, frequency: 240, blendMode: 'ADD' },
+      }[bg] || null;
+      E.stop(); E.killAll();
+      if (!cfg) return;
+      const { key, ...c } = cfg;
+      E.setTexture(key); E.setConfig({ ...c, emitting: true });
+      E.fastForward(4000);
+    }
+    banner(name) {
+      const y = 196, c = this.add.container(0, y); this.fxLayer.add(c);
+      const ink = this.add.graphics();
+      ink.fillStyle(0x000000, .7).fillRect(0, -34, W + 2 * OX, 68).fillStyle(0x8a1010, .9).fillRect(0, -36, W + 2 * OX, 3).fillRect(0, 33, W + 2 * OX, 3);
+      const t = this.resText(this.add.text(OX + 256, 0, '— ' + name + ' —', { fontFamily: FONT, fontStyle: '900', fontSize: 34, color: '#f3e3c0', stroke: '#300', strokeThickness: 6 }).setOrigin(.5));
+      const sub = this.resText(this.add.text(OX + 256, 26, '頭目戰', { fontFamily: FONT, fontSize: 12, color: '#e0a080' }).setOrigin(.5));
+      c.add([ink, t, sub]); ink.scaleX = 0; t.setAlpha(0).setX(OX + 300);
+      this.tweens.add({ targets: ink, scaleX: 1, duration: 260, ease: 'Cubic.out' });
+      this.tweens.add({ targets: t, alpha: 1, x: OX + 256, duration: 420, delay: 120, ease: 'Cubic.out' });
+      this.tweens.add({ targets: c, alpha: 0, delay: 1700, duration: 400, onComplete: () => c.destroy() });
+      this.cameras.main.shake(220, .006);
+    }
+    // ---- 招式特效（由 gx.part 的 GX.q 觸發）----
+    fx(e) {
+      const f = e.f, o = f && this.foeS.get(f), fx = f ? OX + (f.sx || 256) : OX + 256, fy = f ? (f.sy || 200) : 200, cam = this.cameras.main;
+      const stamp = (s, x, y, col, sz) => {
+        const t = this.resText(this.add.text(x, y, s, { fontFamily: FONT, fontStyle: '900', fontSize: sz, color: col, stroke: '#1a0808', strokeThickness: 8 }).setOrigin(.5).setScale(2.4).setAlpha(0));
+        this.fxLayer.add(t);
+        this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 160, ease: 'Back.out' });
+        this.tweens.add({ targets: t, alpha: 0, y: y - 16, delay: 650, duration: 300, onComplete: () => t.destroy() });
+      };
+      const ring = (x, y, col, sc, ms) => {
+        const r = this.add.image(x, y, 'px_ring').setTint(col).setBlendMode('ADD').setScale(.1);
+        this.fxLayer.add(r); this.tweens.add({ targets: r, scale: sc, alpha: 0, duration: ms, ease: 'Cubic.out', onComplete: () => r.destroy() });
+      };
+      switch (e.t) {
+        case 'skill': { // 劍技：交叉斬＋藍色劍氣
+          for (const a of [-.8, .8]) {
+            const gl = this.add.graphics({ x: fx, y: fy }).setBlendMode('ADD').setRotation(a);
+            gl.lineStyle(14, 0x60a0ff, .45).lineBetween(-110, 0, 110, 0).lineStyle(4, 0xffffff, 1).lineBetween(-110, 0, 110, 0);
+            gl.setScale(0, 1); this.fxLayer.add(gl);
+            this.tweens.add({ targets: gl, scaleX: 1.1, duration: 120, delay: a > 0 ? 90 : 0, ease: 'Expo.out' });
+            this.tweens.add({ targets: gl, alpha: 0, duration: 260, delay: 220 + (a > 0 ? 90 : 0), onComplete: () => gl.destroy() });
+          }
+          this.sparkEm.setParticleTint(0x90c0ff); this.sparkEm.explode(22, fx, fy); this.time.delayedCall(400, () => this.sparkEm.setParticleTint(0xffffff));
+          ring(fx, fy, 0x6090ff, 1.4, 380);
+          break;
+        }
+        case 'gun': { // 短筒：槍口火光＋彈道＋硝煙
+          const sx = OX + 256, sy = 448;
+          const tr = this.add.graphics().setBlendMode('ADD'); this.fxLayer.add(tr);
+          tr.lineStyle(3, 0xfff0b0, 1).lineBetween(sx, sy, fx, fy).lineStyle(9, 0xffa040, .3).lineBetween(sx, sy, fx, fy);
+          this.tweens.add({ targets: tr, alpha: 0, duration: 180, onComplete: () => tr.destroy() });
+          this.fireEm.explode(10, sx, sy - 6); this.smokeEm.explode(8, fx, fy); this.smokeEm.explode(6, sx, sy - 10);
+          this.flash(0xffe0a0, .35, 120); cam.shake(120, .006);
+          break;
+        }
+        case 'bomb': { // 焙烙玉：爆炎＋衝擊波
+          const x = OX + 256, y = 250;
+          this.time.delayedCall(80, () => {
+            this.fireEm.explode(60, x, y); this.smokeEm.explode(24, x, y); ring(x, y, 0xff9040, 4, 600); ring(x, y, 0xffffff, 2.5, 350);
+            this.flash(0xffa040, .6, 400); cam.shake(380, .02);
+          });
+          break;
+        }
+        case 'heal': {
+          this.panels.forEach(p => { if (p.m.hp > 0) { this.healEm.explode(16, p.c.x + 80, 60); } });
+          this.flash(0x60ff90, .18, 500);
+          break;
+        }
+        case 'crit': { // 會心：鏡頭衝擊＋金色字
+          cam.zoomTo(SC * 1.07, 70, 'Quad.out', true);
+          this.time.delayedCall(120, () => cam.zoomTo(SC, 260, 'Quad.out', true));
+          this.flash(0xffffff, .55, 220); cam.shake(200, .012);
+          this.sparkEm.explode(30, fx, fy); ring(fx, fy, 0xffd060, 2, 400);
+          stamp('會心', fx, fy - 70, '#ffd84a', 34);
+          break;
+        }
+        case 'break': { // 崩：碎片＋大字
+          this.shardEm.explode(36, fx, fy); ring(fx, fy, 0xa0d0ff, 2.6, 500);
+          this.flash(0xc0e0ff, .45, 260); cam.shake(260, .015);
+          stamp('崩', fx, fy - 20, '#ff5040', 64);
+          break;
+        }
+        case 'recover': this.smokeEm.explode(10, fx, fy + 60); break;
+        case 'charge': if (o) { this.tweens.add({ targets: this.warn, fillAlpha: .25, yoyo: true, repeat: 3, duration: 260 }); stamp('蓄力', fx, fy - 90, '#ff7050', 28); } break;
+        case 'release': {
+          ring(fx, fy, 0xff3020, 5, 700); ring(fx, fy, 0xffd0a0, 3, 450);
+          this.fireEm.explode(40, fx, fy); this.flash(0xff4020, .6, 500); cam.shake(600, .025);
+          cam.zoomTo(SC * 1.05, 120, 'Quad.out', true); this.time.delayedCall(260, () => cam.zoomTo(SC, 400, 'Quad.out', true));
+          stamp('奧義', fx, fy - 90, '#ff5030', 40);
+          break;
+        }
+        case 'elite': if (o) stamp('猛者', fx, fy - 90, '#ffd84a', 28); break;
+      }
+      if (e.ch >= 2) this.showCombo(e.ch);
+    }
+    showCombo(n) {
+      const t = this.combo; t.setText(n + ' 連擊').setX(OX + 500).setAlpha(1).setScale(1.5);
+      t.setColor(n >= 5 ? '#ff7050' : n >= 3 ? '#ffb040' : '#ffe070');
+      this.tweens.killTweensOf(t);
+      this.tweens.add({ targets: t, scale: 1, duration: 180, ease: 'Back.out' });
+      this.tweens.add({ targets: t, alpha: 0, delay: 1300, duration: 400 });
     }
     makePanel(m, i) {
       const c = this.add.container(0, 0); this.ui.add(c);
@@ -95,7 +236,7 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
     update(time, delta) {
       const active = SCN === 'battle' && B && !PX.off;
       this.root.setVisible(active); this.fxLayer.setVisible(active);
-      if (!active) { if (this.B) { this.B = null; this.sparkEm.killAll(); this.ashEm.killAll(); this.healEm.killAll(); } return; }
+      if (!active) { if (this.B) { this.B = null; for (const e of [this.sparkEm, this.ashEm, this.healEm, this.shardEm, this.fireEm, this.smokeEm, this.auraEm]) e.killAll(); this.ambEm.stop(); this.ambEm.killAll(); this.fxLayer.removeAll(true); if (typeof GX !== 'undefined') GX.q.length = 0; } return; }
       if (B !== this.B) this.begin(B);
       const cam = this.cameras.main;
       if (cam.zoom !== SC) cam.setZoom(SC);
@@ -115,6 +256,9 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
       for (const f of PX.q.fl) this.flash(hex('#' + f.c.split(',').map(v => (+v).toString(16).padStart(2, '0')).join('')), f.a * 1.6, f.n * T0);
       for (const p of PX.q.pops) this.pop(p);
       PX.q.fl.length = 0; PX.q.pops.length = 0;
+      if (typeof GX !== 'undefined') { for (const e of GX.q) this.fx(e); GX.q.length = 0; }
+      this.warn.setSize(W, H);
+      if (this.pendBanner && T >= this.bannerT && !TRANS) { this.banner(this.pendBanner); this.pendBanner = null; }
       this.drawFoes();
       this.drawPanels();
     }
@@ -154,8 +298,9 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
           const sh = this.add.ellipse(0, 0, 10, 10, 0x000000, .35);
           const sp = this.add.image(0, 0, key).setOrigin(.5, 1);
           const wh = this.add.image(0, 0, key).setOrigin(.5, 1).setTintFill(0xffffff).setAlpha(0).setBlendMode('ADD');
-          const c = this.add.container(0, 0, [sh, sp, wh]); this.ui.addAt(c, 0);
-          o = { c, sh, sp, wh, in: 0, kb: 0, lu: 0, dp: 0 }; this.foeS.set(f, o);
+          const brg = this.add.graphics();
+          const c = this.add.container(0, 0, [sh, sp, wh, brg]); this.ui.addAt(c, 0);
+          o = { c, sh, sp, wh, brg, in: 0, kb: 0, lu: 0, dp: 0 }; this.foeS.set(f, o);
         }
         if (!o) continue;
         if (!(f.a > 0)) { o.c.setVisible(false); continue; }
@@ -182,6 +327,20 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
         for (const im of [o.sp, o.wh]) im.setDisplaySize(s * (2 - br) * sx, s * br * sy);
         o.sp.setAlpha(Math.max(0, Math.min(1, f.a)) * al);
         o.wh.setAlpha(wh);
+        // 猛者金光／頭目暗紅光（WebGL 才有 preFX）
+        if (!o.glow && o.sp.preFX && (f.elite || f.boss)) o.glow = o.sp.preFX.addGlow(f.elite ? 0xffc030 : 0x902020, 2, 0, false, .1, 12);
+        if (o.glow) o.glow.outerStrength = (f.elite ? 3 : 2) + Math.sin(T / 9) * 1.2 + (f.chg ? 4 : 0);
+        if (f.chg && !f.die) { o.glow && (o.glow.color = 0xff2010); if (T % 3 === 0) this.auraEm.setParticleTint(0xff4020).emitParticleAt(o.c.x + (Math.random() - .5) * s * .6, 302 - Math.random() * s * .8); }
+        else if (o.glow) o.glow.color = f.elite ? 0xffc030 : 0x902020;
+        if (f.elite && !f.die && T % 7 === 0) { this.auraEm.setParticleTint(0xffd060).emitParticleAt(o.c.x + (Math.random() - .5) * s * .6, 302 - Math.random() * s * .7); }
+        // 架勢條
+        const bw = Math.max(50, s * .55), bg2 = o.brg.clear();
+        if (f.brm && !f.die && f.hp > 0) {
+          const r = f.brk ? 0 : Math.max(0, f.br / f.brm), bx = -bw / 2 - dx, by = Math.max(-s * 1.02 - 10, -186) - dy;
+          bg2.fillStyle(0x000000, .6).fillRect(bx - 1, by - 1, bw + 2, 6);
+          if (f.brk) { bg2.fillStyle(0xff3020, .5 + .5 * Math.sin(T / 3)).fillRect(bx, by, bw, 4); }
+          else bg2.fillStyle(r < .3 ? 0xff9030 : 0xe8d070, 1).fillRect(bx, by, bw * r, 4);
+        }
         x += (sz(f) + 6) * k;
       }
     }

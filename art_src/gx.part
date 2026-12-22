@@ -1,0 +1,76 @@
+// ===== GX 戰鬥玩法強化（Phaser 版）=====
+// 1 架勢槽：攻擊削架勢，削空則「崩」——下回合無法行動、受傷×1.5；短筒/炸彈/會心削得更多
+// 2 頭目蓄力：頭目每第4次行動改為蓄力（預告），下次放出全體奧義；防禦減半，打崩可中斷
+// 3 猛者：一般遭遇 12% 出現強化個體（HP×1.6、攻×1.25、經驗與銀兩×2）
+// 4 連擊：同一回合我方連續命中，每段傷害+10%（最多+40%）；敵方行動後歸零
+const GX = { kind: null, crit: 0, q: [] };
+const gxFx = (t, o) => { if (typeof PX !== 'undefined' && PX.on) GX.q.push(Object.assign({ t }, o)); };
+function gxPrep(f) {
+  if (f.brm) return;
+  f.brm = Math.max(12, Math.round(f.mhp * (f.boss ? .38 : .55)));
+  f.br = f.brm; f.brk = 0; f.tn = 0; f.chg = 0;
+}
+{
+  const _sc = SE.crit; SE.crit = function () { GX.crit = 1; return _sc.apply(this, arguments); };
+  const _cmd = command;
+  command = async function (m, cb) {
+    if (B && !B.gx) {
+      B.gx = 1; B.ch = 0;
+      B.foes.forEach(gxPrep);
+      if (!B.boss && B.foes.length && Math.random() < .12) {
+        const f = rnd(B.foes); f.elite = 1; f.hp = f.mhp = Math.round(f.mhp * 1.6); f.atk = Math.round(f.atk * 1.25);
+        f.exp *= 2; f.g *= 2; f.n = '猛者' + f.n; f.brm = Math.round(f.brm * 1.4); f.br = f.brm;
+        gxFx('elite', { f }); await bs('其中混著一名「' + f.n + '」！氣勢不同凡響。');
+      }
+    }
+    return _cmd(m, cb);
+  };
+  const _da = doAct;
+  doAct = async function (a) {
+    const s = a && a.t === 'sk' ? SK[a.s] : null;
+    GX.kind = a.t === 'atk' ? 'slash' : s ? (s.gun ? 'gun' : s.heal || s.t === 'ally' || s.t === 'party' || s.t === 'dead' ? 'heal' : 'skill') : a.t === 'it' && IT[a.k] && IT[a.k].bomb ? 'bomb' : null;
+    GX.crit = 0;
+    if (GX.kind === 'bomb') gxFx('bomb', {});
+    if (GX.kind === 'heal') gxFx('heal', { s: a.s });
+    try { return await _da(a); } finally { GX.kind = null; GX.crit = 0; }
+  };
+  const _hf = hitFoe;
+  hitFoe = async function (f, v, m) {
+    gxPrep(f);
+    const crit = GX.crit && GX.kind === 'slash';
+    if (m && G.P.includes(m)) { B.ch = (B.ch || 0) + 1; if (B.ch > 1) v = Math.round(v * (1 + Math.min(.4, (B.ch - 1) * .1))); }
+    if (f.brk > 0) v = Math.round(v * 1.5);
+    gxFx(crit ? 'crit' : GX.kind || 'slash', { f, ch: B.ch });
+    if (!f.brk) {
+      f.br -= v * (GX.kind === 'gun' ? 1.6 : GX.kind === 'bomb' ? 1.4 : 1) * (crit ? 1.6 : 1);
+      if (f.br <= 0 && f.hp - v > 0) {
+        f.br = 0; f.brk = 1;
+        await _hf(f, v, m);
+        if (f.hp > 0) {
+          gxFx('break', { f }); SE.crit();
+          await bs(f.n + '的架勢崩潰了！（下回合無法行動，受到傷害增加）');
+          if (f.chg) { f.chg = 0; await bs('蓄力被打斷了！'); }
+        }
+        return;
+      }
+    }
+    return _hf(f, v, m);
+  };
+  const _fa = foeAct;
+  foeAct = async function (f) {
+    if (f.hp <= 0) return;
+    gxPrep(f); B.ch = 0;
+    if (f.brk > 0) { f.brk = 0; f.br = f.brm; gxFx('recover', { f }); return bs(f.n + '正在重整架勢……'); }
+    if (f.boss) {
+      if (f.chg) {
+        f.chg = 0; gxFx('release', { f });
+        await bs(f.n + '的奧義！猛烈的一擊席捲全隊！');
+        for (const m of alive()) await hitMem(m, dmg(f.atk * 1.05, defOf(m)));
+        return;
+      }
+      if (++f.tn % 4 === 3) { f.chg = 1; gxFx('charge', { f }); return bs(f.n + '正在蓄力……！（防禦可減輕傷害，打崩架勢可中斷）'); }
+    }
+    gxFx('foeAtk', { f });
+    return _fa(f);
+  };
+}
