@@ -2783,11 +2783,88 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
     }
   }
 
+
+  // ===== 階段二：地圖場景（原版繪地圖→離屏畫布→Phaser 貼圖，加 GPU 後製與粒子天氣）=====
+  PX.mcv = document.createElement('canvas'); PX.mframe = 0; PX.fieldLive = false; PX.wo = [0, 0];
+  class PXField extends Phaser.Scene {
+    constructor() { super('pxf'); }
+    create() {
+      const g = this.make.graphics({ add: false });
+      g.fillStyle(0xffffff).fillRect(0, 0, 2, 18).generateTexture('pxf_drop', 2, 18).clear();
+      g.lineStyle(1.5, 0xffffff).strokeEllipse(10, 4, 18, 6).generateTexture('pxf_spl', 20, 8).clear();
+      g.fillStyle(0xffffff, .35).fillCircle(8, 8, 8).fillStyle(0xffffff).fillCircle(8, 8, 4).generateTexture('pxf_flake', 16, 16).destroy();
+      const fc = this.textures.createCanvas('pxf_fog', 256, 256), c = fc.getContext();
+      for (let i = 0; i < 46; i++) {
+        const x = hh(i, 1, 5) * 256, y = hh(i, 2, 5) * 256, r = 30 + hh(i, 3, 5) * 70;
+        for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) {
+          const q = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); q.addColorStop(0, 'rgba(255,255,255,.22)'); q.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = q; c.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+        }
+      }
+      fc.refresh();
+      this.cameras.main.setOrigin(0, 0);
+      PX.mcv.width = cv.width; PX.mcv.height = cv.height;
+      this.mtex = this.textures.addCanvas('pxf_map', PX.mcv);
+      this.map = this.add.image(0, 0, 'pxf_map').setOrigin(0);
+      this.gl = this.renderer.type === Phaser.WEBGL;
+      this.bloom = null; // 後製管線只在需要時掛上（掛著會讓畫面整體偏暗）
+      this.tint = this.add.rectangle(0, 0, 10, 10, 0x141e34, 0).setOrigin(0);
+      this.fog1 = this.add.tileSprite(0, 0, 10, 10, 'pxf_fog').setOrigin(0).setAlpha(0);
+      this.fog2 = this.add.tileSprite(0, 0, 10, 10, 'pxf_fog').setOrigin(0).setAlpha(0).setTileScale(1.7);
+      this.rain = this.add.particles(0, 0, 'pxf_drop', { x: { min: -60, max: 900 }, y: -24, speedY: { min: 620, max: 820 }, speedX: -150, rotate: 11, lifespan: 760, alpha: { start: .55, end: .3 }, tint: 0xc8d7f0, scaleY: { min: .7, max: 1.2 }, frequency: -1 });
+      this.spl = this.add.particles(0, 0, 'pxf_spl', { lifespan: 320, scale: { start: .25, end: 1 }, alpha: { start: .55, end: 0 }, tint: 0xdce6fa, frequency: -1 });
+      this.snow = this.add.particles(0, 0, 'pxf_flake', { x: { min: -60, max: 900 }, y: -16, speedY: { min: 26, max: 70 }, speedX: { min: -22, max: 14 }, scale: { min: .25, max: .75 }, alpha: { min: .55, max: .95 }, lifespan: 9000, frequency: -1 });
+      this.flash = this.add.rectangle(0, 0, 10, 10, 0xe6ebff, 0).setOrigin(0);
+      this.lastO = null; this.bolt = 0;
+      PX.fready = true; PX.fscene = this;
+    }
+    update(time, delta) {
+      const live = PX.fieldLive && SCN === 'field' && !!MAP;
+      this.cameras.main.setVisible(live);
+      if (!live) { if (this.lastO) { this.rain.killAll(); this.snow.killAll(); this.spl.killAll(); this.lastO = null; } return; }
+      const cam = this.cameras.main; if (cam.zoom !== SC) cam.setZoom(SC);
+      // 地圖貼圖
+      if (this.mtex.width !== PX.mcv.width || this.mtex.height !== PX.mcv.height) {
+        this.textures.remove('pxf_map'); this.mtex = this.textures.addCanvas('pxf_map', PX.mcv); this.map.setTexture('pxf_map');
+      }
+      if (this.mf !== PX.mframe) { this.mf = PX.mframe; this.mtex.refresh(); }
+      this.map.setScale(1 / SC);
+      for (const o of [this.tint, this.flash]) o.setSize(W, H);
+      for (const o of [this.fog1, this.fog2]) o.setSize(W, H);
+      const m = MAP, k = m.k, na = (k === 'world' || k === 'town') ? nightA() : m.id === 'kurama' ? 1 : 0;
+      const lq = V9.lowq, th = k === 'dun' ? m.d.th : '';
+      // GPU 後製：夜晚燈火泛光、大地圖移軸微縮、依時段調色
+      if (this.gl) {
+        const hot = th === 'fire' || th === 'volc', want = !lq && (na > .15 || hot || k === 'room');
+        if (want && !this.bloom) this.bloom = this.map.postFX.addBloom(0xffffff, 1, 1, 1.2, 0, 4);
+        else if (!want && this.bloom) { this.map.postFX.clear(); this.bloom = null; }
+        if (this.bloom) this.bloom.strength = hot ? .5 + .1 * Math.sin(T / 9) : k === 'room' ? .2 : .9 * Math.min(1, na * 1.3);
+      }
+      // 天氣（取代原版畫布天氣）
+      const w = V9.wx, a = k === 'room' ? 0 : w.a, [ox, oy] = PX.wo;
+      const dox = this.lastO ? ox - this.lastO[0] : 0, doy = this.lastO ? oy - this.lastO[1] : 0; this.lastO = [ox, oy];
+      if (Math.abs(dox) < 80 && Math.abs(doy) < 80 && (dox || doy)) { this.snow.forEachAlive(p => { const z = p.scaleX * 1.6; p.x -= dox * z; p.y -= doy * z; }); this.spl.forEachAlive(p => { p.x -= dox; p.y -= doy; }); }
+      const fr = delta / T0;
+      if (w.k === 'rain' && a > .02) {
+        this.tint.setFillStyle(0x141e34, .2 * a);
+        const n = (lq ? 2 : 5) * a * fr; for (let i = 0; i < Math.floor(n + Math.random()); i++) this.rain.emitParticleAt(-60 + Math.random() * (W + 160), -24);
+        if (Math.random() < (lq ? .25 : .6) * a * fr) this.spl.emitParticleAt(Math.random() * W, 30 + Math.random() * (H - 30));
+        if (na > .5 && !this.bolt && Math.random() < .0016 * fr) { this.bolt = 1; this.flash.setAlpha(.45); this.tweens.add({ targets: this.flash, alpha: 0, duration: 90, yoyo: true, repeat: 1, onComplete: () => this.tweens.add({ targets: this.flash, alpha: { from: .3, to: 0 }, delay: 120, duration: 420, onComplete: () => this.bolt = 0 }) }); if (typeof SE !== 'undefined' && SE.boom) try { SE.boom() } catch (e) {} }
+      } else if (w.k === 'snow' && a > .02) {
+        this.tint.setFillStyle(0xd2def5, .12 * a);
+        if (Math.random() < (lq ? .6 : 1.4) * a * fr) this.snow.emitParticleAt(-60 + Math.random() * (W + 120), this.snow.getAliveParticleCount() < (lq ? 50 : 120) * a ? Math.random() * H : -16);
+      } else this.tint.setFillStyle(0, 0);
+      const fa = w.k === 'fog' ? a : 0;
+      this.fog1.setAlpha(fa * .9).setTilePosition(ox * .8 + T * .25, oy * .8);
+      this.fog2.setAlpha(lq ? 0 : fa * .7).setTilePosition(ox * .5 - T * .12, oy * .5 + T * .05);
+    }
+  }
+
   PX.game = new Phaser.Game({
     type: Phaser.AUTO, parent: pw, width: cv.width, height: cv.height, backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.NONE }, banner: false, audio: { noAudio: true },
     render: { antialias: true, pixelArt: false }, input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [PXBattle],
+    scene: [PXField, PXBattle],
   });
   // 尺寸跟著原版畫布
   PX.fit = () => {
@@ -2796,10 +2873,24 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
     if (c.width !== cv.width || c.height !== cv.height) PX.game.scale.resize(cv.width, cv.height);
     if (c.style.width !== cv.style.width) { c.style.width = cv.style.width; c.style.height = cv.style.height; }
   };
+  // 原版畫布天氣在 Phaser 地圖模式下停用（改由粒子繪製），只記錄鏡頭位置
+  const _wxd = v9WxDraw; v9WxDraw = function (m, ox, oy) { PX.wo = [ox, oy]; if (PX.fieldLive) return; return _wxd(m, ox, oy); };
   // 原版繪製：已移植場景只畫文字窗/選單（透明底）
   const _v9R = v9Render;
   v9Render = function () {
     PX.fit();
+    PX.fieldLive = !!(PX.fready && SCN === 'field' && G && MAP && V9.lowq < 2);
+    if (PX.fieldLive) {
+      cv.style.background = 'transparent';
+      X.setTransform(SC, 0, 0, SC, 0, 0); hd(0); drawField();
+      const mc = PX.mcv; if (mc.width !== cv.width || mc.height !== cv.height) { mc.width = cv.width; mc.height = cv.height; }
+      const mg = mc.getContext('2d'); mg.clearRect(0, 0, mc.width, mc.height); mg.drawImage(cv, 0, 0); PX.mframe++;
+      X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, cv.width, cv.height);
+      X.setTransform(SC, 0, 0, SC, 0, 0); hd(0);
+      X.save(); X.translate(OX, 0); if (OVER) OVER(); drawMW(); drawMenus(); v9Badges(); X.restore(); v9DrawTrans();
+      if (FADE > 0) { X.fillStyle = 'rgba(0,0,0,' + FADE + ')'; X.fillRect(0, 0, W, H) }
+      return;
+    }
     if (!(PX.ready && SCN === 'battle' && B)) { cv.style.background = '#000'; return _v9R(); }
     cv.style.background = 'transparent';
     if (BFL) { PX.q.fl.push(BFL); BFL = null } BP.length = 0;
