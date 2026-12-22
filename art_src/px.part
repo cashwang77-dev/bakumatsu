@@ -16,7 +16,7 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
   const hex = s => parseInt(String(s).replace('#', ''), 16);
 
   class PXBattle extends Phaser.Scene {
-    constructor() { super('pxb'); }
+    constructor() { super({ key: 'pxb', active: true }); }
     create() {
       const g = this.make.graphics({ add: false });
       g.fillStyle(0xffffff).fillCircle(8, 8, 8).generateTexture('px_dot', 16, 16).clear();
@@ -471,7 +471,7 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
   // ===== 階段二：地圖場景（原版繪地圖→離屏畫布→Phaser 貼圖，加 GPU 後製與粒子天氣）=====
   PX.mcv = document.createElement('canvas'); PX.mframe = 0; PX.fieldLive = false; PX.wo = [0, 0];
   class PXField extends Phaser.Scene {
-    constructor() { super('pxf'); }
+    constructor() { super({ key: 'pxf', active: true }); }
     create() {
       const g = this.make.graphics({ add: false });
       g.fillStyle(0xffffff).fillRect(0, 0, 2, 18).generateTexture('pxf_drop', 2, 18).clear();
@@ -544,11 +544,128 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
     }
   }
 
+
+  // ===== 論戰演出（Phaser）=====
+  PX.dq = []; PX.dready = false;
+  const _sayD = say; say = function (t, o) { if (D && typeof t === 'string' && t.startsWith(D.o.n + '：「')) PX.dq.push({ t: 'line' }); return _sayD(t, o); };
+  const _askD = ask; ask = function (items, o) { const r = _askD(items, o); if (D && items && items[0] === CMDS[0]) r.then(c => { if (D && c >= 0) PX.dq.push({ t: c === 3 ? 'think' : 'throw', c }); }); return r; };
+  class PXDebate extends Phaser.Scene {
+    constructor() { super({ key: 'pxd', active: true }); }
+    create() {
+      this.cameras.main.setOrigin(0, 0);
+      const vc = this.textures.createCanvas('pxd_vig', 256, 224), c = vc.getContext(), r = c.createRadialGradient(128, 100, 50, 128, 112, 190);
+      r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,.8)'); c.fillStyle = r; c.fillRect(0, 0, 256, 224); vc.refresh();
+      this.bg = this.add.image(0, 0, '__WHITE').setVisible(false);
+      this.dark = this.add.rectangle(0, 0, 10, 10, 0x0a0608, .45).setOrigin(0);
+      this.rings = this.add.graphics().setBlendMode('ADD');
+      this.halo = this.add.image(0, 0, 'px_glow').setTint(0xffd28c).setBlendMode('ADD').setAlpha(.45);
+      this.dust = this.add.particles(0, 0, 'px_dot', { x: { min: 0, max: 900 }, y: { min: 0, max: 448 }, speedY: { min: -14, max: -4 }, speedX: { min: -6, max: 6 }, scale: { min: .08, max: .2 }, alpha: { start: 0, end: .5, ease: p => Math.sin(p * Math.PI) }, tint: 0xffd8a0, blendMode: 'ADD', lifespan: 5000, frequency: 160 });
+      this.bust = this.add.image(0, 0, '__WHITE').setVisible(false);
+      this.lines = this.add.graphics();
+      this.vig = this.add.image(0, 0, 'pxd_vig').setOrigin(0);
+      this.fx = this.add.container(0, 0);
+      this.ink = this.add.particles(0, 0, 'px_shard', { speed: { min: 160, max: 420 }, scale: { start: 1.3, end: 0 }, rotate: { min: 0, max: 360 }, lifespan: 600, tint: [0xc81e14, 0x200808, 0xffe6c0], emitting: false });
+      this.petal = this.add.particles(0, 0, 'px_leaf', { speed: { min: 60, max: 240 }, angle: { min: 200, max: 340 }, gravityY: 120, scale: { min: .6, max: 1.1 }, rotate: { min: 0, max: 360 }, lifespan: 2200, tint: [0xffd060, 0xffb0c0, 0xfff0d0], emitting: false });
+      this.flashR = this.add.rectangle(0, 0, 10, 10, 0xffffff, 0).setOrigin(0);
+      this.D = null; PX.dready = true;
+    }
+    stamp(s, x, y, col, size, rot) {
+      const t = this.add.text(x, y, s, { fontFamily: FONT, fontStyle: '900', fontSize: size, color: col, stroke: '#14080a', strokeThickness: 8 }).setOrigin(.5).setRotation(rot || 0).setScale(2.4).setAlpha(0);
+      t.setResolution(Math.min(3, SC * 1.5)); this.fx.add(t);
+      this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 160, ease: 'Back.out' });
+      this.tweens.add({ targets: t, alpha: 0, y: y - 16, delay: 900, duration: 300, onComplete: () => t.destroy() });
+    }
+    burst(n) { // 集中線
+      const g = this.lines, cx = OX + 256, cy = 166; let k = 0;
+      const ev = this.time.addEvent({ delay: 40, repeat: n, callback: () => { g.clear(); if (k++ >= n) return; g.fillStyle(0xffffff, .5);
+        for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, r0 = 150 + Math.random() * 90, r1 = 700, w = .006 + Math.random() * .012;
+          g.fillTriangle(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * .8, cx + Math.cos(a - w) * r1, cy + Math.sin(a - w) * r1, cx + Math.cos(a + w) * r1, cy + Math.sin(a + w) * r1); } } });
+    }
+    flash(c, a, d) { this.flashR.setFillStyle(c, 1).setAlpha(a); this.tweens.add({ targets: this.flashR, alpha: 0, duration: d }); }
+    begin() {
+      this.D = D; this.t0 = T; this.res = null; this.bulled = null; this.sweat = 0;
+      const key = D.key || (D.key = Object.keys(OP).find(k => OP[k] === D.o)), bi = ld('bust_' + key + '.png'), bb = bi ? fxBust(bi) : D.img, tk = 'pxd_b_' + key;
+      if (bb && !this.textures.exists(tk)) this.textures.addCanvas(tk, bb.tagName === 'CANVAS' ? bb : (() => { const c = document.createElement('canvas'); c.width = bb.width; c.height = bb.height; c.getContext('2d').drawImage(bb, 0, 0); return c })());
+      this.bust.setTexture(tk).setVisible(true).clearTint().setAlpha(0).setAngle(0);
+      this.bs = 200 / Math.max(this.bust.width, this.bust.height);
+      this.bust.setScale(this.bs).setPosition(OX + 256 + 60, 166);
+      this.tweens.add({ targets: this.bust, x: OX + 256, alpha: 1, duration: 520, ease: 'Cubic.out' });
+      const im = pic('room');
+      if (im && im.width) { const rk = 'pxd_room'; if (!this.textures.exists(rk)) this.textures.addImage(rk, im); this.bg.setTexture(rk).setVisible(true); }
+      this.burst(6);
+    }
+    ev(e) {
+      const cx = OX + 256, cy = 166, cam = this.cameras.main;
+      if (e.t === 'line') { this.burst(4); this.tweens.add({ targets: this.bust, scale: this.bs * 1.05, duration: 120, yoyo: true, ease: 'Quad.out' }); return; }
+      if (e.t === 'think') {
+        const r = this.add.image(OX + 70, 250, 'px_ring').setTint(0x9ad0ff).setBlendMode('ADD').setScale(.2); this.fx.add(r);
+        this.tweens.add({ targets: r, scale: 2.4, alpha: 0, duration: 800, onComplete: () => r.destroy() });
+        this.stamp('看破', cx, cy - 70, '#9ad0ff', 34, -.08); return;
+      }
+      if (e.t === 'throw') {
+        if (this.bul) this.bul.destroy();
+        const ch = ST[e.c] || '理', col = ['#ffe9a0', '#ffb0c8', '#ffb070'][e.c] || '#fff';
+        const t = this.add.text(OX + 70, 300, ch, { fontFamily: FONT, fontStyle: '900', fontSize: 72, color: col, stroke: '#1a0a08', strokeThickness: 10 }).setOrigin(.5).setResolution(Math.min(3, SC * 1.5)).setScale(.4).setAngle(-30);
+        this.fx.add(t); this.bul = t; this.bulT = T;
+        const tr = this.add.particles(0, 0, 'px_dot', { follow: t, scale: { start: .5, end: 0 }, alpha: { start: .5, end: 0 }, tint: Phaser.Display.Color.HexStringToColor(col).color, blendMode: 'ADD', lifespan: 300, frequency: 16 });
+        this.fx.add(tr); t.trail = tr;
+        this.tweens.add({ targets: t, x: cx - 70, y: cy + 10, scale: 1, angle: -8, duration: 380, ease: 'Cubic.out', onComplete: () => { tr.stop(); this.tweens.add({ targets: t, y: '-=6', duration: 600, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); } });
+        return;
+      }
+      const b = this.bul; this.bul = null;
+      if (e.t === 'pon') {
+        if (b) { this.tweens.killTweensOf(b); this.tweens.add({ targets: b, x: cx, y: cy, scale: 1.8, duration: 110, ease: 'Expo.in', onComplete: () => { b.trail && b.trail.destroy(); b.destroy(); } }); }
+        this.time.delayedCall(110, () => {
+          this.ink.explode(40, cx, cy); this.flash(0xffffff, .55, 260); cam.shake(320, .018);
+          this.tweens.add({ targets: this.bust, x: cx + 26, angle: 4, duration: 80, yoyo: true, repeat: 1, ease: 'Quad.out' });
+          this.bust.setTintFill(0xffffff); this.time.delayedCall(90, () => this.bust.clearTint());
+          this.stamp('論破！', cx + 70, cy - 40, '#ffe070', 46, -.16); this.burst(5);
+        });
+      } else if (e.t === 'boo') {
+        if (b) { this.tweens.killTweensOf(b); b.setColor('#8090b0'); this.tweens.add({ targets: b, x: OX + 40, y: 360, angle: -200, scale: .4, alpha: 0, duration: 420, ease: 'Quad.in', onComplete: () => { b.trail && b.trail.destroy(); b.destroy(); } }); }
+        this.tweens.add({ targets: this.bust, scale: this.bs * 1.16, y: 180, duration: 140, yoyo: true, hold: 260, ease: 'Back.out' });
+        this.flash(0x2040a0, .45, 400); cam.shake(260, .012); this.stamp('反駁', cx - 80, cy + 40, '#9ad0ff', 44, .12); this.burst(4);
+      }
+    }
+    update() {
+      const on = PX.dready && SCN === 'debate' && !!D;
+      this.cameras.main.setVisible(on);
+      if (!on) { if (this.D) { this.D = null; this.fx.removeAll(true); this.bul = null; this.lines.clear(); } PX.dq.length = 0; return; }
+      const cam = this.cameras.main; if (cam.zoom !== SC) cam.setZoom(SC);
+      if (D !== this.D) this.begin();
+      for (const s of V9D.st.splice(0)) PX.dq.push({ t: s.ok ? 'pon' : 'boo' });
+      while (PX.dq.length) this.ev(PX.dq.shift());
+      if (this.bul && T - this.bulT > 260) { const b = this.bul; this.bul = null; this.tweens.killTweensOf(b); this.tweens.add({ targets: b, alpha: 0, scale: .7, duration: 300, onComplete: () => { b.trail && b.trail.destroy(); b.destroy(); } }); }
+      const t = T - this.t0;
+      if (this.bg.visible) { const z = 1.15 - .1 * Math.min(1, t / 600) + .01 * Math.sin(t / 200); this.bg.setScale(Math.max(W / this.bg.width, H / this.bg.height) * z).setPosition(W / 2 + Math.sin(t / 300) * 8, H / 2); }
+      this.dark.setSize(W, H); this.flashR.setSize(W, H); this.vig.setDisplaySize(W, H);
+      const hpF = Math.max(0, D.hp) / D.mhp;
+      // 墨環
+      const g = this.rings.clear(); for (let i = 0; i < 3; i++) { const r = 120 + i * 48 + Math.sin(T / 60 + i) * 6, a0 = T / 240 + i * 2; g.lineStyle(14, hpF < .4 ? 0xff8060 : 0xe8d8b0, .13).beginPath().arc(OX + 256, 180, r, a0, a0 + 2.2).strokePath(); }
+      this.halo.setPosition(OX + 256, 160).setScale(9).setAlpha(.28 + .05 * Math.sin(T / 20));
+      // 立繪呼吸／動搖時顫抖
+      if (!this.tweens.isTweening(this.bust)) {
+        const tr = hpF < .4 ? Math.sin(T * 1.7) * 1.5 : 0;
+        this.bust.setPosition(OX + 256 + tr, 166 + Math.sin(T / 30) * 1.5).setScale(this.bs * (1 + .008 * Math.sin(T / 40)));
+      }
+      if (hpF < .4 && T % 50 === 0) { const d = this.add.image(OX + 256 + 74, 100, 'px_glow').setTint(0x78c8ff).setScale(.35, .5); this.fx.add(d); this.tweens.add({ targets: d, y: 140, alpha: 0, duration: 800, ease: 'Quad.in', onComplete: () => d.destroy() }); }
+      // 勝負決定
+      if (!this.res && (D.hp <= 0 || D.z <= 0)) {
+        this.res = D.hp <= 0 ? 'win' : 'lose';
+        if (this.res === 'win') {
+          this.time.delayedCall(300, () => { this.petal.explode(60, OX + 256, 200); this.flash(0xfff0c0, .6, 700); this.bust.setTint(0xb0a8a0); this.tweens.add({ targets: this.bust, y: 186, scale: this.bs * .95, duration: 900, ease: 'Quad.out' }); this.stamp('說服成功', OX + 256, 120, '#ffd86a', 52, -.04); });
+        } else {
+          this.time.delayedCall(300, () => { this.flash(0x000000, .7, 900); this.cameras.main.shake(500, .02); this.stamp('志氣盡失', OX + 256, 120, '#8aa8d8', 48, .05); });
+        }
+      }
+    }
+  }
+
   PX.game = new Phaser.Game({
     type: Phaser.AUTO, parent: pw, width: cv.width, height: cv.height, backgroundColor: '#000000',
     scale: { mode: Phaser.Scale.NONE }, banner: false, audio: { noAudio: true },
     render: { antialias: true, pixelArt: false }, input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-    scene: [PXField, PXBattle],
+    scene: [PXField, PXBattle, PXDebate],
   });
   // 尺寸跟著原版畫布
   PX.fit = () => {
@@ -572,6 +689,21 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
       X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, cv.width, cv.height);
       X.setTransform(SC, 0, 0, SC, 0, 0); hd(0);
       X.save(); X.translate(OX, 0); if (OVER) OVER(); drawMW(); drawMenus(); v9Badges(); X.restore(); v9DrawTrans();
+      if (FADE > 0) { X.fillStyle = 'rgba(0,0,0,' + FADE + ')'; X.fillRect(0, 0, W, H) }
+      return;
+    }
+    if (PX.dready && SCN === 'debate' && D) {
+      cv.style.background = 'transparent';
+      X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, cv.width, cv.height);
+      X.setTransform(SC, 0, 0, SC, 0, 0); hd(0); X.save(); X.translate(OX, 0);
+      const hpF = Math.max(0, D.hp) / D.mhp; V9D.hp += (hpF - V9D.hp) * .12;
+      box(8, 4, 250, 62); txt(D.o.n + ' 動搖', 24, 16, '#ffd86a', 14); px(X, '#333', 24, 38, 220, 12); px(X, '#e05050', 24, 38, 220 * (1 - hpF), 12);
+      X.fillStyle = 'rgba(255,255,255,.55)'; X.fillRect(24 + 220 * (1 - V9D.hp), 38, 2, 12);
+      box(262, 4, 242, 62); txt('龍馬 志氣 ' + Math.max(0, D.z), 278, 16, '#9ad0ff', 14); px(X, '#333', 278, 38, 210, 12); px(X, '#50a0e0', 278, 38, 210 * Math.max(0, D.z) / D.mz, 12);
+      box(360, 212, 144, 82); txt('理 剋 情', 378, 224, '#fff', 14); txt('情 剋 勢', 378, 246, '#fff', 14); txt('勢 剋 理', 378, 268, '#fff', 14);
+      const fc = ld('face_ryoma.png'); box(8, 212, 120, 82); if (fc) { X.save(); rr(16, 222, 62, 62, 8); X.clip(); hd(1); X.drawImage(fc, 16, 222, 62, 62); hd(0); X.restore() }
+      txt('龍馬', 84, 232, '#ffd86a', 13); txt(V9D.lastC < 0 ? '？' : (['理', '情', '勢', '思'][V9D.lastC] || '？'), 96, 256, '#fff', 20, 'center');
+      if (OVER) OVER(); drawMW(); drawMenus(); v9Badges(); X.restore(); v9DrawTrans();
       if (FADE > 0) { X.fillStyle = 'rgba(0,0,0,' + FADE + ')'; X.fillRect(0, 0, W, H) }
       return;
     }
