@@ -15,7 +15,7 @@ canvas{background:#000;display:block}
 #pad .ab{border-radius:50%;width:var(--b);height:var(--b);background:rgba(20,20,30,.55);border:2px solid rgba(255,255,255,.85);font-size:26px;box-shadow:0 2px 6px rgba(0,0,0,.45)}#pad .ab small{position:absolute;bottom:-17px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
 @media (pointer:coarse){#pad{display:block}#wrap{justify-content:flex-start;padding-top:8px}}
 @media (pointer:coarse) and (orientation:landscape){#wrap{justify-content:center;padding-top:0}#pad{height:100%;max-height:none}#pad div{opacity:.82}}
-</style></head><body>
+</style><script src="stats.js?v=1" data-game="bakumatsu"></script></head><body>
 <div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
 <div id="pad">
 <div id="joy"><i id="jU">▲</i><i id="jL">◀</i><i id="jC"></i><i id="jR">▶</i><i id="jD">▼</i></div>

@@ -145,7 +145,7 @@ const _oumi=S.oumi;S.oumi=async function(){if(G.ch===10&&G.F.route==='kougi'){co
   if(c===0){await cut('night:oumi',['慶應三年十一月十五日夜。','龍馬一行悄悄移往土佐藩邸。','深夜，近江屋的樓梯上響起急促的腳步聲——','但二樓，已經空無一人。']);
    const r=await battle(['sasaki','shikaku'],{story:'end',bg:'night'});if(r!=='win')return ending('oumiya');G.F.oumi=1;return ending('yume')}}}
  return _oumi()};
-const _ending=ending;ending=async function(k){try{const o=JSON.parse(localStorage.getItem('bmk_ng')||'{}');localStorage.setItem('bmk_ng',JSON.stringify({lv:Math.max(o.lv||1,G.P[0].lv),bd:{ryo:(G.bd||{}).ryo||0,naka:(G.bd||{}).naka||0},n:(o.n||0)+1,zf:Object.assign({},o.zf,G.ZF)}))}catch(e){}return _ending(k)};
+const _ending=ending;ending=async function(k){if(G.ch>0)window.GSTAT&&GSTAT('clear');try{const o=JSON.parse(localStorage.getItem('bmk_ng')||'{}');localStorage.setItem('bmk_ng',JSON.stringify({lv:Math.max(o.lv||1,G.P[0].lv),bd:{ryo:(G.bd||{}).ryo||0,naka:(G.bd||{}).naka||0},n:(o.n||0)+1,zf:Object.assign({},o.zf,G.ZF)}))}catch(e){}return _ending(k)};
 drawEnd=function(){const n=Object.keys(ENDS).length;X.fillStyle='rgba(0,0,0,.55)';X.fillRect(-OX,0,W,H);txt('～ '+END.e.n+' ～',256,150,'#f4e4b0',28,'center');txt('完',256,206,'#fff',40,'center');txt('已收集結局 '+END.n+' / '+n,256,290,'#ccc',16,'center');
  if(localStorage.getItem('bmk_ng'))txt('二週目已解鎖：繼承等級・羈絆・圖鑑',256,316,'#ffd86a',14,'center');if(T%60<40)txt('按 Z 回到標題',256,344,'#aaa',14,'center')};
 
@@ -159,10 +159,10 @@ async function pickSlot(load){const L=[0,1,2].map(i=>slotInfo(i)||'第'+'一二�
 toTitle=async function(){SCN='title';MW=null;MENUS=[];busy=true;
  for(;;){const has=[0,1,2].some(slotInfo),ng=JSON.parse(localStorage.getItem('bmk_ng')||'null'),op=['從頭開始',(has?'':'~')+'繼續冒險'];if(ng)op.push('二週目（繼承）');op.push('結局收集','全螢幕');
   const c=await ask(op,{x:166,y:ng?236:262,w:180});MW=null;const o=(op[c]||'').replace('~','');if(o==='全螢幕'){fullS();continue}
-  if(o==='從頭開始'||o==='二週目（繼承）'){const s=await pickSlot(0);MW=null;if(s<0)continue;SLOT=s;newGame();
+  if(o==='從頭開始'||o==='二週目（繼承）'){const s=await pickSlot(0);MW=null;if(s<0)continue;SLOT=s;newGame();window.GSTAT&&GSTAT('start');
    if(o!=='從頭開始'){G.F.ng=ng.n||1;G.P[0]=newMem('ryoma',Math.min(30,ng.lv||1));G.bd={ryo:ng.bd.ryo||0,naka:ng.bd.naka||0,tk:{}};G.ZF=Object.assign({},ng.zf);G.gold+=300}
    await opening();if(G.F.ng)await say('（……好像做過一場很長的夢。）\n龍馬：「這一次，那個夜晚——我要改寫它。」\n【二週目：繼承等級・羈絆・敵人圖鑑，夢結局門檻降低】');break}
-  if(o==='繼續冒險'&&has){const s=await pickSlot(1);MW=null;if(s<0||!slotInfo(s))continue;SLOT=s;G=JSON.parse(localStorage.getItem(SVK[s]));const{x,y,dir}=G;goMap(G.loc,x,y,dir);SCN='field';await say(ERA()+'，'+(MAP.k==='world'?'旅途中':MAP.n)+'。冒險繼續——');break}
+  if(o==='繼續冒險'&&has){const s=await pickSlot(1);MW=null;if(s<0||!slotInfo(s))continue;SLOT=s;window.GSTAT&&GSTAT('start');G=JSON.parse(localStorage.getItem(SVK[s]));const{x,y,dir}=G;goMap(G.loc,x,y,dir);SCN='field';await say(ERA()+'，'+(MAP.k==='world'?'旅途中':MAP.n)+'。冒險繼續——');break}
   if(o==='結局收集'){const got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');await say(Object.keys(ENDS).map(k=>(got[k]?'◆ '+ENDS[k].n:'◇ ？？？')).join('\n')+'\n（共 '+Object.keys(ENDS).length+' 種結局，已收集 '+Object.keys(got).filter(k=>ENDS[k]).length+' 種）')}}
  busy=false};
 

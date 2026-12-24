@@ -218,7 +218,7 @@ Object.assign(S,{
  async boat(){const F=G.F;if(G.ch>0)return say('船頭：「要回土佐？那可是要殺頭的。」');if(!F.otte)return say('船頭：「這艘船開往長州三田尻。……要搭的話，得先越過國境的山。」');
   await say('船頭：「土佐來的？……不用說了，上船吧。不問來歷，是海上人的規矩。」');
   await cut('sea:boat',['文久二年三月，伊予長濱。','龍馬搭上小船，渡過瀨戶內海。','從此他不再是土佐的鄉士，而是一介浪人。','「日本的夜明前，就快到了。」']);
-  G.ch=1;await fade(async()=>enterTown('bakan'));await say('（抵達長州・馬關）\n先去拜訪支援志士的豪商・白石正一郎吧。');save()},
+  G.ch=1;window.GSTAT&&GSTAT('first');await fade(async()=>enterTown('bakan'));await say('（抵達長州・馬關）\n先去拜訪支援志士的豪商・白石正一郎吧。');save()},
  async shira(){const F=G.F;if(G.ch!==1||F.shira)return say('白石正一郎：「我是商人，也是志士們的後援。」');F.shira=1;G.gold+=100;
   await say('白石正一郎：「你就是土佐的坂本？久坂先生跟我提過。」');await say('白石：「要看天下，就去江戶。聽說幕臣勝海舟主張開國……桶町的千葉道場和勝家有往來。」\n（得到旅費 100 兩）');save()},
  async ougi(){const F=G.F;F.ougi=1;await cut('room:oryo',['元治元年，京・扇岩。','一名女子低頭端茶，手卻在發抖。','女將：「這孩子叫阿龍，父親是醫生，過世後家就散了……」','阿龍：「我的妹妹，被無賴騙去大坂的賭場了！」','阿龍：「就算拚了這條命，我也要把她搶回來。」']);
