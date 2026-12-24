@@ -35,6 +35,8 @@ async function balTest(){const cases=[['otte,dog',[['ryoma',5]]],['mamushi,mamus
  for(const[fs,ps]of cases){let w=0;for(let i=0;i<20;i++){newGame();G.P=ps.map(([id,lv])=>newMem(id,lv));const L=G.P[0].lv;G.P[0].wp=L>=20?'陸奧守吉行':L>=10?'備前長船':'肥前忠廣';G.P[0].ar=L>=20?'陣羽織':L>=10?'鎖帷子':'稽古胴';G.P[0].ac=L>=10?'龍之根付':'守袋';G.F.gun=L>=16;
   if(G.P[2]){G.P[2].wp=L>=20?'長曾禰虎徹':'胴田貫';G.P[2].ar='陣羽織';G.P[1].wp='小型洋銃';G.P[1].ar='打掛'}goMap('tosa',11,15,1);SCN='field';const r=await battle(fs.split(','),{story:'end'});if(r==='win')w++}out.push(fs+':'+w+'/20')}document.title='BAL '+out.join(' ')}
 genWorld();requestAnimationFrame(loop);
+// 贊助連結：只在標題與結局畫面出現
+setInterval(()=>{const d=document.getElementById('don'),h=!(SCN==='title'||SCN==='end');if(d&&d.hidden!==h)d.hidden=h},300);
 window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
 (async()=>{const t=Q.get('t'),dm=Q.get('demo');
  if(t==='side'||t==='fx'){try{await (t==='side'?v9SideTest:v9FxTest)()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}

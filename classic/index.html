@@ -15,8 +15,10 @@ canvas{background:#000;display:block}
 #pad .ab{border-radius:50%;width:var(--b);height:var(--b);background:rgba(20,20,30,.55);border:2px solid rgba(255,255,255,.85);font-size:26px;box-shadow:0 2px 6px rgba(0,0,0,.45)}#pad .ab small{position:absolute;bottom:-17px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
 @media (pointer:coarse){#pad{display:block}#wrap{justify-content:flex-start;padding-top:8px}}
 @media (pointer:coarse) and (orientation:landscape){#wrap{justify-content:center;padding-top:0}#pad{height:100%;max-height:none}#pad div{opacity:.82}}
+#don{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:11px 14px;font:16px "DotGothic16",sans-serif;color:#ffe9b0;background:rgba(20,16,12,.78);border:2px solid #d9b45a;border-radius:6px;text-decoration:none;touch-action:manipulation}#don[hidden]{display:none}#don:hover,#don:focus-visible{background:#5a3a12;outline:none}
 </style><script src="stats.js?v=1" data-game="bakumatsu"></script></head><body>
 <div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
+<a id="don" href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" hidden>☕ 贊助作者</a>
 <div id="pad">
 <div id="joy"><i id="jU">▲</i><i id="jL">◀</i><i id="jC"></i><i id="jR">▶</i><i id="jD">▼</i></div>
 <div data-k="b" class="ab" style="right:calc(var(--b)*1.25 + 10px);bottom:22px">B<small>取消</small></div>
@@ -66,7 +68,7 @@ addEventListener('resize',fitScr);fitScr();
 function hd(on){X.imageSmoothingEnabled=on;if(on)X.imageSmoothingQuality='high'}
 function cover(im,x,y,w,h){if(!im)return;const r=Math.max(w/im.width,h/im.height),sw=w/r,sh=h/r;hd(1);X.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h);hd(0)}
 function bgPic(im,dim=0){if(!im)return;if(OX>0){X.filter='blur(10px) brightness(.5)';cover(im,0,0,W,H);X.filter='none';cover(im,OX,0,512,448)}else cover(im,0,0,W,H);if(dim){X.fillStyle='rgba(0,0,0,'+dim+')';X.fillRect(0,0,W,H)}}
-addEventListener('pointerdown',()=>{const d=document.documentElement;if(matchMedia('(pointer:coarse)').matches&&innerWidth>innerHeight&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})},true);
+addEventListener('pointerdown',e=>{if(e&&e.target&&e.target.id==='don')return;const d=document.documentElement;if(matchMedia('(pointer:coarse)').matches&&innerWidth>innerHeight&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})},true);
 function fullS(){const d=document;try{if(d.fullscreenElement)d.exitFullscreen();else d.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 function txt(s,x,y,c='#fff',sz=16,al='left'){X.font='600 '+sz+'px '+FONT;X.textAlign=al;X.textBaseline='top';X.fillStyle='rgba(0,0,0,.7)';X.fillText(s,x+1,y+1.5);X.fillStyle=c;X.fillText(s,x,y)}
 function wrapT(t,w=440){X.font='600 16px '+FONT;const out=[];for(const para of String(t).split('\n')){let l='';for(const ch of para){if(X.measureText(l+ch).width>w){out.push(l);l=ch}else l+=ch}out.push(l)}return out}
@@ -2346,6 +2348,8 @@ async function balTest(){const cases=[['otte,dog',[['ryoma',5]]],['mamushi,mamus
  for(const[fs,ps]of cases){let w=0;for(let i=0;i<20;i++){newGame();G.P=ps.map(([id,lv])=>newMem(id,lv));const L=G.P[0].lv;G.P[0].wp=L>=20?'陸奧守吉行':L>=10?'備前長船':'肥前忠廣';G.P[0].ar=L>=20?'陣羽織':L>=10?'鎖帷子':'稽古胴';G.P[0].ac=L>=10?'龍之根付':'守袋';G.F.gun=L>=16;
   if(G.P[2]){G.P[2].wp=L>=20?'長曾禰虎徹':'胴田貫';G.P[2].ar='陣羽織';G.P[1].wp='小型洋銃';G.P[1].ar='打掛'}goMap('tosa',11,15,1);SCN='field';const r=await battle(fs.split(','),{story:'end'});if(r==='win')w++}out.push(fs+':'+w+'/20')}document.title='BAL '+out.join(' ')}
 genWorld();requestAnimationFrame(loop);
+// 贊助連結：只在標題與結局畫面出現
+setInterval(()=>{const d=document.getElementById('don'),h=!(SCN==='title'||SCN==='end');if(d&&d.hidden!==h)d.hidden=h},300);
 window.onerror=(m,s,l)=>{document.title='ERR '+m+' @'+l};
 (async()=>{const t=Q.get('t'),dm=Q.get('demo');
  if(t==='side'||t==='fx'){try{await (t==='side'?v9SideTest:v9FxTest)()}catch(e){document.title='ERR '+e.message+' '+(e.stack||'').split('\n')[1]}return}
