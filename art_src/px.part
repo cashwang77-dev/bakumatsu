@@ -2,8 +2,8 @@
 // 架構：原版遊戲邏輯（劇情/數值/存檔/選單）照舊；Phaser 畫布放在原版畫布「下方」，
 // 已移植的場景由 Phaser 繪製，原版畫布在該場景只畫透明底上的文字窗與選單。
 // ?legacy 可切回純原版繪製；測試模式（?t=）一律用原版。
-const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.test(location.search), ready: false, game: null, scene: null };
-(function () {
+const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && (() => { try { const g = document.createElement('canvas').getContext('webgl'); const e = g && g.getExtension('WEBGL_lose_context'); e && e.loseContext(); return !!g } catch (e) { return false } })() && !/[?&](legacy|t=)/.test(location.search), ready: false, game: null, scene: null };
+try { (function () {
   if (!PX.on) return;
   const pw = document.createElement('div');
   pw.id = 'pxw';
@@ -718,4 +718,8 @@ const PX = { q: { fl: [], pops: [] }, on: !!window.Phaser && !/[?&](legacy|t=)/.
     if (OVER) OVER(); drawMW(); drawMenus(); v9Badges(); X.restore(); v9DrawTrans();
     if (FADE > 0) { X.fillStyle = 'rgba(0,0,0,' + FADE + ')'; X.fillRect(0, 0, W, H) }
   };
-})();
+})(); } catch (e) { console.warn('Phaser 啟動失敗，改用原版繪製', e); PX.on = PX.ready = PX.fready = PX.dready = false; cv.style.background = '#000' }
+// 顯示卡重置（手機切換 App 常見）時先退回原版繪製，恢復後再接回
+if (PX.on && PX.game) { let keep = null; const hook = () => { const c = PX.game.canvas; if (!c) return setTimeout(hook, 200);
+  c.addEventListener('webglcontextlost', () => { keep = [PX.ready, PX.fready, PX.dready]; PX.ready = PX.fready = PX.dready = false });
+  c.addEventListener('webglcontextrestored', () => setTimeout(() => { if (keep) { [PX.ready, PX.fready, PX.dready] = keep; keep = null } }, 300)) }; hook() }

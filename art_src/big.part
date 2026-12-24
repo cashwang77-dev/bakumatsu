@@ -125,7 +125,7 @@ const ZP=[['坂本龍馬',()=>1,'土佐脫藩浪士。北辰一刀流免許皆�
  ['登勢',()=>G.F.tose,'伏見寺田屋的老闆娘，照顧志士們如自家孩子。'],['小松帶刀',()=>G.F.tatk,'薩摩家老，資助龜山社中，安排龍馬夫婦到霧島療傷。'],['格拉巴',()=>G.F.shachu,'長崎的英國商人，與社中做槍砲生意。'],
  ['後藤象二郎',()=>(G.DW||{}).goto,'土佐藩重臣，原為龍馬的仇敵，後一同推動大政奉還。'],['永井尚志',()=>(G.DW||{}).keiki,'幕府若年寄格，與龍馬會談大政奉還。'],['土方歲三',()=>(G.ZF||{}).hijikata,'新選組副長，天然理心流的劍士。']];
 const YRS=['文久二年（1862）脫藩','文久二年（1862）入勝海舟門下','文久三年（1863）神戶海軍操練所','元治元年（1864）池田屋・禁門之變','慶應元年（1865）龜山社中成立','慶應元年（1865）奔走薩長','慶應二年（1866）薩長同盟・寺田屋','慶應三年（1867）海援隊・いろは丸','慶應三年（1867）船中八策','慶應三年（1867）大政奉還','慶應三年（1867）十一月十五日'];
-async function recMenu(){for(;;){const c=await ask(['天下情勢','志士支線','人物圖鑑','敵人圖鑑','史實年表'],{title:'記錄',cancel:1,x:260,w:180});if(c<0)return;
+async function recMenu(){for(;;){const c=await ask(['天下情勢','志士支線','人物圖鑑','敵人圖鑑','分歧年表'],{title:'記錄',cancel:1,x:260,w:180});if(c<0)return;
  if(c===0){OVER=drawHan;await waitKey();OVER=null}
  else if(c===1){const L=SQ.map(q=>{const d=(G.SQ||{})[q.id];return(d?'✔ ':q.ok()?'！':'~')+q.n+(d?'':'（'+q.w+'）')});const i=await ask(L,{title:'志士支線',cancel:1,x:200,w:280});MW=null;if(i<0)continue;const q=SQ[i];
   if((G.SQ||{})[q.id]){await say('這件事已經辦妥了。');continue}if(!q.ok()){await say('時機未到……（條件：同伴、羈絆或章節）');continue}if(!(MAP.t&&MAP.t.id===q.town)){await say('要到「'+q.w+'」才能進行。');continue}
@@ -134,7 +134,7 @@ async function recMenu(){for(;;){const c=await ask(['天下情勢','志士支線
  else if(c===3){const ks=Object.keys(FO).filter(k=>(G.ZF||{})[k]);if(!ks.length){await say('還沒有擊敗過任何敵人。');continue}
   const i=await ask(ks.map(k=>FO[k].n+' ×'+G.ZF[k]),{title:'敵人圖鑑 '+ks.length+'/'+Object.keys(FO).length,cancel:1,x:200,w:240});MW=null;if(i<0)continue;const f=FO[ks[i]],w=WK[ks[i]]||[];
   await say('【'+f.n+'】HP '+f.hp+'　攻 '+f.atk+'　防 '+f.def+'\n弱點：'+(w[0]||'—')+'　抗性：'+(w[1]||'—')+'\n（劍＝攻擊/劍技　銃＝短筒　火＝焙烙玉）')}
- else{const L=YRS.slice(0,Math.min(G.ch,10)+1);for(let i=0;i<L.length;i+=4)await say(L.slice(i,i+4).join('\n'))}}}
+ else{const j=await brOpen();if(j)await say('要從這裡重來，請回到標題畫面，打開「分歧年表」。')}}}
 async function bigDo(o){if(o==='記錄'){const r=await recMenu();return r||1}if(o==='海路')return(await seaMenu())?'ret':1;if(o==='存檔'){await saveMenu();return 1}return 0}
 
 // --- 第三結局・二週目 ---
@@ -145,7 +145,7 @@ const _oumi=S.oumi;S.oumi=async function(){if(G.ch===10&&G.F.route==='kougi'){co
   if(c===0){await cut('night:oumi',['慶應三年十一月十五日夜。','龍馬一行悄悄移往土佐藩邸。','深夜，近江屋的樓梯上響起急促的腳步聲——','但二樓，已經空無一人。']);
    const r=await battle(['sasaki','shikaku'],{story:'end',bg:'night'});if(r!=='win')return ending('oumiya');G.F.oumi=1;return ending('yume')}}}
  return _oumi()};
-const _ending=ending;ending=async function(k){if(G.ch>0)window.GSTAT&&GSTAT('clear');try{const o=JSON.parse(localStorage.getItem('bmk_ng')||'{}');localStorage.setItem('bmk_ng',JSON.stringify({lv:Math.max(o.lv||1,G.P[0].lv),bd:{ryo:(G.bd||{}).ryo||0,naka:(G.bd||{}).naka||0},n:(o.n||0)+1,zf:Object.assign({},o.zf,G.ZF)}))}catch(e){}return _ending(k)};
+const _ending=ending;ending=async function(k){if(G.ch>=9)window.GSTAT&&GSTAT('clear');try{const o=JSON.parse(localStorage.getItem('bmk_ng')||'{}');localStorage.setItem('bmk_ng',JSON.stringify({lv:Math.max(o.lv||1,G.P[0].lv),bd:{ryo:(G.bd||{}).ryo||0,naka:(G.bd||{}).naka||0},n:(o.n||0)+1,zf:Object.assign({},o.zf,G.ZF)}))}catch(e){}return _ending(k)};
 drawEnd=function(){const n=Object.keys(ENDS).length;X.fillStyle='rgba(0,0,0,.55)';X.fillRect(-OX,0,W,H);txt('～ '+END.e.n+' ～',256,150,'#f4e4b0',28,'center');txt('完',256,206,'#fff',40,'center');txt('已收集結局 '+END.n+' / '+n,256,290,'#ccc',16,'center');
  if(localStorage.getItem('bmk_ng'))txt('二週目已解鎖：繼承等級・羈絆・圖鑑',256,316,'#ffd86a',14,'center');if(T%60<40)txt('按 Z 回到標題',256,344,'#aaa',14,'center')};
 
@@ -157,13 +157,14 @@ async function saveMenu(){const i=await ask([0,1,2].map(i=>(i===SLOT?'▶':'')+(
 async function pickSlot(load){const L=[0,1,2].map(i=>slotInfo(i)||'第'+'一二三'[i]+'格　— 空白 —');if(load)return ask(L.map((s,i)=>slotInfo(i)?s:'~'+s),{title:'繼續哪一冊？',cancel:1,x:120,w:300});
  const e=L.findIndex((s,i)=>!slotInfo(i));if(e>=0)return e;const i=await ask(L,{title:'要覆蓋哪一冊？',cancel:1,x:120,w:300});return i}
 toTitle=async function(){SCN='title';MW=null;MENUS=[];busy=true;
- for(;;){const has=[0,1,2].some(slotInfo),ng=JSON.parse(localStorage.getItem('bmk_ng')||'null'),op=['從頭開始',(has?'':'~')+'繼續冒險'];if(ng)op.push('二週目（繼承）');op.push('結局收集','全螢幕');
+ if(BRNEW){const n=BRNEW;BRNEW=null;const j=await brOpen(n,n);if(j&&await brJump(j)){busy=false;return}}
+ for(;;){const has=[0,1,2].some(slotInfo),ng=JSON.parse(localStorage.getItem('bmk_ng')||'null'),op=['從頭開始',(has?'':'~')+'繼續冒險'];if(ng)op.push('二週目（繼承）');op.push('分歧年表','全螢幕');
   const c=await ask(op,{x:166,y:ng?236:262,w:180});MW=null;const o=(op[c]||'').replace('~','');if(o==='全螢幕'){fullS();continue}
   if(o==='從頭開始'||o==='二週目（繼承）'){const s=await pickSlot(0);MW=null;if(s<0)continue;SLOT=s;newGame();window.GSTAT&&GSTAT('start');
    if(o!=='從頭開始'){G.F.ng=ng.n||1;G.P[0]=newMem('ryoma',Math.min(30,ng.lv||1));G.bd={ryo:ng.bd.ryo||0,naka:ng.bd.naka||0,tk:{}};G.ZF=Object.assign({},ng.zf);G.gold+=300}
    await opening();if(G.F.ng)await say('（……好像做過一場很長的夢。）\n龍馬：「這一次，那個夜晚——我要改寫它。」\n【二週目：繼承等級・羈絆・敵人圖鑑，夢結局門檻降低】');break}
   if(o==='繼續冒險'&&has){const s=await pickSlot(1);MW=null;if(s<0||!slotInfo(s))continue;SLOT=s;window.GSTAT&&GSTAT('start');G=JSON.parse(localStorage.getItem(SVK[s]));const{x,y,dir}=G;goMap(G.loc,x,y,dir);SCN='field';await say(ERA()+'，'+(MAP.k==='world'?'旅途中':MAP.n)+'。冒險繼續——');break}
-  if(o==='結局收集'){const got=JSON.parse(localStorage.getItem('bmk_rpg_end')||'{}');await say(Object.keys(ENDS).map(k=>(got[k]?'◆ '+ENDS[k].n:'◇ ？？？')).join('\n')+'\n（共 '+Object.keys(ENDS).length+' 種結局，已收集 '+Object.keys(got).filter(k=>ENDS[k]).length+' 種）')}}
+  if(o==='分歧年表'){const j=await brOpen();if(j&&await brJump(j))break}}
  busy=false};
 
 // --- PWA ---
