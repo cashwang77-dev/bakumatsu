@@ -1,0 +1,4 @@
+// ===== 玩家互動：旅籠的旅人留言帳、結局頁（詞句在 plaza-game.js）=====
+{const _inn=inn;inn=async function(t,nm){const g=G.gold;await _inn(t,nm);if(G.gold>=g||window.FLOW||window.BOTQ||!window.PLAZA||!PLAZA.on)return;
+ await say('帳場旁邊，放著一本翻舊了的旅人留言帳。',{keep:1});const c=await ask(['翻開看看','上路吧'],{x:300,w:196});MW=null;if(c===0)await PZ.inn()};
+const _end=ending;ending=async function(k){await _end(k);if(!window.FLOW&&!window.BOTQ&&window.PLAZA&&PLAZA.on)await PZ.end(k,ENDS)}}

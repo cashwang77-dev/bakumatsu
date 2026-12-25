@@ -16,7 +16,7 @@ canvas{background:#000;display:block}
 @media (pointer:coarse){#pad{display:block}#wrap{justify-content:flex-start;padding-top:8px}}
 @media (pointer:coarse) and (orientation:landscape){#wrap{justify-content:center;padding-top:0}#pad{height:100%;max-height:none}#pad div{opacity:.82}}
 #don{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:11px 14px;font:16px "DotGothic16",sans-serif;color:#ffe9b0;background:rgba(20,16,12,.78);border:2px solid #d9b45a;border-radius:6px;text-decoration:none;touch-action:manipulation}#don[hidden]{display:none}#don:hover,#don:focus-visible{background:#5a3a12;outline:none}
-</style><script src="stats.js?v=2" data-game="bakumatsu"></script></head><body>
+</style><script src="stats.js?v=2" data-game="bakumatsu"></script><script src="plaza.js?v=204ee530"></script><script src="plaza-game.js?v=206c6064"></script></head><body>
 <div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
 <a id="don" href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" hidden>☕ 贊助作者</a>
 <div id="pad">
@@ -2311,6 +2311,10 @@ async function brTest(){const R=[],E0=ending,go=async(set,fn,q,want)=>{newGame()
  // 方向鍵走得到每一格
  BR={i:'dappan',o,k:{},x:0,y:0,t:0};const vis=new Set(['dappan']),q=['dappan'];while(q.length){const a=q.shift();for(const k of'udlr'){BR.i=a;brMove(k);if(!vis.has(BR.i)){vis.add(BR.i);q.push(BR.i)}}}if(vis.size!==BRN.length)throw Error('unreachable '+BRN.filter(n=>!vis.has(n.id)).map(n=>n.id));BR.i='oumi';brDraw();BR=null;
  document.title='BRANCH OK '+R.join(',')}
+// ===== 玩家互動：旅籠的旅人留言帳、結局頁（詞句在 plaza-game.js）=====
+{const _inn=inn;inn=async function(t,nm){const g=G.gold;await _inn(t,nm);if(G.gold>=g||window.FLOW||window.BOTQ||!window.PLAZA||!PLAZA.on)return;
+ await say('帳場旁邊，放著一本翻舊了的旅人留言帳。',{keep:1});const c=await ask(['翻開看看','上路吧'],{x:300,w:196});MW=null;if(c===0)await PZ.inn()};
+const _end=ending;ending=async function(k){await _end(k);if(!window.FLOW&&!window.BOTQ&&window.PLAZA&&PLAZA.on)await PZ.end(k,ENDS)}}
 // ===== 標題・主迴圈 =====
 async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
  enterTown('tosa');SCN='field';await say('【操作】方向鍵／WASD：移動　Shift：奔跑\nZ・Enter：決定／調查／進門　X・Esc：取消／選單\n手機：左下十字鍵移動，右下「A 決定」「B 取消」，上方「跑」切換奔跑。');await say('房子都可以進去，衣櫃、壺、木桶裡也許藏著東西。\n先回坂本家，向乙女姊姊道別吧。\n（選單的「目標」與地圖上的▼會指引方向）')}
