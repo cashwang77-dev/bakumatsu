@@ -16,7 +16,7 @@ canvas{background:#000;display:block}
 @media (pointer:coarse){#pad{display:block}#wrap{justify-content:flex-start;padding-top:8px}}
 @media (pointer:coarse) and (orientation:landscape){#wrap{justify-content:center;padding-top:0}#pad{height:100%;max-height:none}#pad div{opacity:.82}}
 #don{position:fixed;z-index:5;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:11px 14px;font:16px "DotGothic16",sans-serif;color:#ffe9b0;background:rgba(20,16,12,.78);border:2px solid #d9b45a;border-radius:6px;text-decoration:none;touch-action:manipulation}#don[hidden]{display:none}#don:hover,#don:focus-visible{background:#5a3a12;outline:none}
-</style><script src="stats.js?v=2" data-game="bakumatsu"></script><script src="plaza.js?v=ebc4d8dd"></script><script src="plaza-game.js?v=206c6064"></script><script src="lib/phaser-3.80.1.min.js"></script></head><body>
+</style><script src="stats.js?v=2" data-game="bakumatsu"></script><script src="plaza.js?v=a86eb054"></script><script src="plaza-game.js?v=206c6064"></script><script src="lib/phaser-3.80.1.min.js"></script></head><body>
 <div id="wrap"><canvas id="cv" width="512" height="448"></canvas></div>
 <a id="don" href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" hidden>☕ 贊助作者</a>
 <div id="pad">
@@ -1638,8 +1638,8 @@ async function pickSlot(load){const L=[0,1,2].map(i=>slotInfo(i)||'第'+'一二�
  const e=L.findIndex((s,i)=>!slotInfo(i));if(e>=0)return e;const i=await ask(L,{title:'要覆蓋哪一冊？',cancel:1,x:120,w:300});return i}
 toTitle=async function(){SCN='title';MW=null;MENUS=[];busy=true;
  if(BRNEW){const n=BRNEW;BRNEW=null;const j=await brOpen(n,n);if(j&&await brJump(j)){busy=false;return}}
- for(;;){const has=[0,1,2].some(slotInfo),ng=JSON.parse(localStorage.getItem('bmk_ng')||'null'),op=['從頭開始',(has?'':'~')+'繼續冒險'];if(ng)op.push('二週目（繼承）');op.push('分歧年表','全螢幕');
-  const c=await ask(op,{x:166,y:ng?236:262,w:180});MW=null;const o=(op[c]||'').replace('~','');if(o==='全螢幕'){fullS();continue}
+ for(;;){const has=[0,1,2].some(slotInfo),ng=JSON.parse(localStorage.getItem('bmk_ng')||'null'),op=['從頭開始',(has?'':'~')+'繼續冒險'];if(ng)op.push('二週目（繼承）');const pz=window.PLAZA&&PLAZA.on;op.push('分歧年表');if(pz)op.push('旅人留言帳');op.push('全螢幕');
+  const c=await ask(op,{x:166,y:(ng?236:262)-(pz?30:0),w:180});MW=null;const o=(op[c]||'').replace('~','');if(o==='全螢幕'){fullS();continue}if(o==='旅人留言帳'){await PZ.inn();continue}
   if(o==='從頭開始'||o==='二週目（繼承）'){const s=await pickSlot(0);MW=null;if(s<0)continue;SLOT=s;newGame();window.GSTAT&&GSTAT('start');
    if(o!=='從頭開始'){G.F.ng=ng.n||1;G.P[0]=newMem('ryoma',Math.min(30,ng.lv||1));G.bd={ryo:ng.bd.ryo||0,naka:ng.bd.naka||0,tk:{}};G.ZF=Object.assign({},ng.zf);G.gold+=300}
    await opening();if(G.F.ng)await say('（……好像做過一場很長的夢。）\n龍馬：「這一次，那個夜晚——我要改寫它。」\n【二週目：繼承等級・羈絆・敵人圖鑑，夢結局門檻降低】');break}

@@ -51,9 +51,9 @@
 
   /* 大家怎麼選。o={id,title,sub,opts:[…]}，另外：
      mine:遊戲裡已經選了第幾個；或 ask:true＝在面板上才問
-     each:true 同一題的每個選項各算一次（例如結局）；again:true 每次都算（例如陣營勝場）；now:true 直接打開不必再按 */
+     each:true 同一題的每個選項各算一次（例如結局）；again:true 每次都算（例如陣營勝場）；now:true 直接打開不必再按；view:true 只看比例、不算一票（標題頁用），沒人選過時顯示 empty */
   P.poll = function (host, o) {
-    if (!P.on || !D || !host || !(o.ask || o.mine >= 0)) return null;
+    if (!P.on || !D || !host || !(o.ask || o.view || o.mine >= 0)) return null;
     var b = box(host), mine = o.mine, vk = 'v-' + o.id + (o.each ? '-' + mine : ''), was = o.again ? null : get(vk);
     if (o.ask && was !== null) mine = +was;
     b.appendChild(el('h3', '', L(o.title)));
@@ -66,14 +66,14 @@
     bs.forEach(function (x) { row.appendChild(x); });
     function run() {
       bs.forEach(function (x) { x.disabled = true; }); msg.textContent = '';
-      (was === null ? net('/v', D.game + '|' + o.id + '|' + mine) : net('/v', null, o.id)).then(function (r) {
-        if (was === null) { was = '' + mine; if (!o.again) set(vk, was); }
+      (was === null && !o.view ? net('/v', D.game + '|' + o.id + '|' + mine) : net('/v', null, o.id)).then(function (r) {
+        if (was === null && !o.view) { was = '' + mine; if (!o.again) set(vk, was); }
         row.remove(); var c = {}, n = 0; (r.v || []).forEach(function (x) { if (x[0] < o.opts.length) { c[x[0]] = x[1]; n += x[1]; } });
         o.opts.forEach(function (s, i) {
           var k = c[i] || 0, pc = n ? Math.round(k * 100 / n) : 0, d = el('div', 'o' + (i === mine ? ' me' : '')), bar = el('i'); bar.style.width = pc + '%';
           d.appendChild(bar); d.appendChild(el('span', '', L(s) + (i === mine ? '（' + tx('you') + '）' : ''))); d.appendChild(el('span', '', pc + '%')); b.insertBefore(d, msg);
         });
-        msg.textContent = (n <= 1 ? tx('only') : tx('sum', n)) + (o.foot ? ' ' + (L(o.foot(c, n)) || '') : '');
+        msg.textContent = (o.view ? (n ? tx('sum', n) : L(o.empty) || tx('sum', 0)) : n <= 1 ? tx('only') : tx('sum', n)) + (o.foot ? ' ' + (L(o.foot(c, n)) || '') : '');
       }).catch(function (e) { bs.forEach(function (x) { x.disabled = false; }); msg.textContent = err(e); });
     }
     if (o.now && !(o.ask && was === null)) run();
