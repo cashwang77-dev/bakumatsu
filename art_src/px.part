@@ -175,8 +175,8 @@ try { (function () {
           break;
         }
         case 'crit': { // 會心：鏡頭衝擊＋金色字
-          cam.zoomTo(SC * 1.07, 70, 'Quad.out', true);
-          this.time.delayedCall(120, () => cam.zoomTo(SC, 260, 'Quad.out', true));
+          cam.zoomTo(SC * 1.07, 70, 'Quad.easeOut', true);
+          this.time.delayedCall(120, () => cam.zoomTo(SC, 260, 'Quad.easeOut', true));
           this.flash(0xffffff, .55, 220); cam.shake(200, .012);
           this.sparkEm.explode(30, fx, fy); ring(fx, fy, 0xffd060, 2, 400);
           stamp('會心', fx, fy - 70, '#ffd84a', 34);
@@ -193,7 +193,7 @@ try { (function () {
         case 'release': {
           ring(fx, fy, 0xff3020, 5, 700); ring(fx, fy, 0xffd0a0, 3, 450);
           this.fireEm.explode(40, fx, fy); this.flash(0xff4020, .6, 500); cam.shake(600, .025);
-          cam.zoomTo(SC * 1.05, 120, 'Quad.out', true); this.time.delayedCall(260, () => cam.zoomTo(SC, 400, 'Quad.out', true));
+          cam.zoomTo(SC * 1.05, 120, 'Quad.easeOut', true); this.time.delayedCall(260, () => cam.zoomTo(SC, 400, 'Quad.easeOut', true));
           stamp('奧義', fx, fy - 90, '#ff5030', 40);
           break;
         }

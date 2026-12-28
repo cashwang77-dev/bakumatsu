@@ -148,7 +148,8 @@ async function trialRun(){const rec=G.TW=Object.assign({best:0,got:{}},G.TW),pre
    gold+=5+n*2;if(n>rec.best)rec.best=n;SCN='mini';OVER=drawTrial;
    if(TWR[n]&&!rec.got[n]){rec.got[n]=1;G.bag.push(TWR[n]);SE.item();await say('第'+kan(n*5)+'段的小祠裡，供著「'+TWR[n]+'」！\n（'+EQ[TWR[n]].x+'）');MW=null}
    if(n%4===0){G.P.forEach(m=>{m.hp=Math.min(m.mhp,m.hp+Math.round(m.mhp*.5));m.mp=Math.min(m.mmp,m.mp+Math.round(m.mmp*.5))});const c=await ask(['繼續往上爬','帶著賞金下山'],{title:'茶屋小憩（回復一半）',x:146,y:300,w:220});MW=null;if(c===1){res='down';break}}
-   const ks=Object.keys(BLS).filter(k=>bn(k)<(BLMAX[k]||99)),pk=[];while(pk.length<3){const k=rnd(ks);if(!pk.includes(k))pk.push(k)}TW.ch=pk;
+   const ks=Object.keys(BLS).filter(k=>bn(k)<(BLMAX[k]||99)),pk=[];while(pk.length<Math.min(3,ks.length)){const k=rnd(ks);if(!pk.includes(k))pk.push(k)}TW.ch=pk;
+   if(!pk.length){TW.ch=null;continue}
    const i=await ask(pk.map(k=>BLS[k].n),{title:'山神的加護',x:156,y:300,w:200});MW=null;TW.b[pk[i]]=(TW.b[pk[i]]||0)+1;TW.ch=null;SE.heal()}
  }finally{const f=TW;OVER=null;SCN=prev;TW=null;G.P.forEach(m=>m.poi=0);healAll();
   const v=Math.round(gold*(1+.4*(f.b.fuku||0))*(res==='lose'?.5:1));G.gold+=v;if(v)SE.coin();TWLAST={n:f.n,res};save();

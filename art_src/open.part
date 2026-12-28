@@ -1,0 +1,18 @@
+// ===== 開場快速路線：第一次從頭開始 → 兩句話就進戰鬥，序章免走大地圖（二週目維持原開場）=====
+FO.joshi={n:'上士',hp:30,atk:10,def:2,spd:4,exp:20,g:10,lk:FO.hanri.lk,sk:[['big',.12,'「無禮者！」']]};
+Object.defineProperty(FO,'joshi',{enumerable:false});// 只出現一次，不列入敵人圖鑑
+{const _fi=fimg;fimg=k=>_fi(k==='joshi'?'hanri':k)}
+{const _op=opening;opening=async function(){if(G.F.ng)return _op();
+ G.F.quick=1;
+ await cut('tosa',['文久二年（1862年）春，土佐國。黑船來航，天下大亂。','「下士也敢帶刀走在路中央？給我跪下！」\n喝醉的上士，攔住了二十七歲的坂本龍馬。']);
+ goMap('tosa',34,27,3);SCN='field';
+ const r=await battle(['joshi'],{story:'end',bg:'town'});healAll();
+ await say(r==='win'?'上士丟下刀，落荒而逃。\n龍馬：「上士、下士……這種分別，要到什麼時候？」':'路人的驚呼聲中，上士罵罵咧咧地走了。\n龍馬：「上士、下士……這種分別，要到什麼時候？」');
+ await say('龍馬：「我要離開土佐，親眼去看看這個天下！」\n先回前面的坂本家，向乙女姊姊道別吧。');
+ save();toast(matchMedia('(pointer:coarse)').matches?'十字鍵或點地圖移動，走進門就能進屋\nA 決定　B 選單':'方向鍵／WASD 或點地圖移動，走進門就能進屋\nZ 決定　X 選單',420)}}
+{const _ot=S.otome;S.otome=async function(){const first=!G.F.otome;await _ot();if(!first||!G.F.quick||G.ch>0)return;
+ await say('乙女：「馬已經備在後門了。騎上去，天亮前就能到檮原。」',{keep:1});const c=await ask(['騎馬直奔檮原','先在城下逛逛，自己走去'],{x:236,w:260});MW=null;if(c!==0)return;
+ await fade(async()=>{goMap('yusu',24,12,3);G.home='yusu'});save();await say('天色微明，馬蹄停在山中的檮原村。\n那須俊平先生的家，就在眼前。')}}
+{const _te=S.otte;S.otte=async function(){await _te();if(!G.F.otte||!G.F.quick||G.ch>0)return;
+ await say('龍馬一口氣奔下山，海的味道越來越近——');
+ await fade(async()=>{goMap('naga2',7,24,2);G.home='naga2'});save();toast('伊予長濱：船宿就在前面，找船頭搭船',300)}}

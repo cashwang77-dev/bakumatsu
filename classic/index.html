@@ -1799,7 +1799,8 @@ async function trialRun(){const rec=G.TW=Object.assign({best:0,got:{}},G.TW),pre
    gold+=5+n*2;if(n>rec.best)rec.best=n;SCN='mini';OVER=drawTrial;
    if(TWR[n]&&!rec.got[n]){rec.got[n]=1;G.bag.push(TWR[n]);SE.item();await say('第'+kan(n*5)+'段的小祠裡，供著「'+TWR[n]+'」！\n（'+EQ[TWR[n]].x+'）');MW=null}
    if(n%4===0){G.P.forEach(m=>{m.hp=Math.min(m.mhp,m.hp+Math.round(m.mhp*.5));m.mp=Math.min(m.mmp,m.mp+Math.round(m.mmp*.5))});const c=await ask(['繼續往上爬','帶著賞金下山'],{title:'茶屋小憩（回復一半）',x:146,y:300,w:220});MW=null;if(c===1){res='down';break}}
-   const ks=Object.keys(BLS).filter(k=>bn(k)<(BLMAX[k]||99)),pk=[];while(pk.length<3){const k=rnd(ks);if(!pk.includes(k))pk.push(k)}TW.ch=pk;
+   const ks=Object.keys(BLS).filter(k=>bn(k)<(BLMAX[k]||99)),pk=[];while(pk.length<Math.min(3,ks.length)){const k=rnd(ks);if(!pk.includes(k))pk.push(k)}TW.ch=pk;
+   if(!pk.length){TW.ch=null;continue}
    const i=await ask(pk.map(k=>BLS[k].n),{title:'山神的加護',x:156,y:300,w:200});MW=null;TW.b[pk[i]]=(TW.b[pk[i]]||0)+1;TW.ch=null;SE.heal()}
  }finally{const f=TW;OVER=null;SCN=prev;TW=null;G.P.forEach(m=>m.poi=0);healAll();
   const v=Math.round(gold*(1+.4*(f.b.fuku||0))*(res==='lose'?.5:1));G.gold+=v;if(v)SE.coin();TWLAST={n:f.n,res};save();
@@ -2315,6 +2316,24 @@ async function brTest(){const R=[],E0=ending,go=async(set,fn,q,want)=>{newGame()
 {const _inn=inn;inn=async function(t,nm){const g=G.gold;await _inn(t,nm);if(G.gold>=g||window.FLOW||window.BOTQ||!window.PLAZA||!PLAZA.on)return;
  await say('帳場旁邊，放著一本翻舊了的旅人留言帳。',{keep:1});const c=await ask(['翻開看看','上路吧'],{x:300,w:196});MW=null;if(c===0)await PZ.inn()};
 const _end=ending;ending=async function(k){await _end(k);if(!window.FLOW&&!window.BOTQ&&window.PLAZA&&PLAZA.on)await PZ.end(k,ENDS)}}
+// ===== 開場快速路線：第一次從頭開始 → 兩句話就進戰鬥，序章免走大地圖（二週目維持原開場）=====
+FO.joshi={n:'上士',hp:30,atk:10,def:2,spd:4,exp:20,g:10,lk:FO.hanri.lk,sk:[['big',.12,'「無禮者！」']]};
+Object.defineProperty(FO,'joshi',{enumerable:false});// 只出現一次，不列入敵人圖鑑
+{const _fi=fimg;fimg=k=>_fi(k==='joshi'?'hanri':k)}
+{const _op=opening;opening=async function(){if(G.F.ng)return _op();
+ G.F.quick=1;
+ await cut('tosa',['文久二年（1862年）春，土佐國。黑船來航，天下大亂。','「下士也敢帶刀走在路中央？給我跪下！」\n喝醉的上士，攔住了二十七歲的坂本龍馬。']);
+ goMap('tosa',34,27,3);SCN='field';
+ const r=await battle(['joshi'],{story:'end',bg:'town'});healAll();
+ await say(r==='win'?'上士丟下刀，落荒而逃。\n龍馬：「上士、下士……這種分別，要到什麼時候？」':'路人的驚呼聲中，上士罵罵咧咧地走了。\n龍馬：「上士、下士……這種分別，要到什麼時候？」');
+ await say('龍馬：「我要離開土佐，親眼去看看這個天下！」\n先回前面的坂本家，向乙女姊姊道別吧。');
+ save();toast(matchMedia('(pointer:coarse)').matches?'十字鍵或點地圖移動，走進門就能進屋\nA 決定　B 選單':'方向鍵／WASD 或點地圖移動，走進門就能進屋\nZ 決定　X 選單',420)}}
+{const _ot=S.otome;S.otome=async function(){const first=!G.F.otome;await _ot();if(!first||!G.F.quick||G.ch>0)return;
+ await say('乙女：「馬已經備在後門了。騎上去，天亮前就能到檮原。」',{keep:1});const c=await ask(['騎馬直奔檮原','先在城下逛逛，自己走去'],{x:236,w:260});MW=null;if(c!==0)return;
+ await fade(async()=>{goMap('yusu',24,12,3);G.home='yusu'});save();await say('天色微明，馬蹄停在山中的檮原村。\n那須俊平先生的家，就在眼前。')}}
+{const _te=S.otte;S.otte=async function(){await _te();if(!G.F.otte||!G.F.quick||G.ch>0)return;
+ await say('龍馬一口氣奔下山，海的味道越來越近——');
+ await fade(async()=>{goMap('naga2',7,24,2);G.home='naga2'});save();toast('伊予長濱：船宿就在前面，找船頭搭船',300)}}
 // ===== 標題・主迴圈 =====
 async function opening(){await cut('tosa',['嘉永六年，黑船來航。','二百多年的太平，被四艘冒著黑煙的蒸汽船打破。','「尊王攘夷」「開國」「佐幕」——\n各種主張交錯，刀光劍影籠罩全日本。','文久二年（1862年）春，土佐國・高知城下。','下士出身的青年・坂本龍馬，二十七歲。','他望著桂濱的大海，下定了決心——','「我要離開土佐，親眼去看看這個天下！」']);
  enterTown('tosa');SCN='field';await say('【操作】方向鍵／WASD：移動　Shift：奔跑\nZ・Enter：決定／調查／進門　X・Esc：取消／選單\n手機：左下十字鍵移動，右下「A 決定」「B 取消」，上方「跑」切換奔跑。');await say('房子都可以進去，衣櫃、壺、木桶裡也許藏著東西。\n先回坂本家，向乙女姊姊道別吧。\n（選單的「目標」與地圖上的▼會指引方向）')}
